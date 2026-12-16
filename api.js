@@ -3,7 +3,7 @@
 // ملاحظة: عند الانتقال مستقبلاً إلى سيرفر الوزارة (MySQL)، يتم تعديل هذا الملف فقط
 // =========================================================================
 
-const API_URL = "https://script.google.com/macros/s/AKfycbwZVI7ttgzUIb-ABU82PHgKRCxH_cQNF8UXly1xx0OYh5Vp3KGdbcYFpNNxam66_6gb/exec"; // <-- الصقي رابط Web App URL الجديد هنا بين علامتي التنصيص
+const API_URL = "https://script.google.com/macros/s/AKfycbzn-WsyTUf5mRHABYdm9aeZLj1kPCMx3wuyUqxA-9sU0CWdAImD8a7Et5rADDsnU7e7/exec"; // <-- الصقي رابط Web App URL الجديد هنا بين علامتي التنصيص
 
 const GatePassAPI = {
   // 1. تسجيل دخول المراقبات أو الأمن والسلامة بـ Username
