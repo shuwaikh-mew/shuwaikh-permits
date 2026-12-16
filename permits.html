@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام تصاريح دخول محطة الشويخ | Shuwaikh Gate Pass System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #f4f8f9;
+      color: #1e293b;
+    }
+    .mint-header {
+      background: linear-gradient(135deg, #b5ecee 0%, #9ce3e6 100%);
+    }
+    .soft-card {
+      background: #ffffff;
+      border-radius: 1.5rem;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+      border: 1px solid #e2eef0;
+    }
+    .btn-mint {
+      background-color: #6bc7cc;
+      color: #0f292e;
+      font-weight: 700;
+      transition: all 0.2s;
+    }
+    .btn-mint:hover {
+      background-color: #55b5ba;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff; }
+      .soft-card { box-shadow: none; border: none; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- الترويسة العلوية الموحدة -->
+  <header class="mint-header shadow-sm no-print">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <button onclick="toggleLanguage()" id="langBtn" class="bg-white/90 hover:bg-white text-slate-800 font-bold px-4 py-2 rounded-full text-sm shadow-sm transition">
+          EN / عربي
+        </button>
+        <button onclick="showSection('loginSection')" id="navLoginBtn" class="bg-white/90 hover:bg-white text-slate-800 font-bold px-4 py-2 rounded-full text-sm shadow-sm flex items-center gap-2 transition">
+          <span>🔐</span>
+          <span data-i18n="adminLogin">تسجيل دخول الإدارة</span>
+        </button>
+        <button onclick="logoutUser()" id="navLogoutBtn" class="hidden bg-rose-500 hover:bg-rose-600 text-white font-bold px-4 py-2 rounded-full text-sm shadow-sm transition">
+          <span data-i18n="logout">تسجيل خروج</span>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-4 text-end">
+        <div>
+          <h1 class="text-xl md:text-2xl font-extrabold text-slate-900" data-i18n="systemTitle">
+            نظام تصاريح دخول محطة الشويخ
+          </h1>
+          <p class="text-xs md:text-sm font-semibold text-slate-700" data-i18n="ministryName">
+            وزارة الكهرباء والماء والطاقة المتجددة - محطة الشويخ لتوليد القوى الكهربائية وتقطير المياه
+          </p>
+        </div>
+        <div class="w-12 h-12 rounded-2xl bg-white flex items-center justify-center shadow-sm font-extrabold text-teal-700 text-lg">
+          ⚡
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-8">
+
+    <!-- 1. الصفحة الرئيسية -->
+    <section id="homeSection" class="space-y-8">
+      <div class="grid md:grid-cols-2 gap-6 mt-6">
+        <div class="soft-card p-8 text-center flex flex-col items-center justify-between hover:shadow-md transition">
+          <div class="w-16 h-16 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center text-3xl mb-4">
+            📄
+          </div>
+          <h2 class="text-2xl font-extrabold text-slate-800 mb-2" data-i18n="newPermitCardTitle">
+            طلب تصريح دخول جديد
+          </h2>
+          <p class="text-slate-500 text-sm mb-6 leading-relaxed" data-i18n="newPermitCardDesc">
+            تقديم طلب تصريح دخول أفراد أو مركبات للشركات والمقاولين أو إدارات الوزارة مع إرفاق المستندات المطلوبة إلكترونياً
+          </p>
+          <button onclick="showSection('requestSection')" class="btn-mint w-full py-3 rounded-xl text-base shadow-sm" data-i18n="submitPermitBtn">
+            تقديم طلب تصريح
+          </button>
+        </div>
+
+        <div class="soft-card p-8 text-center flex flex-col items-center justify-between hover:shadow-md transition">
+          <div class="w-16 h-16 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center text-3xl mb-4">
+            🔍
+          </div>
+          <h2 class="text-2xl font-extrabold text-slate-800 mb-2" data-i18n="queryCardTitle">
+            الاستعلام عن تصريح
+          </h2>
+          <p class="text-slate-500 text-sm mb-6 leading-relaxed" data-i18n="queryCardDesc">
+            متابعة حالة طلبك باستخدام الرقم المدني أو رقم الجواز وعرض بطاقة الباركود الذكية فور الاعتماد
+          </p>
+          <div class="w-full flex gap-2">
+            <input type="text" id="homeQuickQueryInput" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-teal-500" placeholder="أدخل الرقم المدني أو رقم الجواز..." data-i18n-placeholder="idPlaceholder" />
+            <button onclick="quickQueryFromHome()" class="btn-mint px-6 py-3 rounded-xl text-sm whitespace-nowrap" data-i18n="searchBtn">
+              بحث
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. صفحة تقديم طلب تصريح جديد -->
+    <section id="requestSection" class="hidden space-y-6">
+      <div class="flex items-center justify-between">
+        <h2 class="text-2xl font-extrabold text-slate-800" data-i18n="requestFormHeader">تقديم طلب تصريح دخول</h2>
+        <button onclick="showSection('homeSection')" class="bg-white border border-slate-200 px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-50" data-i18n="backHome">
+          عودة للرئيسية
+        </button>
+      </div>
+
+      <form id="permitForm" onsubmit="handlePermitSubmit(event)" class="soft-card p-6 md:p-8 space-y-6">
+        <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-4">
+          <label class="block font-extrabold text-slate-800 text-base" data-i18n="entityTypeLabel">
+            1. الجهة التابع لها مقدم الطلب:
+          </label>
+          <div class="flex flex-wrap gap-6">
+            <label class="flex items-center gap-2 cursor-pointer font-bold text-slate-700">
+              <input type="radio" name="entityType" value="company" checked onchange="toggleEntityFields()" class="w-4 h-4 accent-teal-600">
+              <span data-i18n="entityCompany">شركة / مقاول</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer font-bold text-slate-700">
+              <input type="radio" name="entityType" value="ministry" onchange="toggleEntityFields()" class="w-4 h-4 accent-teal-600">
+              <span data-i18n="entityMinistry">وزارة</span>
+            </label>
+          </div>
+
+          <div class="grid md:grid-cols-3 gap-4 pt-2">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="departmentLabel">المراقبة المختصة *</label>
+              <select id="departmentSelect" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white">
+                <option value="" data-i18n="selectDeptOption">-- اختر المراقبة --</option>
+                <option value="مراقبة الأجهزة الدقيقة">مراقبة الأجهزة الدقيقة</option>
+                <option value="مراقبة الكهرباء">مراقبة الكهرباء</option>
+                <option value="مراقبة التخطيط">مراقبة التخطيط</option>
+                <option value="مراقبة الأمن والسلامة">مراقبة الأمن والسلامة</option>
+                <option value="مراقبة الميكانيك">مراقبة الميكانيك</option>
+                <option value="مراقبة التشغيل">مراقبة التشغيل</option>
+                <option value="مراقبة الخدمات والتشغيل">مراقبة الخدمات والتشغيل</option>
+              </select>
+            </div>
+
+            <div id="companyFieldsGroup" class="md:col-span-2 grid md:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="companyNameLabel">اسم الشركة *</label>
+                <input type="text" id="companyName" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="contractNoLabel">رقم العقد *</label>
+                <input type="text" id="contractNo" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="contractEndLabel">تاريخ انتهاء العقد *</label>
+                <input type="date" id="contractEnd" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm" />
+              </div>
+            </div>
+
+            <div id="ministryFieldsGroup" class="hidden md:col-span-2">
+              <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="ministryEntityLabel">الإدارة / القطاع التابع بالوزارة *</label>
+              <input type="text" id="ministryEntity" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm" placeholder="مثال: قطاع محطات القوى الكهربائية وتقطير المياه" />
+            </div>
+          </div>
+
+          <div class="grid md:grid-cols-4 gap-4 pt-2">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="engineerNameLabel">اسم المهندس / المسؤول *</label>
+              <input type="text" id="engineerName" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="phoneLabel">رقم الهاتف *</label>
+              <input type="tel" id="phone" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="dateFromLabel">من تاريخ *</label>
+              <input type="date" id="dateFrom" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="dateToLabel">إلى تاريخ *</label>
+              <input type="date" id="dateTo" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="purposeLabel">الغرض من الدخول / طبيعة العمل *</label>
+            <input type="text" id="purpose" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm" />
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-slate-800 text-base" data-i18n="visitorsSectionTitle">
+              2. بيانات الزوار والمرفقات الذكية
+            </h3>
+            <button type="button" onclick="addVisitorCard()" class="bg-teal-50 text-teal-700 border border-teal-200 px-3 py-1.5 rounded-xl text-xs font-bold hover:bg-teal-100" data-i18n="addAnotherVisitorBtn">
+              + إضافة زائر آخر
+            </button>
+          </div>
+          <div id="visitorsContainer" class="space-y-4"></div>
+        </div>
+
+        <button type="submit" id="submitPermitBtn" class="btn-mint w-full py-3.5 rounded-xl text-base shadow-sm" data-i18n="sendRequestBtn">
+          إرسال طلب التصريح للمراقبة المختصة
+        </button>
+      </form>
+    </section>
+
+    <!-- 3. صفحة الاستعلام وعرض الباركود الذكي -->
+    <section id="querySection" class="hidden space-y-6">
+      <div class="flex items-center justify-between no-print">
+        <h2 class="text-2xl font-extrabold text-slate-800" data-i18n="queryPageTitle">الاستعلام عن حالة التصريح</h2>
+        <button onclick="showSection('homeSection')" class="bg-white border border-slate-200 px-4 py-2 rounded-xl text-sm font-bold text-slate-600" data-i18n="backHome">
+          عودة للرئيسية
+        </button>
+      </div>
+
+      <div class="soft-card p-6 no-print">
+        <div class="flex flex-col md:flex-row gap-3">
+          <input type="text" id="querySearchInput" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm" placeholder="أدخل الرقم المدني أو رقم الجواز..." data-i18n-placeholder="idPlaceholder" />
+          <button onclick="executePermitQuery()" class="btn-mint px-8 py-3 rounded-xl text-sm whitespace-nowrap" data-i18n="searchBtn">
+            استعلام
+          </button>
+        </div>
+      </div>
+
+      <div id="queryResultsContainer" class="space-y-6"></div>
+    </section>
+
+    <!-- 4. صفحة تسجيل دخول الإدارة (بـ Username) -->
+    <section id="loginSection" class="hidden max-w-md mx-auto mt-8">
+      <div class="soft-card p-8 space-y-6">
+        <div class="text-center space-y-2">
+          <div class="w-14 h-14 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center text-2xl mx-auto">🔐</div>
+          <h2 class="text-2xl font-extrabold text-slate-800" data-i18n="adminLogin">تسجيل دخول الإدارة</h2>
+          <p class="text-xs text-slate-500" data-i18n="loginSubTitle">خاص بمراقبات المحطة وقسم الأمن والسلامة</p>
+        </div>
+
+        <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="usernameLabel">اسم المستخدم للمراقبة</label>
+            <input type="text" id="loginUsername" required class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm" placeholder="مثال: electrical" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1" data-i18n="passwordLabel">كلمة المرور</label>
+            <input type="password" id="loginPassword" required class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm" placeholder="••••••" />
+          </div>
+          <button type="submit" id="loginSubmitBtn" class="btn-mint w-full py-3 rounded-xl text-sm" data-i18n="loginBtn">
+            دخول للوحة التحكم
+          </button>
+        </form>
+
+        <div class="text-center">
+          <button onclick="showSection('homeSection')" class="text-xs font-bold text-slate-500 hover:text-slate-700" data-i18n="backHome">
+            عودة للصفحة الرئيسية
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. لوحة اعتمادات المراقبات -->
+    <section id="deptDashboardSection" class="hidden space-y-6">
+      <div class="soft-card p-6 flex flex-wrap items-center justify-between gap-4 no-print">
+        <div>
+          <span class="text-xs font-bold text-teal-700 bg-teal-50 px-3 py-1 rounded-full" data-i18n="deptPanelBadge">لوحة اعتمادات المراقبة</span>
+          <h2 id="deptDashboardTitle" class="text-2xl font-extrabold text-slate-800 mt-2">مراقبة الكهرباء</h2>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="loadDashboardRequests()" class="bg-slate-100 hover:bg-slate-200 px-4 py-2 rounded-xl text-xs font-bold" data-i18n="refreshBtn">تحديث</button>
+          <button onclick="window.print()" class="btn-mint px-4 py-2 rounded-xl text-xs" data-i18n="printReportBtn">🖨️ طباعة الكشف</button>
+        </div>
+      </div>
+
+      <div class="soft-card overflow-x-auto">
+        <table class="w-full text-sm text-right">
+          <thead class="bg-slate-50 border-b border-slate-200 text-slate-700 font-extrabold">
+            <tr>
+              <th class="p-4" data-i18n="thReqId">رقم الطلب</th>
+              <th class="p-4" data-i18n="thVisitor">الزائر / الهوية</th>
+              <th class="p-4" data-i18n="thVisitHistory">سجل الزيارات</th>
+              <th class="p-4" data-i18n="thEntity">الجهة</th>
+              <th class="p-4" data-i18n="thDates">الفترة</th>
+              <th class="p-4" data-i18n="thAttachments">المرفقات</th>
+              <th class="p-4" data-i18n="thStatus">الحالة</th>
+              <th class="p-4 no-print" data-i18n="thActions">الإجراء</th>
+            </tr>
+          </thead>
+          <tbody id="deptTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 6. لوحة الأمن والسلامة المستقلة -->
+    <section id="safetyDashboardSection" class="hidden space-y-6">
+      <div class="soft-card p-6 flex flex-wrap items-center justify-between gap-4 no-print">
+        <div>
+          <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full" data-i18n="safetyPanelBadge">لوحة الأمن والسلامة ومراقبة البوابات</span>
+          <h2 class="text-2xl font-extrabold text-slate-800 mt-2" data-i18n="safetyDashboardTitle">الاعتماد الأمني ومتابعة الحضور</h2>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="loadDashboardRequests()" class="bg-slate-100 hover:bg-slate-200 px-4 py-2 rounded-xl text-xs font-bold" data-i18n="refreshBtn">تحديث</button>
+          <button onclick="window.print()" class="btn-mint px-4 py-2 rounded-xl text-xs" data-i18n="printReportBtn">🖨️ طباعة الكشف</button>
+        </div>
+      </div>
+
+      <div class="soft-card overflow-x-auto">
+        <table class="w-full text-sm text-right">
+          <thead class="bg-slate-50 border-b border-slate-200 text-slate-700 font-extrabold">
+            <tr>
+              <th class="p-4" data-i18n="thPassNo">رقم التصريح</th>
+              <th class="p-4" data-i18n="thVisitor">الزائر / الهوية</th>
+              <th class="p-4" data-i18n="thDept">المراقبة</th>
+              <th class="p-4" data-i18n="thVisitHistory">سجل الزيارات</th>
+              <th class="p-4" data-i18n="thAttachments">المرفقات</th>
+              <th class="p-4" data-i18n="thStatus">الاعتماد النهائي</th>
+              <th class="p-4 no-print" data-i18n="thAttendance">حضور البوابة</th>
+            </tr>
+          </thead>
+          <tbody id="safetyTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="api.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
