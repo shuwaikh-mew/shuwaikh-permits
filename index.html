@@ -7,14 +7,23 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
+    :root {
+      --primary-color: #96d7d3;
+      --hover-color: #5aa8a3;
+    }
     body {
       font-family: 'Cairo', sans-serif;
-      background-color: #f3f7f8;
+      background: linear-gradient(180deg, #e8f4f3 0%, #f4f9f8 50%, #edf6f5 100%);
       color: #1e293b;
+      min-height: 100vh;
     }
     .mint-header {
-      background: linear-gradient(135deg, #b8eef0 0%, #9ad4d2 100%);
-      border-bottom: 1px solid #7bbeba;
+      background: linear-gradient(135deg, var(--primary-color), var(--hover-color));
+      border-bottom: 1px solid var(--hover-color);
+    }
+    .sub-banner {
+      background: linear-gradient(135deg, var(--primary-color), var(--hover-color));
+      color: #ffffff;
     }
     .soft-card {
       background: #ffffff;
@@ -23,17 +32,17 @@
       border: 1px solid #d5e8e7;
     }
     .btn-mint {
-      background-color: #5aa8a3;
+      background: linear-gradient(135deg, var(--primary-color), var(--hover-color));
       color: #ffffff;
       font-weight: 800;
       transition: all 0.2s;
     }
     .btn-mint:hover {
-      background-color: #498f8a;
+      background: var(--hover-color);
     }
     .table-mint-head {
-      background-color: #a8e6e8;
-      color: #0f292e;
+      background: linear-gradient(135deg, var(--primary-color), var(--hover-color));
+      color: #ffffff;
     }
     .official-seal {
       width: 84px;
@@ -64,14 +73,14 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="flex flex-col">
 
-  <!-- الترويسة العلوية المعتمدة -->
+  <!-- الترويسة العلوية بالتدرج المعتمد والشعار الشفاف بدون مربع -->
   <header class="mint-header shadow-sm">
     <div class="max-w-[1380px] mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
       <div class="flex items-center gap-3">
-        <button onclick="toggleLanguage()" class="bg-white/95 hover:bg-white text-slate-800 font-bold px-4 py-2 rounded-full text-xs shadow-sm transition">
-          EN / عربي
+        <button onclick="showSection('requestSection')" class="bg-white/95 hover:bg-white text-slate-800 font-bold px-4 py-2 rounded-full text-xs shadow-sm transition">
+          بوابة تقديم الطلبات
         </button>
         <button onclick="showSection('loginSection')" id="navLoginBtn" class="bg-white/95 hover:bg-white text-slate-800 font-bold px-4 py-2 rounded-full text-xs shadow-sm flex items-center gap-2 transition">
           <span>🔐</span>
@@ -80,19 +89,27 @@
         <button onclick="logoutUser()" id="navLogoutBtn" class="hidden bg-white hover:bg-rose-50 text-rose-700 font-extrabold px-4 py-2 rounded-full text-xs shadow-sm transition">
           تسجيل الخروج 🚪
         </button>
+        <button onclick="toggleLanguage()" class="bg-white/80 hover:bg-white text-slate-800 font-bold px-3 py-2 rounded-full text-xs shadow-sm transition">
+          EN / عربي
+        </button>
       </div>
 
-      <div class="flex items-center gap-4 text-end">
+      <div class="flex items-center gap-3 text-end">
         <div>
-          <h1 id="headerMainTitle" class="text-xl md:text-2xl font-black text-slate-900">نظام تصاريح دخول محطة الشويخ</h1>
-          <p class="text-xs font-bold text-slate-700">وزارة الكهرباء والماء والطاقة المتجددة - محطة الشويخ لتوليد القوى الكهربائية وتقطير المياه</p>
+          <h1 id="headerMainTitle" class="text-xl md:text-2xl font-black text-white">وزارة الكهرباء والماء والطاقة المتجددة</h1>
+          <p class="text-xs font-bold text-white/95">Ministry of Electricity & Water & Renewable Energy | State of Kuwait</p>
         </div>
-        <div class="w-12 h-12 rounded-2xl bg-white flex items-center justify-center shadow-sm overflow-hidden p-1">
-          <img src="logo.png" id="headerLogo" alt="شعار الوزارة" class="w-full h-full object-contain" onerror="tryNextLogoExt(this)" />
-        </div>
+        <img src="logo.png" id="headerLogo" alt="شعار الوزارة" class="h-14 w-auto object-contain mix-blend-multiply" onerror="tryNextLogoExt(this)" />
       </div>
     </div>
   </header>
+
+  <!-- الشريط الفرعي المتدرج -->
+  <div class="sub-banner py-2.5 text-center shadow-sm border-t border-white/20">
+    <p class="text-sm md:text-base font-black tracking-wide">
+      محطة الشويخ لتوليد القوى الكهربائية وتقطير المياه - نظام تصاريح دخول الأفراد والمواد
+    </p>
+  </div>
 
   <main class="flex-grow max-w-[1380px] w-full mx-auto px-4 py-8">
 
@@ -127,12 +144,12 @@
     <!-- 2. صفحة تقديم طلب تصريح جديد -->
     <section id="requestSection" class="hidden space-y-6 max-w-5xl mx-auto">
       <div class="flex items-center justify-between">
-        <h2 class="text-2xl font-black text-slate-800">محطة الشويخ - تقديم طلب تصريح دخول / مواد</h2>
+        <h2 class="text-2xl font-black text-slate-800">تقديم طلب تصريح دخول / مواد</h2>
         <button onclick="showSection('homeSection')" class="bg-white border border-slate-200 px-4 py-2 rounded-full text-xs font-bold text-slate-600 hover:bg-slate-50">عودة للرئيسية</button>
       </div>
 
       <form id="permitForm" onsubmit="handlePermitSubmit(event)" class="soft-card p-6 md:p-8 space-y-6">
-        <div class="bg-slate-50 p-5 rounded-2xl border border-[#c5dedd] space-y-4">
+        <div class="bg-[#f4fafa] p-5 rounded-2xl border border-[#c5dedd] space-y-4">
           <div class="grid md:grid-cols-3 gap-4">
             <div>
               <label class="block text-xs font-extrabold text-slate-700 mb-1">نوع التصريح *</label>
@@ -156,13 +173,13 @@
               <select id="departmentSelect" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white font-bold">
                 <option value="">-- اختر المراقبة --</option>
                 <option value="مراقبة الأجهزة الدقيقة">مراقبة الأجهزة الدقيقة</option>
-                <option value = "مراقبة المختبر">مراقبة المختبر </option>
                 <option value="مراقبة الكهرباء">مراقبة الكهرباء</option>
                 <option value="مراقبة التخطيط">مراقبة التخطيط</option>
                 <option value="مراقبة الأمن والسلامة">مراقبة الأمن والسلامة</option>
                 <option value="مراقبة الميكانيك">مراقبة الميكانيك</option>
                 <option value="مراقبة التشغيل">مراقبة التشغيل</option>
                 <option value="مراقبة الخدمات والتشغيل">مراقبة الخدمات والتشغيل</option>
+                <option value="مراقبة المختبر">مراقبة المختبر</option>
               </select>
             </div>
           </div>
@@ -212,20 +229,18 @@
           </div>
         </div>
 
-        <!-- قسم الأفراد الزائرين -->
         <div id="visitorsSectionWrapper" class="space-y-4">
           <div class="flex items-center justify-between">
             <h3 class="font-extrabold text-[#2a6b68] text-base">بيانات الأفراد الزائرين</h3>
-            <button type="button" onclick="addVisitorCard()" class="bg-[#5aa8a3] text-white px-4 py-1.5 rounded-full text-xs font-bold hover:bg-[#498f8a]">+ إضافة شخص آخر</button>
+            <button type="button" onclick="addVisitorCard()" class="btn-mint px-4 py-1.5 rounded-full text-xs">+ إضافة شخص آخر</button>
           </div>
           <div id="visitorsContainer" class="space-y-4"></div>
         </div>
 
-        <!-- قسم قائمة المواد والمعدات -->
         <div id="materialsSectionWrapper" class="hidden space-y-4">
           <div class="flex items-center justify-between">
             <h3 class="font-extrabold text-[#2a6b68] text-base">قائمة المواد والمعدات</h3>
-            <button type="button" onclick="addMaterialCard()" class="bg-[#5aa8a3] text-white px-4 py-1.5 rounded-full text-xs font-bold hover:bg-[#498f8a]">+ إضافة مادة / معدة</button>
+            <button type="button" onclick="addMaterialCard()" class="btn-mint px-4 py-1.5 rounded-full text-xs">+ إضافة مادة / معدة</button>
           </div>
           <div id="materialsContainer" class="space-y-4"></div>
         </div>
@@ -236,7 +251,7 @@
       </form>
     </section>
 
-    <!-- 3. صفحة الاستعلام وعرض بطاقة التصريح الذكية -->
+    <!-- 3. صفحة الاستعلام -->
     <section id="querySection" class="hidden space-y-6 max-w-4xl mx-auto">
       <div class="flex items-center justify-between">
         <h2 class="text-2xl font-black text-slate-800">الاستعلام عن حالة التصريح</h2>
@@ -266,12 +281,13 @@
         <form onsubmit="handleAdminLogin(event)" class="space-y-4 text-right">
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">اسم المستخدم (Username)</label>
-            <input type="text" id="loginUsername" required class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm" placeholder="مثال: electrical أو safety" />
+            <input type="text" id="loginUsername" required class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm" placeholder="مثال: electrical أو safety أو lab" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">كلمة المرور</label>
             <input type="password" id="loginPassword" required class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm" placeholder="••••••" />
           </div>
+          <div id="loginErrorBox" class="hidden bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold p-3 rounded-xl"></div>
           <button type="submit" id="loginSubmitBtn" class="btn-mint w-full py-3 rounded-full text-sm">تسجيل الدخول</button>
         </form>
 
