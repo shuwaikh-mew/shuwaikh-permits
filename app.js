@@ -2,30 +2,17 @@
 // ملف التشغيل الرئيسي (app.js) - نظام تصاريح دخول محطة الشويخ
 // =========================================================================
 
-// الأسماء الأساسية للشعار والتواقيع (يقرأ أي صيغة تلقائياً: png / jpg / jpeg / webp)
 const IMAGE_EXTENSIONS = ["png", "jpg", "jpeg", "webp"];
 const SIGNATURE_BASES = {
-    "مراقبة المختبر": "sign_lab",
   "مراقبة الأجهزة الدقيقة": "sign_instruments",
   "مراقبة الكهرباء": "sign_electrical",
   "مراقبة التخطيط": "sign_planning",
   "مراقبة الميكانيك": "sign_mechanical",
   "مراقبة التشغيل": "sign_operation",
   "مراقبة الخدمات والتشغيل": "sign_services",
-  "مراقبة الأمن والسلامة": "sign_safety"
+  "مراقبة الأمن والسلامة": "sign_safety",
+  "مراقبة المختبر": "sign_lab"
 };
-
-// دالة ذكية لتجربة الامتداد التالي تلقائياً إذا لم تجد الصورة
-function tryNextImageExt(imgEl, baseName, extIndex) {
-  if (extIndex >= IMAGE_EXTENSIONS.length) {
-    imgEl.style.display = "none";
-    return;
-  }
-  imgEl.onerror = function () {
-    tryNextImageExt(imgEl, baseName, extIndex + 1);
-  };
-  imgEl.src = `${baseName}.${IMAGE_EXTENSIONS[extIndex]}`;
-}
 
 function tryNextLogoExt(imgEl) {
   const current = parseInt(imgEl.dataset.extIdx || "0", 10) + 1;
@@ -56,13 +43,6 @@ function showSection(sectionId) {
   ];
   sections.forEach(id => document.getElementById(id).classList.add("hidden"));
   document.getElementById(sectionId).classList.remove("hidden");
-
-  const titleEl = document.getElementById("headerMainTitle");
-  if (sectionId === "deptDashboardSection" || sectionId === "safetyDashboardSection") {
-    titleEl.textContent = "لوحة الإدارة والموافقات - نظام تصاريح الدخول والمواد";
-  } else {
-    titleEl.textContent = "نظام تصاريح دخول محطة الشويخ";
-  }
 
   if (sectionId === "requestSection") {
     togglePermitTypeFields();
@@ -99,7 +79,7 @@ function togglePermitTypeFields() {
   }
 }
 
-// 1. بطاقات الأفراد الزائرين
+// 1. بطاقات الأفراد الزائرين (فصل إرفاق البطاقة المدنية عن الجواز)
 function addVisitorCard() {
   visitorCounter++;
   const idx = visitorCounter;
@@ -121,55 +101,60 @@ function addVisitorCard() {
           <input type="text" id="fullName_${idx}" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">الرقم المدني (12 رقم) *</label>
+          <label class="block text-xs font-bold text-slate-700 mb-1">الرقم المدني (12 رقم)</label>
           <input type="text" id="civilId_${idx}" maxlength="12" oninput="this.value = this.value.replace(/[^0-9]/g, ''); toggleSmartAttachments(${idx})" onblur="handleVisitorLookup(${idx}, 'civil')" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" placeholder="290123456789" />
         </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">رقم الجواز (للزوار الأجانب)</label>
+          <input type="text" id="passportNo_${idx}" oninput="toggleSmartAttachments(${idx})" onblur="handleVisitorLookup(${idx}, 'passport')" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" placeholder="A12345678" />
+        </div>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-4">
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">المسمى الوظيفي *</label>
           <input type="text" id="jobTitle_${idx}" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
         </div>
-      </div>
-
-      <div class="grid md:grid-cols-4 gap-4">
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">الجنسية *</label>
           <input type="text" id="nationality_${idx}" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">رقم الجواز (اختياري)</label>
-          <input type="text" id="passportNo_${idx}" onblur="handleVisitorLookup(${idx}, 'passport')" oninput="toggleSmartAttachments(${idx})" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">رقم السيارة</label>
+          <label class="block text-xs font-bold text-slate-700 mb-1">رقم السيارة (اختياري)</label>
           <input type="text" id="carPlate_${idx}" oninput="toggleSmartAttachments(${idx})" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">صورة البطاقة المدنية *</label>
-          <input type="file" id="idCardFile_${idx}" accept="image/*" onchange="extractVisitorPhoto(event, ${idx})" class="text-xs w-full" />
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-4">
-        <img id="aiPhotoPreview_${idx}" class="hidden w-14 h-18 object-cover rounded-lg border-2 border-[#5aa8a3] bg-white shadow-sm" alt="Photo" />
-        <div id="passportAttachBox_${idx}" class="hidden flex gap-4">
-          <div>
-            <label class="block text-[11px] font-bold text-amber-800">صورة الجواز</label>
-            <input type="file" id="passportFile_${idx}" accept="image/*,.pdf" class="text-xs" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold text-amber-800">صورة الفيزا</label>
-            <input type="file" id="visaFile_${idx}" accept="image/*,.pdf" class="text-xs" />
-          </div>
+      <!-- مرفق البطاقة المدنية (يظهر فقط عند كتابة الرقم المدني) -->
+      <div id="civilAttachBox_${idx}" class="hidden bg-[#f4fafa] p-3 rounded-xl border border-[#96d7d3] flex items-center justify-between gap-4">
+        <div class="flex-grow">
+          <label class="block text-xs font-bold text-[#2a6b68] mb-1">صورة البطاقة المدنية *</label>
+          <input type="file" id="idCardFile_${idx}" accept="image/*" onchange="extractVisitorPhoto(event, ${idx})" class="text-xs w-full" />
         </div>
-        <div id="carAttachBox_${idx}" class="hidden flex gap-4">
-          <div>
-            <label class="block text-[11px] font-bold text-indigo-800">دفتر السيارة</label>
-            <input type="file" id="carRegFile_${idx}" accept="image/*,.pdf" class="text-xs" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold text-indigo-800">رخصة القيادة</label>
-            <input type="file" id="licenseFile_${idx}" accept="image/*,.pdf" class="text-xs" />
-          </div>
+        <img id="aiPhotoPreview_${idx}" class="hidden w-12 h-14 object-cover rounded-lg border-2 border-[#5aa8a3] bg-white" alt="Photo" />
+      </div>
+
+      <!-- مرفق الجواز والفيزا (يظهر فقط عند كتابة رقم الجواز) -->
+      <div id="passportAttachBox_${idx}" class="hidden grid md:grid-cols-2 gap-4 bg-amber-50/70 p-3 rounded-xl border border-amber-200">
+        <div>
+          <label class="block text-xs font-bold text-amber-800 mb-1">صورة الجواز *</label>
+          <input type="file" id="passportFile_${idx}" accept="image/*,.pdf" class="text-xs w-full" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-amber-800 mb-1">صورة الفيزا / سمة الدخول</label>
+          <input type="file" id="visaFile_${idx}" accept="image/*,.pdf" class="text-xs w-full" />
+        </div>
+      </div>
+
+      <!-- مرفق المركبة (يظهر فقط عند كتابة رقم السيارة) -->
+      <div id="carAttachBox_${idx}" class="hidden grid md:grid-cols-2 gap-4 bg-indigo-50/60 p-3 rounded-xl border border-indigo-200">
+        <div>
+          <label class="block text-xs font-bold text-indigo-800 mb-1">دفتر السيارة</label>
+          <input type="file" id="carRegFile_${idx}" accept="image/*,.pdf" class="text-xs w-full" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-indigo-800 mb-1">رخصة القيادة</label>
+          <input type="file" id="licenseFile_${idx}" accept="image/*,.pdf" class="text-xs w-full" />
         </div>
       </div>
 
@@ -248,10 +233,19 @@ function addMaterialCard() {
 }
 
 function toggleSmartAttachments(idx) {
+  const hasCivil = document.getElementById(`civilId_${idx}`)?.value.trim().length > 0;
   const hasPassport = document.getElementById(`passportNo_${idx}`)?.value.trim().length > 0;
   const hasCar = document.getElementById(`carPlate_${idx}`)?.value.trim().length > 0;
+  const isRenewal = document.getElementById(`isRenewal_${idx}`)?.value === "true";
+
+  document.getElementById(`civilAttachBox_${idx}`)?.classList.toggle("hidden", !hasCivil);
   document.getElementById(`passportAttachBox_${idx}`)?.classList.toggle("hidden", !hasPassport);
   document.getElementById(`carAttachBox_${idx}`)?.classList.toggle("hidden", !hasCar);
+
+  const idFile = document.getElementById(`idCardFile_${idx}`);
+  const passFile = document.getElementById(`passportFile_${idx}`);
+  if (idFile) idFile.required = hasCivil && !isRenewal;
+  if (passFile) passFile.required = hasPassport && !isRenewal;
 }
 
 async function handleVisitorLookup(idx, source) {
@@ -290,7 +284,6 @@ async function handleVisitorLookup(idx, source) {
   }
 }
 
-// 3. استخراج الصورة الشخصية بدقة عالية وموزونة
 async function extractVisitorPhoto(event, idx) {
   const file = event.target.files[0];
   if (!file) return;
@@ -355,7 +348,6 @@ function fileToBase64(fileInput) {
   });
 }
 
-// 4. إرسال الطلب
 async function handlePermitSubmit(event) {
   event.preventDefault();
 
@@ -457,14 +449,13 @@ async function handlePermitSubmit(event) {
       alert("حدث خطأ: " + res.message);
     }
   } catch (err) {
-    alert("تعذر الاتصال بقاعدة البيانات، يرجى المحاولة مرة أخرى.");
+    alert("تعذر الاتصال بقاعدة البيانات، تأكدي من رابط api.js.");
   } finally {
     btn.disabled = false;
     btn.textContent = "إرسال الطلب للمراجعة والاعتماد";
   }
-  // =========================================================================
-// 5. دوال مساعدة والطباعة متعددة الصفحات (تدعم جميع صيغ الصور تلقائياً)
-// =========================================================================
+}
+// 5. دوال مساعدة والطباعة متعددة الصفحات
 function formatCleanDate(dateStr) {
   if (!dateStr) return "-";
   return String(dateStr).split("T")[0];
@@ -485,7 +476,7 @@ function sharePermitLink(visitorId) {
   const baseUrl = window.location.href.split("?")[0];
   const shareUrl = `${baseUrl}?query=${encodeURIComponent(visitorId)}`;
   navigator.clipboard.writeText(shareUrl).then(() => {
-    alert("✅ تم نسخ رابط التصريح الذكي! يمكنك إرساله الآن.");
+    alert("✅ تم نسخ رابط التصريح الذكي!");
   });
 }
 
@@ -661,7 +652,7 @@ function printOfficialPermitWindow(p) {
   printWin.document.close();
 }
 
-// 6. الاستعلام والبطاقة الذكية (الباركود يظهر فقط بعد اعتماد الأمن والسلامة)
+// 6. الاستعلام والبطاقة الذكية
 function quickQueryFromHome() {
   const val = document.getElementById("homeQuickQueryInput").value.trim();
   if (!val) return;
@@ -715,7 +706,7 @@ async function executePermitQuery() {
           <div class="flex items-center justify-between gap-4">
             <div class="space-y-1 text-right flex-grow">
               <div class="text-xl font-black">${p.visitor?.fullName || id}</div>
-              <div class="text-sm font-bold text-slate-600">الرقم المدني: ${p.visitor?.civilId || id}</div>
+              <div class="text-sm font-bold text-slate-600">الرقم المدني / الجواز: ${p.visitor?.civilId || p.visitor?.passportNo || id}</div>
               <div class="text-sm font-bold text-slate-600">الجهة: ${p.companyName || p.entityDetail}</div>
               <div class="text-xs font-extrabold ${isActiveValid ? "text-[#2f8f8b]" : "text-rose-700"}">📅 الصلاحية: من ${dFrom} إلى ${dTo}</div>
             </div>
@@ -740,17 +731,25 @@ async function executePermitQuery() {
   });
 }
 
-// 7. لوحة الإدارة والموافقات
+// 7. تسجيل دخول الإدارة (مع عرض أي خطأ بوضوح)
 async function handleAdminLogin(event) {
   event.preventDefault();
   const btn = document.getElementById("loginSubmitBtn");
+  const errBox = document.getElementById("loginErrorBox");
+  errBox.classList.add("hidden");
   btn.disabled = true;
+  btn.textContent = "⏳ جاري التحقق...";
+
   const username = document.getElementById("loginUsername").value.trim();
   const password = document.getElementById("loginPassword").value.trim();
 
   try {
+    if (typeof API_URL === "undefined" || API_URL.includes("YOUR_NEW_WEB_APP_URL")) {
+      throw new Error("لم يتم وضع رابط Google Apps Script (/exec) داخل ملف api.js بعد.");
+    }
+
     const res = await GatePassAPI.login(username, password);
-    if (res.status === "success") {
+    if (res && res.status === "success") {
       currentUser = res.user;
       document.getElementById("navLoginBtn").classList.add("hidden");
       document.getElementById("navLogoutBtn").classList.remove("hidden");
@@ -764,12 +763,15 @@ async function handleAdminLogin(event) {
       }
       loadDashboardRequests();
     } else {
-      alert("❌ " + res.message);
+      errBox.textContent = "❌ " + (res?.message || "اسم المستخدم أو كلمة المرور غير صحيحة");
+      errBox.classList.remove("hidden");
     }
   } catch (e) {
-    alert("تعذر تسجيل الدخول، تأكد من رابط api.js وصلاحية Anyone.");
+    errBox.textContent = "⚠️ تعذر الاتصال بقاعدة البيانات: " + e.message;
+    errBox.classList.remove("hidden");
   } finally {
     btn.disabled = false;
+    btn.textContent = "تسجيل الدخول";
   }
 }
 
@@ -880,7 +882,7 @@ function renderDashboardRows(list) {
         <td class="p-3">${qrCellHtml}</td>
         <td class="p-3">
           <div class="flex flex-wrap items-center justify-center gap-1.5">
-            <button onclick="openPreviewModal(${realIndex})" class="bg-[#5aa8a3] hover:bg-[#498f8a] text-white px-3 py-1.5 rounded-full text-xs font-bold">معاينة واعتماد</button>
+            <button onclick="openPreviewModal(${realIndex})" class="btn-mint px-3 py-1.5 rounded-full text-xs">معاينة واعتماد</button>
             <button onclick='printOfficialPermitWindow(${JSON.stringify(r).replace(/'/g, "&#39;")})' class="bg-slate-200 hover:bg-slate-300 text-slate-800 px-3 py-1.5 rounded-full text-xs font-bold">طباعة PDF</button>
           </div>
         </td>
@@ -914,13 +916,14 @@ function openPreviewModal(idx) {
       <div><span class="text-slate-500 font-bold">رقم التصريح:</span> <div class="font-black text-[#2a6b68]">${r.gatePassNo || "قيد الاعتماد"}</div></div>
       <div><span class="text-slate-500 font-bold">نوع الزيارة:</span> <div class="font-black">${r.visitType || "جديد"}</div></div>
       <div><span class="text-slate-500 font-bold">الاسم:</span> <div class="font-black">${v.fullName || "-"}</div></div>
-      <div><span class="text-slate-500 font-bold">الرقم المدني:</span> <div class="font-black">${r.visitorKey}</div></div>
+      <div><span class="text-slate-500 font-bold">الرقم المدني / الجواز:</span> <div class="font-black">${r.visitorKey}</div></div>
       <div><span class="text-slate-500 font-bold">المراقبة:</span> <div class="font-bold">${r.department}</div></div>
       <div><span class="text-slate-500 font-bold">الجهة:</span> <div class="font-bold">${r.companyName || r.entityDetail}</div></div>
       <div class="col-span-2"><span class="text-slate-500 font-bold">مدة التصريح:</span> <span class="font-bold">من ${formatCleanDate(r.dateFrom)} إلى ${formatCleanDate(r.dateTo)}</span></div>
       <div class="col-span-2"><span class="text-slate-500 font-bold">سبب الزيارة:</span> <span class="font-bold">${r.purpose || "-"}</span></div>
     </div>
-    ${v.idCardUrl ? `<a href="${v.idCardUrl}" target="_blank" class="inline-block bg-teal-50 border border-teal-200 text-teal-800 px-3 py-1.5 rounded-xl text-xs font-bold">📎 عرض البطاقة المدنية / الجواز</a>` : ""}
+    ${v.idCardUrl ? `<a href="${v.idCardUrl}" target="_blank" class="inline-block bg-teal-50 border border-teal-200 text-teal-800 px-3 py-1.5 rounded-xl text-xs font-bold">📎 عرض البطاقة المدنية</a>` : ""}
+    ${v.passportUrl ? `<a href="${v.passportUrl}" target="_blank" class="inline-block bg-amber-50 border border-amber-200 text-amber-800 px-3 py-1.5 rounded-xl text-xs font-bold mr-2">📎 عرض الجواز</a>` : ""}
     <div class="pt-2">
       <label class="block text-xs font-extrabold text-slate-700 mb-1">تعليق الإدارة / سبب الرفض أو الاستكمال (إلزامي عند الرفض):</label>
       <textarea id="adminDecisionReason" rows="2" class="w-full border border-slate-300 rounded-xl p-3 text-sm" placeholder="اكتب سبب الرفض أو الملاحظات هنا..."></textarea>
@@ -966,4 +969,3 @@ window.addEventListener("DOMContentLoaded", () => {
     executePermitQuery();
   }
 });
-}
