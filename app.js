@@ -259,7 +259,7 @@ async function handlePermitSubmit(event) {
 
   const phoneVal = document.getElementById("phone").value.trim();
   if (!/^[0-9]{8}$/.test(phoneVal)) {
-    alert("⚠️ يرجى إدخال رقم هاتف صحيح مكون من 8 أرقام فقط.");
+    alert("⚠️ يرجى إدخال رقم تواصل صحيح مكون من 8 أرقام فقط.");
     document.getElementById("phone").focus();
     return;
   }
@@ -321,7 +321,7 @@ async function handlePermitSubmit(event) {
 
     const res = await GatePassAPI.submitRequest(payload);
     if (res.status === "success") {
-      alert("✅ تم إرسال طلب التصريح بنجاح إلى المراقبة المختصة.\nيمكنك متابعة حالة الطلب عبر صفحة الاستعلام باستخدام الرقم المدني أو رقم الجواز.");
+      alert("✅ تم إرسال طلب التصريح بنجاح إلى المراقبة المختصة.");
       document.getElementById("permitForm").reset();
       document.getElementById("materialsBox").classList.add("hidden");
       document.getElementById("visitorsContainer").innerHTML = "";
@@ -339,7 +339,7 @@ async function handlePermitSubmit(event) {
 }
 
 // =========================================================================
-// 3. دوال مساعدة (التواريخ، الصور، الباركود QR، والفورما الرسمية للطباعة)
+// 3. دوال مساعدة (التواريخ، الصور، الباركود، مشاركة الرابط، والطباعة المباشرة)
 // =========================================================================
 function formatCleanDate(dateStr) {
   if (!dateStr) return "-";
@@ -355,12 +355,20 @@ function getDirectDriveImage(url) {
   return url;
 }
 
-function getQrImageUrl(textData, size = 110) {
+function getQrImageUrl(textData, size = 100) {
   return `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&data=${encodeURIComponent(textData)}`;
 }
 
-// توليد HTML الفورما الرسمية المطابقة لصورة وزارة الكهرباء والماء بالكامل
-function buildOfficialPermitFormHTML(p) {
+function sharePermitLink(visitorId) {
+  const baseUrl = window.location.href.split("?")[0];
+  const shareUrl = `${baseUrl}?query=${encodeURIComponent(visitorId)}`;
+  navigator.clipboard.writeText(shareUrl).then(() => {
+    alert("✅ تم نسخ رابط الاستعلام المباشر للتصريح! يمكنك إرساله الآن.");
+  });
+}
+
+// فتح نافذة طباعة PDF مستقلة ومضمونة 100% للفورما الرسمية
+function printOfficialPermitWindow(p) {
   const v = p.visitor || {};
   const dFrom = formatCleanDate(p.dateFrom);
   const dTo = formatCleanDate(p.dateTo);
@@ -383,94 +391,120 @@ function buildOfficialPermitFormHTML(p) {
 
   const isDeptApproved = p.status === "معتمد من المراقبة" || p.status === "معتمد من الأمن والسلامة";
   const isSafetyApproved = p.status === "معتمد من الأمن والسلامة";
-
   const statusTextEn = isSafetyApproved ? "Approved" : (isDeptApproved ? "Dept Approved" : "Pending");
 
-  return `
-    <div class="border-2 border-slate-700 p-5 bg-white text-slate-900 space-y-4" dir="rtl">
-      <!-- ترويسة الوزارة والمحطة -->
-      <div class="flex items-center justify-between border-b-2 border-slate-700 pb-3">
-        <div class="w-24 flex justify-center">
-          ${photoSrc ? `<img src="${photoSrc}" class="w-20 h-24 object-cover border border-slate-400 rounded" alt="Photo" />` : ""}
-        </div>
-
-        <div class="text-center space-y-1 flex-grow">
-          <div class="text-xs font-extrabold text-slate-600">دولة الكويت - وزارة الكهرباء والماء والطاقة المتجددة</div>
-          <h2 class="text-lg font-black text-slate-900">محطة الشويخ لتوليد القوى الكهربائية وتقطير المياه</h2>
-          <div class="text-xs font-bold text-slate-700 tracking-wide">SHUWAIKH POWER GENERATION & WATER DESALINATION STATION</div>
-          <div class="text-xs font-extrabold text-slate-800">قسم الأمن والسلامة - SECURITY & SAFETY SECTION</div>
-          <div class="inline-block border-b-2 border-slate-900 pt-1 text-sm font-black">
-            ${formTitleAr} / ${formTitleEn}
+  const printWin = window.open("", "_blank", "width=900,height=950");
+  printWin.document.write(`
+    <!DOCTYPE html>
+    <html lang="ar" dir="rtl">
+    <head>
+      <meta charset="UTF-8">
+      <title>تصريح دخول - ${passNoText}</title>
+      <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+      <style>
+        body { font-family: 'Cairo', sans-serif; padding: 20px; color: #0f172a; margin: 0; }
+        .frame { border: 2px solid #334155; padding: 20px; max-width: 800px; margin: auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #334155; padding-bottom: 12px; margin-bottom: 15px; }
+        .header-center { text-align: center; flex: 1; }
+        .header-center h2 { margin: 4px 0; font-size: 18px; font-weight: 900; }
+        .header-center p { margin: 2px 0; font-size: 11px; font-weight: 700; }
+        .form-title { display: inline-block; border-bottom: 2px solid #000; font-size: 14px; font-weight: 900; margin-top: 6px; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 15px; font-size: 12.5px; }
+        th, td { border: 1.5px solid #334155; padding: 6px 10px; text-align: center; }
+        .ar-lbl { background: #e2e8f0; font-weight: 800; text-align: right; width: 26%; }
+        .en-lbl { background: #e2e8f0; font-weight: 700; text-align: left; direction: ltr; width: 26%; }
+        .val-td { font-weight: 700; width: 48%; }
+        .sec-title { text-align: center; font-weight: 900; font-size: 13px; margin: 12px 0 6px; }
+        .sigs { display: flex; justify-content: space-between; margin-top: 30px; text-align: center; }
+        .sig-box { width: 46%; }
+        .stamp { display: inline-block; border: 2px solid #0f766e; color: #0f766e; background: #f0fdfa; padding: 4px 12px; border-radius: 8px; font-size: 11px; font-weight: 900; transform: rotate(-2deg); margin-bottom: 4px; }
+        .stamp-safety { border-color: #15803d; color: #15803d; background: #f0fdf4; }
+        @media print {
+          body { padding: 0; }
+          .no-print { display: none; }
+        }
+      </style>
+    </head>
+    <body>
+      <div class="no-print" style="text-align:center; margin-bottom:15px;">
+        <button onclick="window.print()" style="background:#6bc7cc; border:none; padding:10px 25px; border-radius:10px; font-family:'Cairo'; font-weight:800; cursor:pointer;">🖨️ اضغط هنا للطباعة أو الحفظ كـ PDF</button>
+      </div>
+      <div class="frame">
+        <div class="header">
+          <div style="width:90px; text-align:center;">
+            ${photoSrc ? `<img src="${photoSrc}" style="width:75px; height:90px; object-fit:cover; border:1px solid #64748b; border-radius:4px;" />` : ""}
+          </div>
+          <div class="header-center">
+            <p>دولة الكويت - وزارة الكهرباء والماء والطاقة المتجددة</p>
+            <h2>محطة الشويخ لتوليد القوى الكهربائية وتقطير المياه</h2>
+            <p>SHUWAIKH POWER GENERATION & WATER DESALINATION STATION</p>
+            <p>قسم الأمن والسلامة - SECURITY & SAFETY SECTION</p>
+            <div class="form-title">${formTitleAr} / ${formTitleEn}</div>
+          </div>
+          <div style="width:90px; text-align:center;">
+            <img src="${qrSrc}" style="width:78px; height:78px; border:1px solid #cbd5e1;" />
+            <div style="font-size:10px; font-weight:900;">${passNoText}</div>
           </div>
         </div>
 
-        <div class="w-24 flex flex-col items-center">
-          <img src="${qrSrc}" class="w-20 h-20 border border-slate-300 p-0.5 bg-white" alt="QR Code" />
-          <span class="text-[10px] font-black mt-1">${passNoText}</span>
-        </div>
-      </div>
+        <table>
+          <tr>
+            <td class="ar-lbl">رقم التصريح :</td>
+            <td class="val-td" style="font-size:15px; font-weight:900;">${passNoText}</td>
+            <td class="en-lbl">Gate Pass. NO :</td>
+          </tr>
+          <tr>
+            <td class="ar-lbl">اسم الشركة / الجهة :</td>
+            <td class="val-td">${p.companyName || p.entityDetail || "-"}</td>
+            <td class="en-lbl">Company's name :</td>
+          </tr>
+          <tr>
+            <td class="ar-lbl">اسم ورقم العقد :</td>
+            <td class="val-td">${p.contractNo || "-"}</td>
+            <td class="en-lbl">Cont. NO :</td>
+          </tr>
+          <tr>
+            <td class="ar-lbl">تاريخ انتهاء العقد :</td>
+            <td class="val-td">${cEnd}</td>
+            <td class="en-lbl">Cont. start & End :</td>
+          </tr>
+          <tr>
+            <td class="ar-lbl">المراقبة / القسم :</td>
+            <td class="val-td">${p.department}</td>
+            <td class="en-lbl">Superintendent :</td>
+          </tr>
+          <tr>
+            <td class="ar-lbl">التاريخ :</td>
+            <td class="val-td">${createdDate}</td>
+            <td class="en-lbl">Date :</td>
+          </tr>
+          <tr>
+            <td class="ar-lbl">توقيع مهندس الموقع للشركة :</td>
+            <td class="val-td">${p.engineerName || "-"}</td>
+            <td class="en-lbl">Site engineer signature :</td>
+          </tr>
+          <tr>
+            <td class="ar-lbl">مدة التصريح :</td>
+            <td class="val-td">من ${dFrom} إلى ${dTo}</td>
+            <td class="en-lbl">Gate Pass Validity :</td>
+          </tr>
+          <tr>
+            <td class="ar-lbl">سبب الزيارة :</td>
+            <td class="val-td">${p.purpose || "-"}</td>
+            <td class="en-lbl">Reason for the visit :</td>
+          </tr>
+          ${p.materialsDesc ? `
+          <tr>
+            <td class="ar-lbl">بيان المواد :</td>
+            <td class="val-td">${p.materialsDesc}</td>
+            <td class="en-lbl">Materials Description :</td>
+          </tr>` : ""}
+        </table>
 
-      <!-- الجدول الرئيسي ذو الـ 3 أعمدة -->
-      <table class="official-form-table">
-        <tr>
-          <td class="label-ar">رقم التصريح :</td>
-          <td class="val-cell font-black text-base ${p.gatePassNo ? 'text-teal-900' : 'text-amber-700'}">${passNoText}</td>
-          <td class="label-en">Gate Pass. NO :</td>
-        </tr>
-        <tr>
-          <td class="label-ar">اسم الشركة / الجهة :</td>
-          <td class="val-cell">${p.companyName || p.entityDetail || "-"}</td>
-          <td class="label-en">Company's name :</td>
-        </tr>
-        <tr>
-          <td class="label-ar">اسم ورقم العقد :</td>
-          <td class="val-cell">${p.contractNo || "-"}</td>
-          <td class="label-en">Cont. NO :</td>
-        </tr>
-        <tr>
-          <td class="label-ar">تاريخ انتهاء العقد :</td>
-          <td class="val-cell">${cEnd}</td>
-          <td class="label-en">Cont. start & End :</td>
-        </tr>
-        <tr>
-          <td class="label-ar">المراقبة / القسم :</td>
-          <td class="val-cell">${p.department}</td>
-          <td class="label-en">Superintendent :</td>
-        </tr>
-        <tr>
-          <td class="label-ar">التاريخ :</td>
-          <td class="val-cell">${createdDate}</td>
-          <td class="label-en">Date :</td>
-        </tr>
-        <tr>
-          <td class="label-ar">توقيع مهندس الموقع للشركة :</td>
-          <td class="val-cell">${p.engineerName || "-"}</td>
-          <td class="label-en">Site engineer signature :</td>
-        </tr>
-        <tr>
-          <td class="label-ar">مدة التصريح :</td>
-          <td class="val-cell">من ${dFrom} إلى ${dTo}</td>
-          <td class="label-en">Gate Pass Validity :</td>
-        </tr>
-        <tr>
-          <td class="label-ar">سبب الزيارة :</td>
-          <td class="val-cell">${p.purpose || "-"}</td>
-          <td class="label-en">Reason for the visit :</td>
-        </tr>
-        ${p.materialsDesc ? `
-        <tr>
-          <td class="label-ar">بيان المواد :</td>
-          <td class="val-cell">${p.materialsDesc}</td>
-          <td class="label-en">Materials Description :</td>
-        </tr>` : ""}
-      </table>
-
-      <!-- جدول أسماء الأفراد -->
-      <div class="pt-2">
-        <div class="text-center font-black text-sm mb-2">أسماء الأفراد / PERSONNEL NAMES</div>
-        <table class="official-form-table">
+        <div class="sec-title">أسماء الأفراد / PERSONNEL NAMES</div>
+        <table>
           <thead>
-            <tr class="bg-slate-200 font-extrabold text-xs">
+            <tr style="background:#e2e8f0; font-weight:800;">
               <th>ت</th>
               <th>الاسم</th>
               <th>المسمى الوظيفي</th>
@@ -489,45 +523,39 @@ function buildOfficialPermitFormHTML(p) {
               <td>${v.civilId || v.passportNo || "-"}</td>
               <td>${v.nationality || "-"}</td>
               <td>${v.carPlate || "-"}</td>
-              <td class="font-black">${statusTextEn}</td>
+              <td style="font-weight:900;">${statusTextEn}</td>
               <td>${dTo}</td>
             </tr>
           </tbody>
         </table>
-      </div>
 
-      <!-- التواقيع والأختام على النقاط في الأسفل -->
-      <div class="grid grid-cols-2 gap-8 pt-6 pb-2 text-center">
-        <!-- يمين: مراقب القسم المختص -->
-        <div class="space-y-1">
-          <div class="font-black text-sm">مراقب القسم المختص</div>
-          <div class="font-bold text-xs text-slate-700">${p.department}</div>
-          <div class="pt-4 relative flex flex-col items-center justify-center min-h-[55px]">
-            ${isDeptApproved ? `
-              <div class="border-2 border-teal-700 text-teal-800 rounded-xl px-3 py-1 text-[11px] font-black bg-teal-50/80 transform -rotate-2 shadow-sm mb-1">
-                ✓ معتمد إلكترونياً — ${p.department}
-              </div>
-            ` : `<div class="h-6"></div>`}
-            <div class="text-xs font-bold">التوقيع والختم : ........................................</div>
+        <div class="sigs">
+          <div class="sig-box">
+            <div style="font-weight:900; font-size:13px;">مراقب القسم المختص</div>
+            <div style="font-weight:700; font-size:12px; margin-bottom:12px;">${p.department}</div>
+            <div style="min-height:36px;">
+              ${isDeptApproved ? `<div class="stamp">✓ معتمد إلكترونياً — ${p.department}</div>` : ""}
+            </div>
+            <div style="font-size:12px; font-weight:700;">التوقيع والختم : ........................................</div>
           </div>
-        </div>
 
-        <!-- يسار: رئيس قسم الأمن والسلامة -->
-        <div class="space-y-1">
-          <div class="font-black text-sm">رئيس قسم الأمن والسلامة</div>
-          <div class="font-bold text-xs text-slate-700">قسم الأمن والسلامة</div>
-          <div class="pt-4 relative flex flex-col items-center justify-center min-h-[55px]">
-            ${isSafetyApproved ? `
-              <div class="border-2 border-emerald-700 text-emerald-800 rounded-xl px-3 py-1 text-[11px] font-black bg-emerald-50/80 transform -rotate-2 shadow-sm mb-1">
-                ✓ معتمد إلكترونياً — رئيس قسم الأمن والسلامة
-              </div>
-            ` : `<div class="h-6"></div>`}
-            <div class="text-xs font-bold">التوقيع والختم : ........................................</div>
+          <div class="sig-box">
+            <div style="font-weight:900; font-size:13px;">رئيس قسم الأمن والسلامة</div>
+            <div style="font-weight:700; font-size:12px; margin-bottom:12px;">قسم الأمن والسلامة</div>
+            <div style="min-height:36px;">
+              ${isSafetyApproved ? `<div class="stamp stamp-safety">✓ معتمد إلكترونياً — رئيس قسم الأمن والسلامة</div>` : ""}
+            </div>
+            <div style="font-size:12px; font-weight:700;">التوقيع والختم : ........................................</div>
           </div>
         </div>
       </div>
-    </div>
-  `;
+      <script>
+        window.onload = function() { setTimeout(function() { window.print(); }, 600); };
+      </script>
+    </body>
+    </html>
+  `);
+  printWin.document.close();
 }
 
 // =========================================================================
@@ -555,7 +583,7 @@ async function executePermitQuery() {
   }
 
   container.innerHTML = "";
-  res.permits.forEach((p, idx) => {
+  res.permits.forEach((p) => {
     const isApproved = p.status === "معتمد من الأمن والسلامة" || p.status === "معتمد من المراقبة";
     const dFrom = formatCleanDate(p.dateFrom);
     const dTo = formatCleanDate(p.dateTo);
@@ -584,19 +612,19 @@ async function executePermitQuery() {
           </div>
 
           <div class="grid sm:grid-cols-2 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200 text-sm">
-            <div><span class="text-slate-500 font-bold">رقم التصريح:</span> <span class="font-black text-teal-800 text-base">${p.gatePassNo || "قيد الاعتماد"}</span></div>
+            <div><span class="text-slate-500 font-bold">رقم الطلب:</span> <span class="font-black text-teal-800 text-base">${p.gatePassNo || "قيد الاعتماد"}</span></div>
             <div><span class="text-slate-500 font-bold">المراقبة:</span> <span class="font-bold text-slate-800">${p.department}</span></div>
             <div><span class="text-slate-500 font-bold">الجهة:</span> <span class="font-bold text-slate-800">${p.entityType} (${p.entityDetail})</span></div>
             <div><span class="text-slate-500 font-bold">نوع الزيارة:</span> <span class="font-bold text-slate-800">${p.visitType}</span></div>
             <div class="sm:col-span-2 bg-white p-2.5 rounded-xl border border-teal-100">
-              <span class="text-slate-600 font-extrabold">📅 فترة الصلاحية:</span>
+              <span class="text-slate-600 font-extrabold">📅 مدة التصريح:</span>
               <span class="font-black text-slate-900 mr-2">من ${dFrom}</span>
               <span class="font-black text-slate-900 mr-3">إلى ${dTo}</span>
             </div>
           </div>
 
-          <button onclick='openOfficialFormDirect(${JSON.stringify(p).replace(/'/g, "&#39;")})' class="btn-mint px-5 py-2.5 rounded-xl text-xs no-print">
-            🖨️ عرض وطباعة الفورما الرسمية
+          <button onclick='printOfficialPermitWindow(${JSON.stringify(p).replace(/'/g, "&#39;")})' class="btn-mint px-5 py-2.5 rounded-xl text-xs">
+            🖨️ طباعة PDF للفورما الرسمية
           </button>
         </div>
 
@@ -609,11 +637,6 @@ async function executePermitQuery() {
     `;
     container.insertAdjacentHTML("beforeend", card);
   });
-}
-
-function openOfficialFormDirect(permitObj) {
-  document.getElementById("printAreaWrapper").innerHTML = buildOfficialPermitFormHTML(permitObj);
-  document.getElementById("printPassModal").classList.remove("hidden");
 }
 
 // =========================================================================
@@ -704,7 +727,7 @@ function filterDashboardTable() {
       String(v.fullName || "").toLowerCase().includes(query) ||
       String(r.visitorKey || "").toLowerCase().includes(query) ||
       String(r.gatePassNo || "").toLowerCase().includes(query) ||
-      String(r.permitType || "").toLowerCase().includes(query) ||
+      String(r.phone || "").toLowerCase().includes(query) ||
       String(r.entityDetail || "").toLowerCase().includes(query) ||
       String(r.department || "").toLowerCase().includes(query);
 
@@ -712,6 +735,8 @@ function filterDashboardTable() {
     if (statusFilter !== "ALL") {
       if (isSafety && statusFilter === "PENDING") {
         statusMatch = r.status !== "معتمد من الأمن والسلامة";
+      } else if (statusFilter === "معتمد") {
+        statusMatch = r.status.includes("معتمد");
       } else {
         statusMatch = r.status === statusFilter;
       }
@@ -741,39 +766,38 @@ function renderDashboardRows(list) {
     const qrSrc = getQrImageUrl(`SHUWAIKH-PASS|${passDisplay}|${r.visitorKey}|${r.department}|${dFrom}->${dTo}`, 64);
 
     const visitHistoryBadge = r.visitType === "تجديد"
-      ? `<span class="bg-sky-100 text-sky-800 px-2.5 py-1 rounded-full text-xs font-bold">🔄 تجديد (${v.totalVisits || 2})</span>`
-      : `<span class="bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full text-xs font-bold">🆕 جديد</span>`;
-
-    const permitTypeBadge = `<span class="bg-indigo-50 text-indigo-800 px-2.5 py-1 rounded-full text-xs font-extrabold">${r.permitType}</span>`;
+      ? `<span class="bg-sky-100 text-sky-800 px-2 py-0.5 rounded-full text-[11px] font-bold">🔄 تجديد (${v.totalVisits || 2})</span>`
+      : `<span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full text-[11px] font-bold">🆕 جديد</span>`;
 
     if (!isSafety) {
       const statusPill = r.status === "قيد المراجعة"
-        ? `<span class="bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full text-xs font-bold">⏳ قيد المراجعة</span>`
+        ? `<span class="bg-amber-100 text-amber-800 px-3 py-1 rounded-full text-xs font-extrabold">قيد الانتظار</span>`
         : r.status === "مرفوض"
-        ? `<span class="bg-rose-100 text-rose-800 px-2.5 py-1 rounded-full text-xs font-bold">❌ مرفوض</span>`
-        : `<span class="bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full text-xs font-bold">✅ ${r.status}</span>`;
+        ? `<span class="bg-rose-100 text-rose-800 px-3 py-1 rounded-full text-xs font-extrabold">مرفوض</span>`
+        : `<span class="bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full text-xs font-extrabold">معتمد</span>`;
 
       const rowHtml = `
         <tr class="hover:bg-slate-50">
-          <td class="p-4 font-black text-teal-800 text-base">${passDisplay}</td>
-          <td class="p-4">${permitTypeBadge}</td>
-          <td class="p-4">
+          <td class="p-3.5 font-black text-slate-800 text-sm">${passDisplay}</td>
+          <td class="p-3.5">
             <div class="font-extrabold text-slate-900">${v.fullName || "-"}</div>
-            <div class="text-xs text-slate-500">${r.visitorKey}</div>
+            <div class="mt-1">${visitHistoryBadge}</div>
           </td>
-          <td class="p-4">${visitHistoryBadge}</td>
-          <td class="p-4 text-xs"><span class="font-bold">${r.entityType}</span><br><span class="text-slate-500">${r.entityDetail}</span></td>
-          <td class="p-4 text-xs font-bold">${dFrom} ⬅️ ${dTo}</td>
-          <td class="p-4"><img src="${qrSrc}" class="w-12 h-12 border border-slate-200 rounded p-0.5 bg-white" alt="QR" /></td>
-          <td class="p-4">${statusPill}</td>
-          <td class="p-4 no-print">
-            <div class="flex items-center justify-center gap-1.5">
-              <button onclick="openPreviewModal(${realIndex})" class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-2.5 py-1.5 rounded-lg text-xs font-bold">👁️ معاينة</button>
-              ${r.status === "قيد المراجعة" ? `
-                <button onclick="changeRequestStatus('${r.sheetName}', ${r.rowIndex}, 'معتمد من المراقبة')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 rounded-lg text-xs font-bold">✅ اعتماد</button>
-                <button onclick="changeRequestStatus('${r.sheetName}', ${r.rowIndex}, 'مرفوض')" class="bg-rose-600 hover:bg-rose-700 text-white px-2.5 py-1.5 rounded-lg text-xs font-bold">❌ رفض</button>
-              ` : ""}
-              <button onclick="openPrintPassModal(${realIndex})" class="bg-teal-600 hover:bg-teal-700 text-white px-2.5 py-1.5 rounded-lg text-xs font-bold">🖨️ طباعة</button>
+          <td class="p-3.5 text-xs font-bold text-slate-700">${r.companyName || r.entityDetail}</td>
+          <td class="p-3.5 text-xs font-bold text-slate-700">${r.phone || "-"}</td>
+          <td class="p-3.5 text-xs font-extrabold text-slate-800">${r.permitType}</td>
+          <td class="p-3.5 text-xs font-bold text-slate-600">من ${dFrom} إلى ${dTo}</td>
+          <td class="p-3.5">${statusPill}</td>
+          <td class="p-3.5">
+            <div class="flex flex-col items-center gap-1">
+              <img src="${qrSrc}" class="w-11 h-11 border border-slate-200 rounded bg-white" alt="QR" />
+              <button onclick="sharePermitLink('${r.visitorKey}')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full text-[10px] font-bold">🔗 مشاركة</button>
+            </div>
+          </td>
+          <td class="p-3.5">
+            <div class="flex items-center justify-center gap-2">
+              <button onclick="openPreviewModal(${realIndex})" class="btn-mint px-3.5 py-1.5 rounded-full text-xs shadow-sm">معاينة واعتماد</button>
+              <button onclick='printOfficialPermitWindow(${JSON.stringify(r).replace(/'/g, "&#39;")})' class="bg-slate-200 hover:bg-slate-300 text-slate-800 px-3 py-1.5 rounded-full text-xs font-bold">طباعة PDF</button>
             </div>
           </td>
         </tr>
@@ -781,29 +805,33 @@ function renderDashboardRows(list) {
       tbody.insertAdjacentHTML("beforeend", rowHtml);
     } else {
       const isFinalApproved = r.status === "معتمد من الأمن والسلامة";
+      const statusPill = isFinalApproved
+        ? `<span class="bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full text-xs font-extrabold">معتمد من الأمن والسلامة</span>`
+        : `<span class="bg-amber-100 text-amber-800 px-3 py-1 rounded-full text-xs font-extrabold">بانتظار الأمن</span>`;
+
       const rowHtml = `
         <tr class="hover:bg-slate-50">
-          <td class="p-4 font-black text-teal-800 text-base">${passDisplay}</td>
-          <td class="p-4">${permitTypeBadge}</td>
-          <td class="p-4">
+          <td class="p-3.5 font-black text-slate-800 text-sm">${passDisplay}</td>
+          <td class="p-3.5">
             <div class="font-extrabold text-slate-900">${v.fullName || "-"}</div>
-            <div class="text-xs text-slate-500">${r.visitorKey}</div>
+            <div class="mt-1">${visitHistoryBadge}</div>
           </td>
-          <td class="p-4 text-xs font-bold">${r.department}</td>
-          <td class="p-4">${visitHistoryBadge}</td>
-          <td class="p-4 text-xs font-bold">${dFrom} ⬅️ ${dTo}</td>
-          <td class="p-4"><img src="${qrSrc}" class="w-12 h-12 border border-slate-200 rounded p-0.5 bg-white" alt="QR" /></td>
-          <td class="p-4">
-            ${isFinalApproved
-              ? `<span class="bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full text-xs font-extrabold">✅ معتمد من الأمن والسلامة</span>`
-              : `<button onclick="changeRequestStatus('${r.sheetName}', ${r.rowIndex}, 'معتمد من الأمن والسلامة')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">✅ اعتماد الأمن والسلامة</button>`
-            }
+          <td class="p-3.5 text-xs font-bold text-slate-700">${r.department}<br><span class="text-slate-400">${r.companyName || r.entityDetail}</span></td>
+          <td class="p-3.5 text-xs font-bold text-slate-700">${r.phone || "-"}</td>
+          <td class="p-3.5 text-xs font-extrabold text-slate-800">${r.permitType}</td>
+          <td class="p-3.5 text-xs font-bold text-slate-600">من ${dFrom} إلى ${dTo}</td>
+          <td class="p-3.5">${statusPill}</td>
+          <td class="p-3.5">
+            <div class="flex flex-col items-center gap-1">
+              <img src="${qrSrc}" class="w-11 h-11 border border-slate-200 rounded bg-white" alt="QR" />
+              <button onclick="sharePermitLink('${r.visitorKey}')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full text-[10px] font-bold">🔗 مشاركة</button>
+            </div>
           </td>
-          <td class="p-4 no-print">
-            <div class="flex items-center justify-center gap-1.5">
-              <button onclick="openPreviewModal(${realIndex})" class="bg-slate-100 hover:bg-slate-200 px-2.5 py-1.5 rounded-lg text-xs font-bold">👁️ معاينة</button>
-              <button onclick="openPrintPassModal(${realIndex})" class="bg-teal-600 text-white px-2.5 py-1.5 rounded-lg text-xs font-bold">🖨️ طباعة</button>
-              <select onchange="changeVisitorAttendance('${r.sheetName}', ${r.rowIndex}, this.value)" class="border border-slate-300 rounded-lg px-2 py-1.5 text-xs font-bold bg-white">
+          <td class="p-3.5">
+            <div class="flex flex-wrap items-center justify-center gap-1.5">
+              <button onclick="openPreviewModal(${realIndex})" class="btn-mint px-3 py-1.5 rounded-full text-xs">معاينة واعتماد</button>
+              <button onclick='printOfficialPermitWindow(${JSON.stringify(r).replace(/'/g, "&#39;")})' class="bg-slate-200 hover:bg-slate-300 text-slate-800 px-3 py-1.5 rounded-full text-xs font-bold">طباعة PDF</button>
+              <select onchange="changeVisitorAttendance('${r.sheetName}', ${r.rowIndex}, this.value)" class="border border-slate-300 rounded-full px-2.5 py-1 text-xs font-bold bg-white">
                 <option value="قيد الانتظار" ${r.attendance === "قيد الانتظار" ? "selected" : ""}>قيد الانتظار</option>
                 <option value="حضر" ${r.attendance === "حضر" ? "selected" : ""}>✅ حضر</option>
                 <option value="لم يحضر" ${r.attendance === "لم يحضر" ? "selected" : ""}>❌ لم يحضر</option>
@@ -818,7 +846,7 @@ function renderDashboardRows(list) {
 }
 
 // =========================================================================
-// 6. نافذة المعاينة الكاملة + نافذة الفورما الرسمية للطباعة
+// 6. نافذة معاينة واعتماد الطلب (تحدث رقم الطلب فوراً عند الاعتماد)
 // =========================================================================
 function openPreviewModal(idx) {
   const r = cachedRequests[idx];
@@ -840,18 +868,18 @@ function openPreviewModal(idx) {
 
   document.getElementById("previewModalContent").innerHTML = `
     <div class="grid grid-cols-2 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
-      <div><span class="text-slate-500 font-bold">رقم التصريح:</span> <div class="font-black text-teal-800">${r.gatePassNo || "قيد الاعتماد"}</div></div>
+      <div><span class="text-slate-500 font-bold">رقم الطلب:</span> <div class="font-black text-teal-800 text-base">${r.gatePassNo || "قيد الاعتماد"}</div></div>
       <div><span class="text-slate-500 font-bold">نوع التصريح:</span> <div class="font-black text-indigo-800">${r.permitType}</div></div>
       <div><span class="text-slate-500 font-bold">اسم الزائر:</span> <div class="font-black text-slate-900">${v.fullName || "-"}</div></div>
       <div><span class="text-slate-500 font-bold">الرقم المدني / الجواز:</span> <div class="font-black text-slate-900">${r.visitorKey}</div></div>
       <div><span class="text-slate-500 font-bold">الجنسية:</span> <div class="font-bold">${v.nationality || "-"}</div></div>
       <div><span class="text-slate-500 font-bold">المسمى الوظيفي:</span> <div class="font-bold">${v.jobTitle || "-"}</div></div>
-      <div><span class="text-slate-500 font-bold">الجهة:</span> <div class="font-bold">${r.entityType} - ${r.entityDetail}</div></div>
+      <div><span class="text-slate-500 font-bold">الجهة / الشركة:</span> <div class="font-bold">${r.companyName || r.entityDetail}</div></div>
       <div><span class="text-slate-500 font-bold">المراقبة:</span> <div class="font-bold">${r.department}</div></div>
       <div><span class="text-slate-500 font-bold">المهندس المسؤول:</span> <div class="font-bold">${r.engineerName || "-"} (${r.phone || "-"})</div></div>
-      <div><span class="text-slate-500 font-bold">فترة الصلاحية:</span> <div class="font-bold">${formatCleanDate(r.dateFrom)} إلى ${formatCleanDate(r.dateTo)}</div></div>
+      <div><span class="text-slate-500 font-bold">مدة التصريح:</span> <div class="font-bold">من ${formatCleanDate(r.dateFrom)} إلى ${formatCleanDate(r.dateTo)}</div></div>
       <div class="col-span-2"><span class="text-slate-500 font-bold">سبب الزيارة:</span> <div class="font-bold">${r.purpose || "-"}</div></div>
-      ${r.materialsDesc ? `<div class="col-span-2"><span class="text-slate-500 font-bold">وصف المواد:</span> <div class="font-bold text-amber-900">${r.materialsDesc}</div></div>` : ""}
+      ${r.materialsDesc ? `<div class="col-span-2"><span class="text-slate-500 font-bold">بيان المواد:</span> <div class="font-bold text-amber-900">${r.materialsDesc}</div></div>` : ""}
       ${v.carPlate ? `<div class="col-span-2"><span class="text-slate-500 font-bold">رقم لوحة السيارة:</span> <span class="font-black text-indigo-700">${v.carPlate}</span></div>` : ""}
     </div>
     <div>
@@ -860,15 +888,22 @@ function openPreviewModal(idx) {
     </div>
   `;
 
-  document.getElementById("previewModalFooter").innerHTML = `
-    <button onclick="closePreviewModal()" class="bg-slate-100 px-5 py-2 rounded-xl text-xs font-bold">إغلاق</button>
-    <button onclick="closePreviewModal(); openPrintPassModal(${idx});" class="bg-teal-600 text-white px-5 py-2 rounded-xl text-xs font-bold">🖨️ طباعة الفورما</button>
-    ${r.status === "قيد المراجعة" && currentUser.role !== "SAFETY" ? `
-      <button onclick="changeRequestStatus('${r.sheetName}', ${r.rowIndex}, 'معتمد من المراقبة'); closePreviewModal();" class="bg-emerald-600 text-white px-5 py-2 rounded-xl text-xs font-bold">✅ اعتماد الطلب</button>
-      <button onclick="changeRequestStatus('${r.sheetName}', ${r.rowIndex}, 'مرفوض'); closePreviewModal();" class="bg-rose-600 text-white px-5 py-2 rounded-xl text-xs font-bold">❌ رفض الطلب</button>
-    ` : ""}
-  `;
+  const isSafety = currentUser.role === "SAFETY";
+  let actionButtons = `<button onclick="closePreviewModal()" class="bg-slate-100 px-5 py-2 rounded-xl text-xs font-bold">إغلاق</button>`;
 
+  if (!isSafety && r.status === "قيد المراجعة") {
+    actionButtons += `
+      <button onclick="changeRequestStatus('${r.sheetName}', ${r.rowIndex}, 'معتمد من المراقبة')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2 rounded-xl text-xs font-bold">✅ اعتماد القسم</button>
+      <button onclick="changeRequestStatus('${r.sheetName}', ${r.rowIndex}, 'مرفوض')" class="bg-rose-600 hover:bg-rose-700 text-white px-5 py-2 rounded-xl text-xs font-bold">❌ رفض الطلب</button>
+    `;
+  } else if (isSafety && r.status !== "معتمد من الأمن والسلامة") {
+    actionButtons += `
+      <button onclick="changeRequestStatus('${r.sheetName}', ${r.rowIndex}, 'معتمد من الأمن والسلامة')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2 rounded-xl text-xs font-bold">🛡️ إصدار اعتماد الأمن والسلامة</button>
+      <button onclick="changeRequestStatus('${r.sheetName}', ${r.rowIndex}, 'مرفوض')" class="bg-rose-600 hover:bg-rose-700 text-white px-5 py-2 rounded-xl text-xs font-bold">❌ رفض الطلب</button>
+    `;
+  }
+
+  document.getElementById("previewModalFooter").innerHTML = actionButtons;
   document.getElementById("previewModal").classList.remove("hidden");
 }
 
@@ -876,21 +911,16 @@ function closePreviewModal() {
   document.getElementById("previewModal").classList.add("hidden");
 }
 
-function openPrintPassModal(idx) {
-  const r = cachedRequests[idx];
-  if (!r) return;
-  document.getElementById("printAreaWrapper").innerHTML = buildOfficialPermitFormHTML(r);
-  document.getElementById("printPassModal").classList.remove("hidden");
-}
-
-function closePrintModal() {
-  document.getElementById("printPassModal").classList.add("hidden");
-}
-
 async function changeRequestStatus(sheetName, rowIndex, newStatus) {
+  const footer = document.getElementById("previewModalFooter");
+  if (footer) footer.innerHTML = `<span class="text-xs font-bold text-teal-700">⏳ جاري الاعتماد وإصدار رقم التصريح...</span>`;
+
   const res = await GatePassAPI.updateStatus(sheetName, rowIndex, newStatus);
   if (res.status === "success") {
+    closePreviewModal();
     await loadDashboardRequests();
+  } else {
+    alert("حدث خطأ أثناء الاعتماد: " + (res.message || ""));
   }
 }
 
@@ -898,3 +928,14 @@ async function changeVisitorAttendance(sheetName, rowIndex, attendance) {
   await GatePassAPI.updateAttendance(sheetName, rowIndex, attendance);
   await loadDashboardRequests();
 }
+
+// دعم فتح رابط المشاركة المباشر (?query=123456789012)
+window.addEventListener("DOMContentLoaded", () => {
+  const params = new URLSearchParams(window.location.search);
+  const q = params.get("query");
+  if (q) {
+    document.getElementById("querySearchInput").value = q;
+    showSection("querySection");
+    executePermitQuery();
+  }
+});
