@@ -9,7 +9,7 @@
   <style>
     body {
       font-family: 'Cairo', sans-serif;
-      background-color: #f3f7f8;
+      background-color: #f4f8f9;
       color: #1e293b;
     }
     .mint-header {
@@ -23,64 +23,25 @@
       border: 1px solid #e2eef0;
     }
     .btn-mint {
-      background-color: #65c3c8;
+      background-color: #6bc7cc;
       color: #0b2529;
       font-weight: 800;
       transition: all 0.2s;
     }
     .btn-mint:hover {
-      background-color: #4fb3b8;
+      background-color: #52b5ba;
     }
-    /* تنسيق الفورما الرسمية للطباعة A4 */
-    .official-form-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
-    .official-form-table th, .official-form-table td {
-      border: 1.5px solid #334155;
-      padding: 6px 10px;
-      text-align: center;
-    }
-    .official-form-table .label-ar {
-      background-color: #e2e8f0;
-      font-weight: 800;
-      text-align: right;
-      width: 26%;
-    }
-    .official-form-table .label-en {
-      background-color: #e2e8f0;
-      font-weight: 700;
-      text-align: left;
-      direction: ltr;
-      width: 26%;
-    }
-    .official-form-table .val-cell {
-      font-weight: 700;
-      background-color: #ffffff;
-      width: 48%;
-    }
-    @media print {
-      body * { visibility: hidden; }
-      #printAreaWrapper, #printAreaWrapper * { visibility: visible; }
-      #printAreaWrapper {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-        padding: 0;
-        margin: 0;
-        background: #fff !important;
-      }
-      .no-print { display: none !important; }
+    .table-mint-head {
+      background-color: #a8e6e8;
+      color: #0f292e;
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
   <!-- الترويسة العلوية -->
-  <header class="mint-header shadow-sm no-print">
-    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
+  <header class="mint-header shadow-sm">
+    <div class="max-w-[1400px] mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
       <div class="flex items-center gap-3">
         <button onclick="toggleLanguage()" class="bg-white/95 hover:bg-white text-slate-800 font-bold px-4 py-2 rounded-full text-xs shadow-sm transition">
           EN / عربي
@@ -104,31 +65,31 @@
     </div>
   </header>
 
-  <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-8">
+  <main class="flex-grow max-w-[1400px] w-full mx-auto px-4 py-8">
 
     <!-- 1. الصفحة الرئيسية -->
     <section id="homeSection" class="space-y-8">
       <div class="grid md:grid-cols-2 gap-6 mt-4">
         <div class="soft-card p-8 text-center flex flex-col items-center justify-between hover:shadow-md transition">
           <div class="w-16 h-16 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center text-3xl mb-4">📄</div>
-          <h2 class="text-2xl font-extrabold text-slate-800 mb-2" data-i18n="newPermitCardTitle">طلب تصريح دخول جديد</h2>
-          <p class="text-slate-500 text-sm mb-6 leading-relaxed" data-i18n="newPermitCardDesc">
+          <h2 class="text-2xl font-extrabold text-slate-800 mb-2">طلب تصريح دخول جديد</h2>
+          <p class="text-slate-500 text-sm mb-6 leading-relaxed">
             تقديم طلب تصريح دخول أفراد أو مواد للشركات والمقاولين أو إدارات الوزارة مع إرفاق المستندات المطلوبة إلكترونياً
           </p>
-          <button onclick="showSection('requestSection')" class="btn-mint w-full py-3.5 rounded-xl text-base shadow-sm" data-i18n="submitPermitBtn">
+          <button onclick="showSection('requestSection')" class="btn-mint w-full py-3.5 rounded-xl text-base shadow-sm">
             تقديم طلب تصريح
           </button>
         </div>
 
         <div class="soft-card p-8 text-center flex flex-col items-center justify-between hover:shadow-md transition">
           <div class="w-16 h-16 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center text-3xl mb-4">🔍</div>
-          <h2 class="text-2xl font-extrabold text-slate-800 mb-2" data-i18n="queryCardTitle">الاستعلام عن تصريح</h2>
-          <p class="text-slate-500 text-sm mb-6 leading-relaxed" data-i18n="queryCardDesc">
+          <h2 class="text-2xl font-extrabold text-slate-800 mb-2">الاستعلام عن تصريح</h2>
+          <p class="text-slate-500 text-sm mb-6 leading-relaxed">
             متابعة حالة طلبك باستخدام الرقم المدني أو رقم الجواز وعرض الفورما المعتمدة والباركود الذكي للطباعة
           </p>
           <div class="w-full flex gap-2">
-            <input type="text" id="homeQuickQueryInput" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-teal-500" placeholder="أدخل الرقم المدني أو رقم الجواز..." data-i18n-placeholder="idPlaceholder" />
-            <button onclick="quickQueryFromHome()" class="btn-mint px-6 py-3 rounded-xl text-sm whitespace-nowrap" data-i18n="searchBtn">بحث</button>
+            <input type="text" id="homeQuickQueryInput" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-teal-500" placeholder="أدخل الرقم المدني أو رقم الجواز..." />
+            <button onclick="quickQueryFromHome()" class="btn-mint px-6 py-3 rounded-xl text-sm whitespace-nowrap">بحث</button>
           </div>
         </div>
       </div>
@@ -137,14 +98,13 @@
     <!-- 2. صفحة تقديم طلب تصريح جديد -->
     <section id="requestSection" class="hidden space-y-6">
       <div class="flex items-center justify-between">
-        <h2 class="text-2xl font-extrabold text-slate-800" data-i18n="requestFormHeader">تقديم طلب تصريح دخول</h2>
-        <button onclick="showSection('homeSection')" class="bg-white border border-slate-200 px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-50" data-i18n="backHome">عودة للرئيسية</button>
+        <h2 class="text-2xl font-extrabold text-slate-800">تقديم طلب تصريح دخول</h2>
+        <button onclick="showSection('homeSection')" class="bg-white border border-slate-200 px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-50">عودة للرئيسية</button>
       </div>
 
       <form id="permitForm" onsubmit="handlePermitSubmit(event)" class="soft-card p-6 md:p-8 space-y-6">
         <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-4">
           <div class="grid md:grid-cols-2 gap-6">
-            <!-- الجهة التابع لها -->
             <div>
               <label class="block font-extrabold text-slate-800 text-sm mb-2">1. الجهة التابع لها مقدم الطلب *</label>
               <div class="flex flex-wrap gap-6 bg-white p-3 rounded-xl border border-slate-200">
@@ -159,7 +119,6 @@
               </div>
             </div>
 
-            <!-- نوع التصريح: أفراد / مواد / مواد وأفراد -->
             <div>
               <label class="block font-extrabold text-slate-800 text-sm mb-2">2. نوع التصريح المطلوب *</label>
               <div class="flex flex-wrap gap-5 bg-white p-3 rounded-xl border border-slate-200">
@@ -221,7 +180,7 @@
               <input type="text" id="engineerName" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">رقم الهاتف (8 أرقام) *</label>
+              <label class="block text-xs font-bold text-slate-600 mb-1">رقم التواصل (8 أرقام) *</label>
               <input type="tel" id="phone" maxlength="8" minlength="8" pattern="[0-9]{8}" oninput="this.value = this.value.replace(/[^0-9]/g, '')" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm" placeholder="99999999" />
             </div>
             <div>
@@ -239,14 +198,12 @@
             <input type="text" id="purpose" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm" />
           </div>
 
-          <!-- حقل وصف المواد (يظهر تلقائياً عند اختيار مواد أو مواد وأفراد) -->
           <div id="materialsBox" class="hidden bg-amber-50/70 p-4 rounded-xl border border-amber-200">
             <label class="block text-xs font-extrabold text-amber-900 mb-1">بيان ووصف المواد والكميات المطلوب إدخالها / إخراجها *</label>
-            <textarea id="materialsDesc" rows="2" class="w-full border border-amber-300 rounded-xl px-3 py-2 text-sm bg-white" placeholder="اكتب تفاصيل المواد، الأجهزة، أو المعدات والكميات..."></textarea>
+            <textarea id="materialsDesc" rows="2" class="w-full border border-amber-300 rounded-xl px-3 py-2 text-sm bg-white"></textarea>
           </div>
         </div>
 
-        <!-- بيانات الزوار / السائقين -->
         <div class="space-y-4">
           <div class="flex items-center justify-between">
             <h3 class="font-extrabold text-slate-800 text-base">3. بيانات الأفراد / السائقين والمرفقات المطلوبة</h3>
@@ -261,14 +218,14 @@
       </form>
     </section>
 
-    <!-- 3. صفحة الاستعلام وعرض الفورما الرسمية والباركود -->
+    <!-- 3. صفحة الاستعلام عن التصريح -->
     <section id="querySection" class="hidden space-y-6">
-      <div class="flex items-center justify-between no-print">
+      <div class="flex items-center justify-between">
         <h2 class="text-2xl font-extrabold text-slate-800">الاستعلام عن حالة التصريح</h2>
         <button onclick="showSection('homeSection')" class="bg-white border border-slate-200 px-4 py-2 rounded-xl text-sm font-bold text-slate-600">عودة للرئيسية</button>
       </div>
 
-      <div class="soft-card p-6 no-print">
+      <div class="soft-card p-6">
         <div class="flex flex-col md:flex-row gap-3">
           <input type="text" id="querySearchInput" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm" placeholder="أدخل الرقم المدني أو رقم الجواز..." />
           <button onclick="executePermitQuery()" class="btn-mint px-8 py-3 rounded-xl text-sm whitespace-nowrap">استعلام</button>
@@ -305,153 +262,123 @@
       </div>
     </section>
 
-    <!-- 5. لوحة اعتمادات المراقبات -->
-    <section id="deptDashboardSection" class="hidden space-y-6">
-      <div class="soft-card p-6 flex flex-wrap items-center justify-between gap-4 no-print">
-        <div>
-          <span class="text-xs font-bold text-teal-800 bg-teal-50 px-3 py-1 rounded-full">لوحة اعتمادات المراقبة</span>
-          <h2 id="deptDashboardTitle" class="text-2xl font-black text-slate-800 mt-2">مراقبة الكهرباء</h2>
+    <!-- 5. لوحة اعتمادات المراقبات (مطابقة للصورة الثانية بالكامل) -->
+    <section id="deptDashboardSection" class="hidden space-y-5">
+      <!-- بطاقات الإحصائيات الـ 4 في الأعلى -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="soft-card p-5 text-center">
+          <div id="deptStatTotal" class="text-3xl font-black text-teal-600">0</div>
+          <div class="text-xs font-bold text-slate-500 mt-1">إجمالي الطلبات (<span id="deptDashboardTitle" class="text-slate-700"></span>)</div>
         </div>
-        <div class="flex gap-2">
-          <button onclick="loadDashboardRequests()" class="bg-slate-100 hover:bg-slate-200 px-4 py-2.5 rounded-xl text-xs font-bold">🔄 تحديث</button>
+        <div class="soft-card p-5 text-center">
+          <div id="deptStatPending" class="text-3xl font-black text-amber-500">0</div>
+          <div class="text-xs font-bold text-slate-500 mt-1">قيد الانتظار</div>
         </div>
-      </div>
-
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 no-print">
-        <div class="soft-card p-4 border-r-4 border-slate-400">
-          <div class="text-xs font-bold text-slate-500">إجمالي الطلبات</div>
-          <div id="deptStatTotal" class="text-2xl font-black text-slate-800 mt-1">0</div>
+        <div class="soft-card p-5 text-center">
+          <div id="deptStatApproved" class="text-3xl font-black text-emerald-600">0</div>
+          <div class="text-xs font-bold text-slate-500 mt-1">الطلبات المعتمدة</div>
         </div>
-        <div class="soft-card p-4 border-r-4 border-amber-400">
-          <div class="text-xs font-bold text-amber-700">قيد المراجعة</div>
-          <div id="deptStatPending" class="text-2xl font-black text-amber-600 mt-1">0</div>
-        </div>
-        <div class="soft-card p-4 border-r-4 border-emerald-500">
-          <div class="text-xs font-bold text-emerald-700">الطلبات المعتمدة</div>
-          <div id="deptStatApproved" class="text-2xl font-black text-emerald-600 mt-1">0</div>
-        </div>
-        <div class="soft-card p-4 border-r-4 border-rose-500">
-          <div class="text-xs font-bold text-rose-700">الطلبات المرفوضة</div>
-          <div id="deptStatRejected" class="text-2xl font-black text-rose-600 mt-1">0</div>
+        <div class="soft-card p-5 text-center">
+          <div id="deptStatRejected" class="text-3xl font-black text-rose-500">0</div>
+          <div class="text-xs font-bold text-slate-500 mt-1">الطلبات المرفوضة</div>
         </div>
       </div>
 
-      <div class="soft-card p-4 flex flex-col md:flex-row gap-3 no-print">
-        <input type="text" id="deptSearchInput" oninput="filterDashboardTable()" class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm" placeholder="🔍 ابحث بالاسم، الرقم المدني / الجواز، رقم التصريح، نوع التصريح، أو الشركة..." />
-        <select id="deptStatusFilter" onchange="filterDashboardTable()" class="border border-slate-300 rounded-xl px-4 py-2.5 text-sm font-bold bg-white md:w-56">
+      <!-- شريط البحث والفلترة وزر التحديث -->
+      <div class="soft-card p-4 flex flex-col md:flex-row items-center gap-3">
+        <input type="text" id="deptSearchInput" oninput="filterDashboardTable()" class="w-full border border-slate-200 bg-slate-50 rounded-xl px-4 py-2.5 text-sm focus:bg-white focus:outline-none focus:border-teal-400" placeholder="🔍 ابحث بالاسم، الرقم المدني، الشركة، رقم التواصل، أو رقم الطلب..." />
+        <select id="deptStatusFilter" onchange="filterDashboardTable()" class="border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-bold bg-white md:w-52">
           <option value="ALL">جميع الحالات</option>
-          <option value="قيد المراجعة">⏳ قيد المراجعة</option>
-          <option value="معتمد من المراقبة">✅ معتمد من المراقبة</option>
-          <option value="معتمد من الأمن والسلامة">🛡️ معتمد من الأمن والسلامة</option>
-          <option value="مرفوض">❌ مرفوض</option>
+          <option value="قيد المراجعة">قيد الانتظار</option>
+          <option value="معتمد">معتمد</option>
+          <option value="مرفوض">مرفوض</option>
         </select>
+        <button onclick="loadDashboardRequests()" class="bg-slate-100 hover:bg-slate-200 px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap">🔄 تحديث</button>
       </div>
 
+      <!-- الجدول المعتمد بنفس الأعمدة والألوان -->
       <div class="soft-card overflow-x-auto">
-        <table class="w-full text-sm text-right">
-          <thead class="bg-slate-50 border-b border-slate-200 text-slate-700 font-extrabold">
+        <table class="w-full text-sm text-center">
+          <thead class="table-mint-head font-extrabold text-xs">
             <tr>
-              <th class="p-4">رقم التصريح</th>
-              <th class="p-4">نوع التصريح</th>
-              <th class="p-4">الزائر / الهوية</th>
-              <th class="p-4">سجل الزيارات</th>
-              <th class="p-4">الجهة / العقد</th>
-              <th class="p-4">فترة الصلاحية</th>
-              <th class="p-4">الباركود</th>
-              <th class="p-4">الحالة</th>
-              <th class="p-4 no-print text-center">المعاينة والاعتماد والطباعة</th>
+              <th class="p-3.5">رقم الطلب</th>
+              <th class="p-3.5">الاسم / البيانات</th>
+              <th class="p-3.5">الجهة / الشركة</th>
+              <th class="p-3.5">رقم التواصل</th>
+              <th class="p-3.5">نوع التصريح</th>
+              <th class="p-3.5">مدة التصريح</th>
+              <th class="p-3.5">الحالة</th>
+              <th class="p-3.5">باركود الطلب</th>
+              <th class="p-3.5">الإجراءات</th>
             </tr>
           </thead>
-          <tbody id="deptTableBody" class="divide-y divide-slate-100"></tbody>
+          <tbody id="deptTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
         </table>
       </div>
     </section>
 
-    <!-- 6. لوحة الأمن والسلامة المستقلة -->
-    <section id="safetyDashboardSection" class="hidden space-y-6">
-      <div class="soft-card p-6 flex flex-wrap items-center justify-between gap-4 no-print">
-        <div>
-          <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">لوحة الأمن والسلامة ومراقبة البوابات</span>
-          <h2 class="text-2xl font-black text-slate-800 mt-2">الاعتماد الأمني ومتابعة الحضور</h2>
+    <!-- 6. لوحة الأمن والسلامة المستقلة (بنفس التصميم المعتمد) -->
+    <section id="safetyDashboardSection" class="hidden space-y-5">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="soft-card p-5 text-center">
+          <div id="safetyStatTotal" class="text-3xl font-black text-teal-600">0</div>
+          <div class="text-xs font-bold text-slate-500 mt-1">إجمالي التصاريح (الأمن والسلامة)</div>
         </div>
-        <div class="flex gap-2">
-          <button onclick="loadDashboardRequests()" class="bg-slate-100 hover:bg-slate-200 px-4 py-2.5 rounded-xl text-xs font-bold">🔄 تحديث</button>
+        <div class="soft-card p-5 text-center">
+          <div id="safetyStatPending" class="text-3xl font-black text-amber-500">0</div>
+          <div class="text-xs font-bold text-slate-500 mt-1">بانتظار الاعتماد الأمني</div>
         </div>
-      </div>
-
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 no-print">
-        <div class="soft-card p-4 border-r-4 border-slate-400">
-          <div class="text-xs font-bold text-slate-500">إجمالي التصاريح الواردة</div>
-          <div id="safetyStatTotal" class="text-2xl font-black text-slate-800 mt-1">0</div>
+        <div class="soft-card p-5 text-center">
+          <div id="safetyStatApproved" class="text-3xl font-black text-emerald-600">0</div>
+          <div class="text-xs font-bold text-slate-500 mt-1">معتمد من الأمن والسلامة</div>
         </div>
-        <div class="soft-card p-4 border-r-4 border-amber-400">
-          <div class="text-xs font-bold text-amber-700">بانتظار الاعتماد الأمني</div>
-          <div id="safetyStatPending" class="text-2xl font-black text-amber-600 mt-1">0</div>
-        </div>
-        <div class="soft-card p-4 border-r-4 border-emerald-500">
-          <div class="text-xs font-bold text-emerald-700">معتمد من الأمن والسلامة</div>
-          <div id="safetyStatApproved" class="text-2xl font-black text-emerald-600 mt-1">0</div>
-        </div>
-        <div class="soft-card p-4 border-r-4 border-teal-500">
-          <div class="text-xs font-bold text-teal-700">حضر عند البوابة</div>
-          <div id="safetyStatAttended" class="text-2xl font-black text-teal-700 mt-1">0</div>
+        <div class="soft-card p-5 text-center">
+          <div id="safetyStatAttended" class="text-3xl font-black text-sky-600">0</div>
+          <div class="text-xs font-bold text-slate-500 mt-1">حضر عند البوابة</div>
         </div>
       </div>
 
-      <div class="soft-card p-4 flex flex-col md:flex-row gap-3 no-print">
-        <input type="text" id="safetySearchInput" oninput="filterDashboardTable()" class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm" placeholder="🔍 ابحث بالاسم، الرقم المدني، رقم التصريح، نوع التصريح، أو المراقبة..." />
-        <select id="safetyStatusFilter" onchange="filterDashboardTable()" class="border border-slate-300 rounded-xl px-4 py-2.5 text-sm font-bold bg-white md:w-60">
-          <option value="ALL">جميع التصاريح</option>
-          <option value="PENDING">⏳ بانتظار الاعتماد الأمني</option>
-          <option value="معتمد من الأمن والسلامة">✅ معتمد من الأمن والسلامة</option>
+      <div class="soft-card p-4 flex flex-col md:flex-row items-center gap-3">
+        <input type="text" id="safetySearchInput" oninput="filterDashboardTable()" class="w-full border border-slate-200 bg-slate-50 rounded-xl px-4 py-2.5 text-sm focus:bg-white focus:outline-none focus:border-teal-400" placeholder="🔍 ابحث بالاسم، الرقم المدني، رقم الطلب، أو المراقبة..." />
+        <select id="safetyStatusFilter" onchange="filterDashboardTable()" class="border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-bold bg-white md:w-56">
+          <option value="ALL">جميع الحالات</option>
+          <option value="PENDING">بانتظار الاعتماد الأمني</option>
+          <option value="معتمد من الأمن والسلامة">معتمد من الأمن والسلامة</option>
         </select>
+        <button onclick="loadDashboardRequests()" class="bg-slate-100 hover:bg-slate-200 px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap">🔄 تحديث</button>
       </div>
 
       <div class="soft-card overflow-x-auto">
-        <table class="w-full text-sm text-right">
-          <thead class="bg-slate-50 border-b border-slate-200 text-slate-700 font-extrabold">
+        <table class="w-full text-sm text-center">
+          <thead class="table-mint-head font-extrabold text-xs">
             <tr>
-              <th class="p-4">رقم التصريح</th>
-              <th class="p-4">نوع التصريح</th>
-              <th class="p-4">الزائر / الهوية</th>
-              <th class="p-4">المراقبة</th>
-              <th class="p-4">سجل الزيارات</th>
-              <th class="p-4">فترة الصلاحية</th>
-              <th class="p-4">الباركود</th>
-              <th class="p-4">الاعتماد النهائي</th>
-              <th class="p-4 no-print text-center">إجراءات وحضور البوابة</th>
+              <th class="p-3.5">رقم الطلب</th>
+              <th class="p-3.5">الاسم / البيانات</th>
+              <th class="p-3.5">المراقبة / الجهة</th>
+              <th class="p-3.5">رقم التواصل</th>
+              <th class="p-3.5">نوع التصريح</th>
+              <th class="p-3.5">مدة التصريح</th>
+              <th class="p-3.5">الحالة</th>
+              <th class="p-3.5">باركود الطلب</th>
+              <th class="p-3.5">الإجراءات وحضور البوابة</th>
             </tr>
           </thead>
-          <tbody id="safetyTableBody" class="divide-y divide-slate-100"></tbody>
+          <tbody id="safetyTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
         </table>
       </div>
     </section>
 
   </main>
 
-  <!-- نافذة المعاينة الكاملة للطلب والمرفقات -->
-  <div id="previewModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 no-print">
+  <!-- نافذة معاينة واعتماد الطلب -->
+  <div id="previewModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 md:p-8 shadow-2xl space-y-5">
       <div class="flex items-center justify-between border-b border-slate-100 pb-4">
-        <h3 class="text-xl font-black text-slate-800">👁️ معاينة تفاصيل طلب التصريح</h3>
+        <h3 class="text-xl font-black text-slate-800">معاينة واعتماد التصريح</h3>
         <button onclick="closePreviewModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600">✕</button>
       </div>
       <div id="previewModalContent" class="space-y-4 text-sm"></div>
-      <div class="flex justify-end gap-2 pt-4 border-t border-slate-100" id="previewModalFooter"></div>
-    </div>
-  </div>
-
-  <!-- نافذة الفورما الرسمية للطباعة (مطابقة لصورة الوزارة المعتمدة) -->
-  <div id="printPassModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl max-w-3xl w-full p-6 md:p-8 shadow-2xl space-y-4">
-      <div class="flex justify-between items-center border-b border-slate-200 pb-3 no-print">
-        <span class="font-extrabold text-slate-700 text-sm">معاينة الفورما الرسمية للطباعة</span>
-        <div class="flex gap-2">
-          <button onclick="window.print()" class="btn-mint px-5 py-2 rounded-xl text-xs">🖨️ طباعة الفورما</button>
-          <button onclick="closePrintModal()" class="bg-slate-100 hover:bg-slate-200 px-4 py-2 rounded-xl text-xs font-bold">✕ إغلاق</button>
-        </div>
-      </div>
-      <div id="printAreaWrapper" class="p-2 bg-white"></div>
+      <div class="flex flex-wrap justify-end gap-2 pt-4 border-t border-slate-100" id="previewModalFooter"></div>
     </div>
   </div>
 
