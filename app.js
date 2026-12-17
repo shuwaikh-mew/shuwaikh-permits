@@ -5,6 +5,7 @@
 // الأسماء الأساسية للشعار والتواقيع (يقرأ أي صيغة تلقائياً: png / jpg / jpeg / webp)
 const IMAGE_EXTENSIONS = ["png", "jpg", "jpeg", "webp"];
 const SIGNATURE_BASES = {
+    "مراقبة المختبر": "sign_lab",
   "مراقبة الأجهزة الدقيقة": "sign_instruments",
   "مراقبة الكهرباء": "sign_electrical",
   "مراقبة التخطيط": "sign_planning",
