@@ -2,16 +2,39 @@
 // ملف التشغيل الرئيسي (app.js) - نظام تصاريح دخول محطة الشويخ
 // =========================================================================
 
-// خريطة صور التواقيع والأختام الرسمية (ارفعي الصور في نفس المجلد على GitHub بنفس الأسماء)
-const SIGNATURES = {
-  "مراقبة الأجهزة الدقيقة": "sign_instruments.png",
-  "مراقبة الكهرباء": "sign_electrical.png",
-  "مراقبة التخطيط": "sign_planning.png",
-  "مراقبة الميكانيك": "sign_mechanical.png",
-  "مراقبة التشغيل": "sign_operation.png",
-  "مراقبة الخدمات والتشغيل": "sign_services.png",
-  "مراقبة الأمن والسلامة": "sign_safety.png"
+// الأسماء الأساسية للشعار والتواقيع (يقرأ أي صيغة تلقائياً: png / jpg / jpeg / webp)
+const IMAGE_EXTENSIONS = ["png", "jpg", "jpeg", "webp"];
+const SIGNATURE_BASES = {
+  "مراقبة الأجهزة الدقيقة": "sign_instruments",
+  "مراقبة الكهرباء": "sign_electrical",
+  "مراقبة التخطيط": "sign_planning",
+  "مراقبة الميكانيك": "sign_mechanical",
+  "مراقبة التشغيل": "sign_operation",
+  "مراقبة الخدمات والتشغيل": "sign_services",
+  "مراقبة الأمن والسلامة": "sign_safety"
 };
+
+// دالة ذكية لتجربة الامتداد التالي تلقائياً إذا لم تجد الصورة
+function tryNextImageExt(imgEl, baseName, extIndex) {
+  if (extIndex >= IMAGE_EXTENSIONS.length) {
+    imgEl.style.display = "none";
+    return;
+  }
+  imgEl.onerror = function () {
+    tryNextImageExt(imgEl, baseName, extIndex + 1);
+  };
+  imgEl.src = `${baseName}.${IMAGE_EXTENSIONS[extIndex]}`;
+}
+
+function tryNextLogoExt(imgEl) {
+  const current = parseInt(imgEl.dataset.extIdx || "0", 10) + 1;
+  imgEl.dataset.extIdx = current;
+  if (current >= IMAGE_EXTENSIONS.length) {
+    imgEl.style.display = "none";
+    return;
+  }
+  imgEl.src = `logo.${IMAGE_EXTENSIONS[current]}`;
+}
 
 let currentLang = "ar";
 let currentUser = null;
@@ -33,10 +56,17 @@ function showSection(sectionId) {
   sections.forEach(id => document.getElementById(id).classList.add("hidden"));
   document.getElementById(sectionId).classList.remove("hidden");
 
+  const titleEl = document.getElementById("headerMainTitle");
+  if (sectionId === "deptDashboardSection" || sectionId === "safetyDashboardSection") {
+    titleEl.textContent = "لوحة الإدارة والموافقات - نظام تصاريح الدخول والمواد";
+  } else {
+    titleEl.textContent = "نظام تصاريح دخول محطة الشويخ";
+  }
+
   if (sectionId === "requestSection") {
     togglePermitTypeFields();
     if (document.getElementById("visitorsContainer").children.length === 0) addVisitorCard();
-    if (document.getElementById("materialsContainer") && document.getElementById("materialsContainer").children.length === 0) addMaterialCard();
+    if (document.getElementById("materialsContainer").children.length === 0) addMaterialCard();
   }
 }
 
@@ -57,21 +87,18 @@ function togglePermitTypeFields() {
   const materialsSec = document.getElementById("materialsSectionWrapper");
 
   if (permitType === "أفراد") {
-    if (visitorsSec) visitorsSec.classList.remove("hidden");
-    if (materialsSec) materialsSec.classList.add("hidden");
+    visitorsSec.classList.remove("hidden");
+    materialsSec.classList.add("hidden");
   } else if (permitType === "مواد") {
-    if (visitorsSec) visitorsSec.classList.add("hidden");
-    if (materialsSec) materialsSec.classList.remove("hidden");
+    visitorsSec.classList.add("hidden");
+    materialsSec.classList.remove("hidden");
   } else {
-    // مواد وأفراد معاً
-    if (visitorsSec) visitorsSec.classList.remove("hidden");
-    if (materialsSec) materialsSec.classList.remove("hidden");
+    visitorsSec.classList.remove("hidden");
+    materialsSec.classList.remove("hidden");
   }
 }
 
-// =========================================================================
 // 1. بطاقات الأفراد الزائرين
-// =========================================================================
 function addVisitorCard() {
   visitorCounter++;
   const idx = visitorCounter;
@@ -121,7 +148,7 @@ function addVisitorCard() {
         </div>
       </div>
 
-      <div class="flex items-center gap-3">
+      <div class="flex flex-wrap items-center gap-4">
         <img id="aiPhotoPreview_${idx}" class="hidden w-14 h-18 object-cover rounded-lg border-2 border-[#5aa8a3] bg-white shadow-sm" alt="Photo" />
         <div id="passportAttachBox_${idx}" class="hidden flex gap-4">
           <div>
@@ -153,9 +180,7 @@ function addVisitorCard() {
   container.insertAdjacentHTML("beforeend", cardHtml);
 }
 
-// =========================================================================
-// 2. بطاقات قائمة المواد والمعدات (مطابقة للصورة المرفقة)
-// =========================================================================
+// 2. بطاقات قائمة المواد والمعدات
 function addMaterialCard() {
   materialCounter++;
   const idx = materialCounter;
@@ -212,7 +237,7 @@ function addMaterialCard() {
           <input type="text" id="matEscortCar_${idx}" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">صورة المواد / المعدات *</label>
+          <label class="block text-xs font-bold text-slate-700 mb-1">صورة المواد / المعدات</label>
           <input type="file" id="matPhotoFile_${idx}" accept="image/*" class="text-xs w-full" />
         </div>
       </div>
@@ -232,7 +257,6 @@ async function handleVisitorLookup(idx, source) {
   const idVal = source === "civil"
     ? document.getElementById(`civilId_${idx}`).value.trim()
     : document.getElementById(`passportNo_${idx}`).value.trim();
-
   if (!idVal) return;
 
   const badge = document.getElementById(`visitBadge_${idx}`);
@@ -265,9 +289,7 @@ async function handleVisitorLookup(idx, source) {
   }
 }
 
-// =========================================================================
-// 3. استخراج الصورة الشخصية بدقة عالية وموزونة (AI FaceDetector)
-// =========================================================================
+// 3. استخراج الصورة الشخصية بدقة عالية وموزونة
 async function extractVisitorPhoto(event, idx) {
   const file = event.target.files[0];
   if (!file) return;
@@ -283,7 +305,6 @@ async function extractVisitorPhoto(event, idx) {
       const canvas = document.createElement("canvas");
       const ctx = canvas.getContext("2d");
 
-      // قص افتراضي متزن للبطاقة المدنية الكويتية (أبعاد صورة شخصية 3:4)
       let cropX = img.width * 0.06;
       let cropY = img.height * 0.20;
       let cropW = img.width * 0.27;
@@ -297,7 +318,6 @@ async function extractVisitorPhoto(event, idx) {
             const box = faces[0].boundingBox;
             const centerX = box.x + box.width / 2;
             const centerY = box.y + box.height / 2;
-            // توسيع الإطار بشكل متناسق ليشمل الرأس والكتفين بنسبة 3:4
             const targetW = box.width * 1.9;
             const targetH = targetW * 1.25;
             cropX = Math.max(0, centerX - targetW / 2);
@@ -334,9 +354,7 @@ function fileToBase64(fileInput) {
   });
 }
 
-// =========================================================================
 // 4. إرسال الطلب
-// =========================================================================
 async function handlePermitSubmit(event) {
   event.preventDefault();
 
@@ -400,7 +418,6 @@ async function handlePermitSubmit(event) {
       }
     }
 
-    // إذا كان تصريح مواد فقط نضع بيانات المرافق الأول كمفتاح للطلب
     if (permitType === "مواد" && visitors.length === 0 && materialsList.length > 0) {
       visitors.push({
         civilId: materialsList[0].escortId,
@@ -432,7 +449,7 @@ async function handlePermitSubmit(event) {
       alert("✅ تم إرسال طلب التصريح بنجاح للمراجعة والاعتماد.");
       document.getElementById("permitForm").reset();
       document.getElementById("visitorsContainer").innerHTML = "";
-      if (document.getElementById("materialsContainer")) document.getElementById("materialsContainer").innerHTML = "";
+      document.getElementById("materialsContainer").innerHTML = "";
       visitorCounter = 0; materialCounter = 0;
       showSection("homeSection");
     } else {
@@ -444,10 +461,8 @@ async function handlePermitSubmit(event) {
     btn.disabled = false;
     btn.textContent = "إرسال الطلب للمراجعة والاعتماد";
   }
-}
-
-// =========================================================================
-// 5. الطباعة الرسمية متعددة الصفحات (بدون صورة/باركود فوق + تواقيع بالصور + صفحات منفصلة)
+  // =========================================================================
+// 5. دوال مساعدة والطباعة متعددة الصفحات (تدعم جميع صيغ الصور تلقائياً)
 // =========================================================================
 function formatCleanDate(dateStr) {
   if (!dateStr) return "-";
@@ -465,6 +480,14 @@ function getQrImageUrl(textData, size = 110) {
   return `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&data=${encodeURIComponent(textData)}`;
 }
 
+function sharePermitLink(visitorId) {
+  const baseUrl = window.location.href.split("?")[0];
+  const shareUrl = `${baseUrl}?query=${encodeURIComponent(visitorId)}`;
+  navigator.clipboard.writeText(shareUrl).then(() => {
+    alert("✅ تم نسخ رابط التصريح الذكي! يمكنك إرساله الآن.");
+  });
+}
+
 function printOfficialPermitWindow(p) {
   const v = p.visitor || {};
   const dFrom = formatCleanDate(p.dateFrom);
@@ -477,8 +500,8 @@ function printOfficialPermitWindow(p) {
   const isSafetyApproved = p.status === "معتمد من الأمن والسلامة";
   const statusTextEn = isSafetyApproved ? "Approved" : (isDeptApproved ? "Dept Approved" : "Pending");
 
-  const deptSigImg = SIGNATURES[p.department] || "";
-  const safetySigImg = SIGNATURES["مراقبة الأمن والسلامة"] || "";
+  const deptSigBase = SIGNATURE_BASES[p.department] || "";
+  const safetySigBase = SIGNATURE_BASES["مراقبة الأمن والسلامة"] || "";
 
   let mats = [];
   try {
@@ -495,7 +518,6 @@ function printOfficialPermitWindow(p) {
     formTitleEn = "MATERIALS & PERSONNEL GATEPASS REQUEST";
   }
 
-  // الصفحة الثانية: جدول المواد والمعدات إن وجد
   const materialsPageHtml = mats.length > 0 ? `
     <div style="page-break-before: always;"></div>
     <div class="frame">
@@ -507,29 +529,13 @@ function printOfficialPermitWindow(p) {
       <table>
         <thead>
           <tr style="background:#e2e8f0; font-weight:800;">
-            <th>ت</th>
-            <th>اسم المادة / المعدة</th>
-            <th>الرقم التسلسلي</th>
-            <th>الكمية</th>
-            <th>صفة المواد</th>
-            <th>الحركة</th>
-            <th>اسم المرافق</th>
-            <th>الرقم المدني</th>
-            <th>رقم السيارة</th>
+            <th>ت</th><th>اسم المادة / المعدة</th><th>الرقم التسلسلي</th><th>الكمية</th><th>صفة المواد</th><th>الحركة</th><th>اسم المرافق</th><th>الرقم المدني</th><th>رقم السيارة</th>
           </tr>
         </thead>
         <tbody>
           ${mats.map((m, i) => `
             <tr>
-              <td>${i + 1}</td>
-              <td>${m.name || "-"}</td>
-              <td>${m.serial || "-"}</td>
-              <td>${m.qty || 1}</td>
-              <td>${m.owner || "-"}</td>
-              <td>${m.move || "-"}</td>
-              <td>${m.escortName || "-"}</td>
-              <td>${m.escortId || "-"}</td>
-              <td>${m.escortCar || "-"}</td>
+              <td>${i + 1}</td><td>${m.name || "-"}</td><td>${m.serial || "-"}</td><td>${m.qty || 1}</td><td>${m.owner || "-"}</td><td>${m.move || "-"}</td><td>${m.escortName || "-"}</td><td>${m.escortId || "-"}</td><td>${m.escortCar || "-"}</td>
             </tr>
           `).join("")}
         </tbody>
@@ -537,7 +543,6 @@ function printOfficialPermitWindow(p) {
     </div>
   ` : "";
 
-  // الصفحة الأخيرة: صورة البطاقة المدنية أو الجواز كاملة
   const idCardSrc = getDirectDriveImage(v.idCardUrl || v.passportUrl);
   const attachmentsPageHtml = idCardSrc ? `
     <div style="page-break-before: always;"></div>
@@ -562,7 +567,7 @@ function printOfficialPermitWindow(p) {
         body { font-family: 'Cairo', sans-serif; padding: 18px; color: #0f172a; margin: 0; }
         .frame { border: 2px solid #334155; padding: 20px; max-width: 820px; margin: auto; background:#fff; }
         .header-clean { text-align: center; border-bottom: 2px solid #334155; padding-bottom: 12px; margin-bottom: 15px; }
-        .header-clean img.logo { height: 65px; margin-bottom: 4px; }
+        .header-clean img.logo { height: 65px; margin-bottom: 4px; mix-blend-mode: multiply; }
         .header-clean h2 { margin: 4px 0; font-size: 18px; font-weight: 900; }
         .header-clean p { margin: 2px 0; font-size: 11px; font-weight: 700; }
         .form-title { display: inline-block; border-bottom: 2px solid #000; font-size: 14px; font-weight: 900; margin-top: 6px; }
@@ -574,7 +579,7 @@ function printOfficialPermitWindow(p) {
         .sec-title { text-align: center; font-weight: 900; font-size: 13px; margin: 12px 0 6px; }
         .sigs { display: flex; justify-content: space-between; margin-top: 40px; text-align: center; }
         .sig-box { width: 46%; position: relative; }
-        .sig-img { max-height: 75px; max-width: 170px; margin: 0 auto -12px; display: block; object-fit: contain; }
+        .sig-img { max-height: 75px; max-width: 170px; margin: 0 auto -12px; display: block; object-fit: contain; mix-blend-mode: multiply; }
         @media print { body { padding: 0; } .no-print { display: none; } }
       </style>
     </head>
@@ -584,7 +589,7 @@ function printOfficialPermitWindow(p) {
       </div>
       <div class="frame">
         <div class="header-clean">
-          <img src="logo.png" class="logo" onerror="this.style.display='none'" />
+          <img src="logo.png" class="logo" onerror="tryNextImg(this,'logo',1)" />
           <p>دولة الكويت - وزارة الكهرباء والماء والطاقة المتجددة</p>
           <h2>محطة الشويخ لتوليد القوى الكهربائية وتقطير المياه</h2>
           <p>SHUWAIKH POWER GENERATION & WATER DESALINATION STATION</p>
@@ -623,7 +628,7 @@ function printOfficialPermitWindow(p) {
             <div style="font-weight:900; font-size:13px;">مراقب القسم المختص</div>
             <div style="font-weight:700; font-size:12px;">${p.department}</div>
             <div style="min-height:60px; display:flex; align-items:flex-end; justify-content:center;">
-              ${isDeptApproved && deptSigImg ? `<img src="${deptSigImg}" class="sig-img" onerror="this.style.display='none'" />` : ""}
+              ${isDeptApproved && deptSigBase ? `<img src="${deptSigBase}.png" class="sig-img" onerror="tryNextImg(this,'${deptSigBase}',1)" />` : ""}
             </div>
             <div style="font-size:12px; font-weight:700;">التوقيع والختم : ........................................</div>
           </div>
@@ -632,7 +637,7 @@ function printOfficialPermitWindow(p) {
             <div style="font-weight:900; font-size:13px;">رئيس قسم الأمن والسلامة</div>
             <div style="font-weight:700; font-size:12px;">قسم الأمن والسلامة</div>
             <div style="min-height:60px; display:flex; align-items:flex-end; justify-content:center;">
-              ${isSafetyApproved && safetySigImg ? `<img src="${safetySigImg}" class="sig-img" onerror="this.style.display='none'" />` : ""}
+              ${isSafetyApproved && safetySigBase ? `<img src="${safetySigBase}.png" class="sig-img" onerror="tryNextImg(this,'${safetySigBase}',1)" />` : ""}
             </div>
             <div style="font-size:12px; font-weight:700;">التوقيع والختم : ........................................</div>
           </div>
@@ -640,16 +645,22 @@ function printOfficialPermitWindow(p) {
       </div>
       ${materialsPageHtml}
       ${attachmentsPageHtml}
-      <script>window.onload = function() { setTimeout(function() { window.print(); }, 700); };</script>
+      <script>
+        const exts = ["png","jpg","jpeg","webp"];
+        function tryNextImg(el, base, idx) {
+          if (idx >= exts.length) { el.style.display = "none"; return; }
+          el.onerror = function() { tryNextImg(el, base, idx + 1); };
+          el.src = base + "." + exts[idx];
+        }
+        window.onload = function() { setTimeout(function() { window.print(); }, 800); };
+      </script>
     </body>
     </html>
   `);
   printWin.document.close();
 }
 
-// =========================================================================
-// 6. الاستعلام عن التصريح (الباركود يظهر فقط عند موافقة الأمن والسلامة)
-// =========================================================================
+// 6. الاستعلام والبطاقة الذكية (الباركود يظهر فقط بعد اعتماد الأمن والسلامة)
 function quickQueryFromHome() {
   const val = document.getElementById("homeQuickQueryInput").value.trim();
   if (!val) return;
@@ -685,7 +696,10 @@ async function executePermitQuery() {
     const bannerBg = isActiveValid ? "bg-[#2f8f8b]" : "bg-rose-600";
     const bannerTitle = isActiveValid
       ? "التصريح ساري ومعتمد من الأمن والسلامة"
-      : (isExpired ? "التصريح منتهي الصلاحية — غير فعال" : `الحالة: ${p.status} (بانتظار اعتماد الأمن والسلامة)`);
+      : (isExpired ? "التصريح منتهي الصلاحية — غير فعال" : `الحالة: ${p.status}`);
+
+    const sealClass = isActiveValid ? "seal-valid" : "seal-invalid";
+    const sealText = isActiveValid ? "معتمد من الأمن والسلامة" : (isExpired ? "تصريح منتهي" : "غير فعال بعد");
 
     const photoSrc = getDirectDriveImage(p.visitor?.photoUrl || p.visitor?.idCardUrl);
     const qrSrc = getQrImageUrl(`${baseUrl}?query=${encodeURIComponent(id)}`, 120);
@@ -710,7 +724,13 @@ async function executePermitQuery() {
             ${isSafetyApproved
               ? `<img src="${qrSrc}" class="w-24 h-24 p-1 border border-slate-200 rounded-xl bg-white" />`
               : `<div class="text-xs font-bold text-slate-400 p-3 border border-dashed rounded-xl">الباركود يصدر بعد اعتماد الأمن والسلامة فقط</div>`}
-            <button onclick='printOfficialPermitWindow(${JSON.stringify(p).replace(/'/g, "&#39;")})' class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold px-4 py-2.5 rounded-full text-xs">🖨️ طباعة PDF</button>
+            <div class="official-seal ${sealClass}">
+              <span>محطة الشويخ</span><span class="my-0.5">${sealText}</span><span>وزارة الكهرباء والماء</span>
+            </div>
+          </div>
+          <div class="grid ${isSafetyApproved ? "grid-cols-2" : "grid-cols-1"} gap-3 pt-2">
+            ${isSafetyApproved ? `<button onclick="sharePermitLink('${id}')" class="bg-[#5aa8a3] text-white font-extrabold py-2.5 rounded-full text-xs">🔗 مشاركة التصريح</button>` : ""}
+            <button onclick='printOfficialPermitWindow(${JSON.stringify(p).replace(/'/g, "&#39;")})' class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold py-2.5 rounded-full text-xs">🖨️ طباعة PDF</button>
           </div>
         </div>
       </div>
@@ -719,9 +739,7 @@ async function executePermitQuery() {
   });
 }
 
-// =========================================================================
-// 7. لوحة الإدارة والموافقات (جديد/تجديد + سبب الرفض الإجباري)
-// =========================================================================
+// 7. لوحة الإدارة والموافقات
 async function handleAdminLogin(event) {
   event.preventDefault();
   const btn = document.getElementById("loginSubmitBtn");
@@ -835,12 +853,10 @@ function renderDashboardRows(list) {
     const passDisplay = r.gatePassNo ? r.gatePassNo : "قيد الاعتماد";
     const isFinalApproved = r.status === "معتمد من الأمن والسلامة";
 
-    // الباركود يظهر فقط إذا وافق الأمن والسلامة
     const qrCellHtml = isFinalApproved
       ? `<img src="${getQrImageUrl(`${baseUrl}?query=${encodeURIComponent(r.visitorKey)}`, 60)}" class="w-11 h-11 mx-auto border rounded" />`
       : `<span class="text-[10px] font-bold text-slate-400">بعد اعتماد الأمن</span>`;
 
-    // وسم جديد / تجديد يظهر بوضوح في الإدارة
     const visitBadge = r.visitType === "تجديد"
       ? `<span class="bg-sky-100 text-sky-800 px-2 py-0.5 rounded-full text-[10px] font-bold">🔄 تجديد (${v.totalVisits || 2})</span>`
       : `<span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full text-[10px] font-bold">🆕 جديد</span>`;
@@ -872,7 +888,21 @@ function renderDashboardRows(list) {
   });
 }
 
-// نافذة المعاينة مع حقل سبب الرفض / الاستكمال الإجباري
+function exportRequestsToExcel() {
+  if (!cachedRequests.length) return alert("لا توجد بيانات للتصدير");
+  const headers = ["رقم التصريح", "نوع التصريح", "الاسم", "الرقم المدني / الجواز", "نوع الزيارة", "الجهة", "المراقبة", "رقم التواصل", "من تاريخ", "إلى تاريخ", "الحالة"];
+  const rows = cachedRequests.map(r => [
+    r.gatePassNo || "قيد الاعتماد", r.permitType, r.visitor?.fullName || "", r.visitorKey,
+    r.visitType, r.companyName || r.entityDetail, r.department, r.phone,
+    formatCleanDate(r.dateFrom), formatCleanDate(r.dateTo), r.status
+  ]);
+  const csvContent = "\uFEFF" + [headers, ...rows].map(e => e.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(",")).join("\n");
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([csvContent], { type: "text/csv;charset=utf-8;" }));
+  link.download = `Shuwaikh_Permits_${new Date().toISOString().split("T")[0]}.csv`;
+  link.click();
+}
+
 function openPreviewModal(idx) {
   const r = cachedRequests[idx];
   if (!r) return;
@@ -935,3 +965,4 @@ window.addEventListener("DOMContentLoaded", () => {
     executePermitQuery();
   }
 });
+}
