@@ -1,9 +1,8 @@
 // =========================================================================
-// ملف الاتصال بقاعدة البيانات (API Abstraction Layer)
-// ملاحظة: عند الانتقال مستقبلاً إلى سيرفر الوزارة (MySQL)، يتم تعديل هذا الملف فقط
+// ملف الاتصال بقاعدة البيانات (api.js)
 // =========================================================================
 
-const API_URL = "https://script.google.com/macros/s/AKfycbylIszLH79C-ONG1DLVvX5rokKstQdgQuNO0qU0unMD8cV_pRXJQfNuk9kFcS5dDJJs/exec"; // <-- الصقي رابط Web App URL الجديد هنا بين علامتي التنصيص
+const API_URL = "https://script.google.com/macros/s/AKfycbylIszLH79C-ONG1DLVvX5rokKstQdgQuNO0qU0unMD8cV_pRXJQfNuk9kFcS5dDJJs/exec"; // <-- الصقي رابط Web App URL هنا
 
 const GatePassAPI = {
   async login(username, password) {
