@@ -35,7 +35,6 @@
       background-color: #a8e6e8;
       color: #0f292e;
     }
-    /* الختم الدائري الرسمي في البطاقة الذكية */
     .official-seal {
       width: 84px;
       height: 84px;
@@ -67,7 +66,6 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- الترويسة العلوية المعتمدة -->
   <header class="mint-header shadow-sm">
     <div class="max-w-[1380px] mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
       <div class="flex items-center gap-3">
@@ -95,12 +93,9 @@
 
   <main class="flex-grow max-w-[1380px] w-full mx-auto px-4 py-8">
 
-    <!-- ========================================================= -->
-    <!-- 1. الصفحة الرئيسية (مطابقة للمخطط المعتمد) -->
-    <!-- ========================================================= -->
+    <!-- 1. الصفحة الرئيسية -->
     <section id="homeSection" class="space-y-8">
       <div class="grid md:grid-cols-2 gap-8 mt-4 max-w-5xl mx-auto">
-        <!-- بطاقة طلب تصريح دخول جديد -->
         <div class="soft-card p-8 text-center flex flex-col items-center justify-between hover:shadow-md transition">
           <div class="w-16 h-16 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center text-3xl mb-4">📄</div>
           <h2 class="text-2xl font-black text-slate-800 mb-2">طلب تصريح دخول جديد</h2>
@@ -112,7 +107,6 @@
           </button>
         </div>
 
-        <!-- بطاقة الاستعلام عن تصريح بالرقم المدني -->
         <div class="soft-card p-8 text-center flex flex-col items-center justify-between hover:shadow-md transition">
           <div class="w-16 h-16 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center text-3xl mb-4">🪪</div>
           <h2 class="text-2xl font-black text-slate-800 mb-2">الاستعلام عن تصريح بالرقم المدني</h2>
@@ -127,9 +121,7 @@
       </div>
     </section>
 
-    <!-- ========================================================= -->
     <!-- 2. صفحة تقديم طلب تصريح جديد -->
-    <!-- ========================================================= -->
     <section id="requestSection" class="hidden space-y-6 max-w-5xl mx-auto">
       <div class="flex items-center justify-between">
         <h2 class="text-2xl font-black text-slate-800">تقديم طلب تصريح / مواد</h2>
@@ -171,7 +163,6 @@
             </div>
           </div>
 
-          <!-- حقول الشركة -->
           <div id="companyFieldsGroup" class="grid md:grid-cols-3 gap-4 pt-1">
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">اسم الشركة *</label>
@@ -187,7 +178,6 @@
             </div>
           </div>
 
-          <!-- حقول الوزارة -->
           <div id="ministryFieldsGroup" class="hidden pt-1">
             <label class="block text-xs font-bold text-slate-600 mb-1">اسم الإدارة / القطاع بالوزارة *</label>
             <input type="text" id="ministryEntity" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm" placeholder="أدخل اسم الإدارة التابعة للوزارة" />
@@ -237,9 +227,7 @@
       </form>
     </section>
 
-    <!-- ========================================================= -->
-    <!-- 3. صفحة الاستعلام وعرض بطاقة التصريح الذكية (تتغير لونها أخضر / أحمر) -->
-    <!-- ========================================================= -->
+    <!-- 3. صفحة الاستعلام وعرض بطاقة التصريح الذكية -->
     <section id="querySection" class="hidden space-y-6 max-w-4xl mx-auto">
       <div class="flex items-center justify-between">
         <h2 class="text-2xl font-black text-slate-800">الاستعلام عن حالة التصريح</h2>
@@ -257,9 +245,7 @@
       <div id="queryResultsContainer" class="space-y-6"></div>
     </section>
 
-    <!-- ========================================================= -->
     <!-- 4. صفحة تسجيل دخول الإدارة -->
-    <!-- ========================================================= -->
     <section id="loginSection" class="hidden max-w-md mx-auto mt-8">
       <div class="soft-card p-8 space-y-6 text-center">
         <div class="w-16 h-16 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center text-3xl mx-auto border border-teal-200">🔒</div>
@@ -284,11 +270,8 @@
       </div>
     </section>
 
-    <!-- ========================================================= -->
-    <!-- 5. لوحة اعتمادات المراقبات (مطابقة للصورة المعتمدة بالكامل) -->
-    <!-- ========================================================= -->
+    <!-- 5. لوحة اعتمادات المراقبات -->
     <section id="deptDashboardSection" class="hidden space-y-5">
-      <!-- شريط الموظف الحالي وأزرار التصدير والتحديث -->
       <div class="soft-card p-4 flex flex-wrap items-center justify-between gap-4">
         <div class="flex items-center gap-3 text-xs font-bold">
           <span class="bg-teal-50 text-teal-800 border border-teal-200 px-3 py-1.5 rounded-full">المراقبة: <strong id="deptDashboardTitle"></strong></span>
@@ -300,7 +283,6 @@
         </div>
       </div>
 
-      <!-- بطاقات الإحصائيات الـ 4 بالأيقونات -->
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div class="soft-card p-5 flex items-center justify-between">
           <div class="w-11 h-11 rounded-2xl bg-slate-100 flex items-center justify-center text-xl">📋</div>
@@ -332,7 +314,6 @@
         </div>
       </div>
 
-      <!-- شريط البحث والفلترة -->
       <div class="soft-card p-4 flex flex-col md:flex-row items-center gap-3">
         <input type="text" id="deptSearchInput" oninput="filterDashboardTable()" class="w-full border border-slate-200 bg-slate-50 rounded-full px-5 py-2.5 text-sm focus:bg-white focus:outline-none focus:border-teal-400" placeholder="🔍 ابحث بالرقم المدني، الاسم، الشركة، رقم التواصل، أو التصريح..." />
         <select id="deptStatusFilter" onchange="filterDashboardTable()" class="border border-slate-200 rounded-full px-4 py-2.5 text-sm font-bold bg-white md:w-52">
@@ -343,7 +324,6 @@
         </select>
       </div>
 
-      <!-- الجدول المعتمد -->
       <div class="soft-card overflow-x-auto">
         <table class="w-full text-sm text-center">
           <thead class="table-mint-head font-extrabold text-xs">
@@ -364,9 +344,7 @@
       </div>
     </section>
 
-    <!-- ========================================================= -->
     <!-- 6. لوحة الأمن والسلامة المستقلة -->
-    <!-- ========================================================= -->
     <section id="safetyDashboardSection" class="hidden space-y-5">
       <div class="soft-card p-4 flex flex-wrap items-center justify-between gap-4">
         <div class="flex items-center gap-3 text-xs font-bold">
