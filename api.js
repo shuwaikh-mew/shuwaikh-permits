@@ -2,7 +2,7 @@
 // ملف الاتصال بقاعدة البيانات (api.js)
 // =========================================================================
 
-const API_URL = "https://script.google.com/macros/s/AKfycbyKTQphuAsXLpEr_V_Rx_4_PswmHwqOCft_z8dM7cenjj_GMWVrMfemWhZVvyZBKsVs/exec"; // <-- الصقي رابط Web App URL هنا
+const API_URL = "https://script.google.com/macros/s/AKfycbxYGUJsn5VU2M-9IEekC5BCzkDw1gVXQNyaoZY1a3mhmrYw7OfPxgb6pnVpHsqz4MJI/exec"; // <-- الصقي رابط Web App URL هنا
 
 const GatePassAPI = {
   async login(username, password) {
