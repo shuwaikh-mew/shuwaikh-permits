@@ -374,7 +374,7 @@ function sharePermitLink(visitorId) {
   });
 }
 
-// فتح نافذة طباعة PDF للفورما الرسمية
+// فتح نافذة طباعة PDF للفورما الرسمية (الباركود يظهر فقط بعد اعتماد الأمن والسلامة)
 function printOfficialPermitWindow(p) {
   const v = p.visitor || {};
   const dFrom = formatCleanDate(p.dateFrom);
@@ -450,7 +450,10 @@ function printOfficialPermitWindow(p) {
             <div class="form-title">${formTitleAr} / ${formTitleEn}</div>
           </div>
           <div style="width:90px; text-align:center;">
-            <img src="${qrSrc}" style="width:78px; height:78px; border:1px solid #cbd5e1;" />
+            ${isSafetyApproved
+              ? `<img src="${qrSrc}" style="width:78px; height:78px; border:1px solid #cbd5e1;" />`
+              : `<div style="width:78px; height:78px; border:1px dashed #cbd5e1; display:flex; align-items:center; justify-content:center; font-size:9px; color:#64748b; margin:auto;">يصدر بعد اعتماد الأمن</div>`
+            }
             <div style="font-size:10px; font-weight:900;">${passNoText}</div>
           </div>
         </div>
@@ -567,7 +570,7 @@ function printOfficialPermitWindow(p) {
 }
 
 // =========================================================================
-// 4. الاستعلام عن التصريح + بطاقة التصريح الذكية (تتغير لونها أخضر / أحمر)
+// 4. الاستعلام عن التصريح + البطاقة الذكية (خضراء فقط بعد اعتماد الأمن والسلامة)
 // =========================================================================
 function quickQueryFromHome() {
   const val = document.getElementById("homeQuickQueryInput").value.trim();
@@ -591,7 +594,7 @@ async function executePermitQuery() {
   }
 
   container.innerHTML = "";
-  res.permits.forEach((p, idx) => {
+  res.permits.forEach((p) => {
     const dFrom = formatCleanDate(p.dateFrom);
     const dTo = formatCleanDate(p.dateTo);
     const today = new Date().toISOString().split("T")[0];
@@ -600,28 +603,30 @@ async function executePermitQuery() {
     const isDeptApproved = p.status === "معتمد من المراقبة";
     const isRejected = p.status === "مرفوض";
 
-    // تحديد هل البطاقة الذكية فعّالة (خضراء) أم غير فعّالة/منتهية (حمراء)
-    const isActiveValid = (isSafetyApproved || isDeptApproved) && !isExpired && !isRejected;
+    // البطاقة خضراء وفعّالة فقط عند اعتماد الأمن والسلامة وعدم انتهاء الصلاحية
+    const isActiveValid = isSafetyApproved && !isExpired && !isRejected;
 
     const bannerBg = isActiveValid ? "bg-teal-600" : "bg-rose-600";
     const bannerTitle = isActiveValid
-      ? (isSafetyApproved ? "التصريح ساري ومعتمد من الأمن والسلامة" : "التصريح ساري ومعتمد من المراقبة")
-      : (isExpired ? "التصريح منتهي الصلاحية — غير فعال" : (isRejected ? "التصريح مرفوض — غير فعال" : "التصريح قيد المراجعة — غير فعال بعد"));
+      ? "التصريح ساري ومعتمد من الأمن والسلامة"
+      : (isExpired
+          ? "التصريح منتهي الصلاحية — غير فعال"
+          : (isRejected
+              ? "التصريح مرفوض — غير فعال"
+              : (isDeptApproved ? "معتمد من المراقبة — بانتظار اعتماد الأمن والسلامة" : "التصريح قيد المراجعة — غير فعال بعد")));
 
     const sealClass = isActiveValid ? "seal-valid" : "seal-invalid";
     const sealText = isActiveValid
-      ? (isSafetyApproved ? "معتمد من الأمن والسلامة" : `معتمد من ${p.department}`)
-      : (isExpired ? "تصريح منتهي الصلاحية" : "غير معتمد / غير فعال");
+      ? "معتمد من الأمن والسلامة"
+      : (isExpired ? "تصريح منتهي الصلاحية" : (isDeptApproved ? "بانتظار الأمن والسلامة" : "غير معتمد / غير فعال"));
 
     const photoSrc = getDirectDriveImage(p.visitor.photoUrl || p.visitor.idCardUrl);
     const baseUrl = window.location.href.split("?")[0];
     const scanUrl = `${baseUrl}?query=${encodeURIComponent(id)}`;
     const qrSrc = getQrImageUrl(scanUrl, 120);
 
-    // البطاقة الذكية المطابقة للتصميم المعتمد في الصورة الثانية
     const card = `
       <div class="max-w-lg mx-auto soft-card overflow-hidden border-2 ${isActiveValid ? "border-teal-600" : "border-rose-600"}">
-        <!-- ترويسة البطاقة الذكية (تتغير تلقائياً بين الأخضر للفعال والأحمر لغير الفعال) -->
         <div class="${bannerBg} text-white text-center py-4 px-5">
           <div class="text-lg font-black">${bannerTitle}</div>
           <div class="text-xs font-bold opacity-95 mt-1">
@@ -629,10 +634,8 @@ async function executePermitQuery() {
           </div>
         </div>
 
-        <!-- جسم البطاقة الذكية -->
         <div class="p-6 space-y-5 bg-white">
           <div class="flex items-center justify-between gap-4">
-            <!-- بيانات الزائر -->
             <div class="space-y-1.5 text-right flex-grow">
               <div class="text-xl font-black text-slate-900">${p.visitor.fullName || id}</div>
               <div class="text-sm font-bold text-slate-600">الرقم المدني / الجواز: <span class="text-slate-900 font-extrabold">${p.visitor.civilId || p.visitor.passportNo || id}</span></div>
@@ -644,7 +647,6 @@ async function executePermitQuery() {
               </div>
             </div>
 
-            <!-- الصورة الشخصية للزائر -->
             <div class="flex-shrink-0">
               ${photoSrc
                 ? `<img src="${photoSrc}" class="w-24 h-28 object-cover rounded-2xl border-2 ${isActiveValid ? "border-teal-500" : "border-rose-400"} shadow-sm" alt="Visitor" />`
@@ -652,10 +654,12 @@ async function executePermitQuery() {
             </div>
           </div>
 
-          <!-- الباركود والختم الدائري في الأسفل -->
           <div class="flex items-center justify-around pt-3 border-t border-slate-100">
             <div class="text-center">
-              <img src="${qrSrc}" class="w-24 h-24 p-1 border border-slate-200 rounded-xl bg-white mx-auto" alt="QR Code" />
+              ${isSafetyApproved
+                ? `<img src="${qrSrc}" class="w-24 h-24 p-1 border border-slate-200 rounded-xl bg-white mx-auto" alt="QR Code" />`
+                : `<div class="w-24 h-24 border border-dashed border-slate-300 rounded-xl bg-slate-50 flex items-center justify-center text-[10px] font-bold text-slate-400 p-2 mx-auto">الباركود يصدر بعد اعتماد الأمن والسلامة</div>`
+              }
             </div>
 
             <div class="official-seal ${sealClass}">
@@ -665,11 +669,12 @@ async function executePermitQuery() {
             </div>
           </div>
 
-          <!-- أزرار مشاركة التصريح وطباعة الفورما الرسمية -->
-          <div class="grid grid-cols-2 gap-3 pt-2">
-            <button onclick="sharePermitLink('${id}')" class="${isActiveValid ? "bg-teal-600 hover:bg-teal-700" : "bg-rose-600 hover:bg-rose-700"} text-white font-extrabold py-2.5 rounded-full text-xs shadow-sm transition">
-              🔗 مشاركة التصريح
-            </button>
+          <div class="grid ${isSafetyApproved ? "grid-cols-2" : "grid-cols-1"} gap-3 pt-2">
+            ${isSafetyApproved ? `
+              <button onclick="sharePermitLink('${id}')" class="${isActiveValid ? "bg-teal-600 hover:bg-teal-700" : "bg-rose-600 hover:bg-rose-700"} text-white font-extrabold py-2.5 rounded-full text-xs shadow-sm transition">
+                🔗 مشاركة التصريح
+              </button>
+            ` : ""}
             <button onclick='printOfficialPermitWindow(${JSON.stringify(p).replace(/'/g, "&#39;")})' class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold py-2.5 rounded-full text-xs transition">
               🖨️ طباعة الفورما PDF
             </button>
@@ -713,7 +718,7 @@ async function handleAdminLogin(event) {
       alert("❌ " + res.message);
     }
   } catch (e) {
-    alert("تعذر تسجيل الدخول، تأكد من الاتصال بالإنترنت.");
+    alert("تعذر تسجيل الدخول، تأكد من رابط api.js وصلاحية Anyone في Apps Script.");
   } finally {
     btn.disabled = false;
     btn.textContent = "تسجيل الدخول";
@@ -812,6 +817,15 @@ function renderDashboardRows(list) {
     const scanUrl = `${baseUrl}?query=${encodeURIComponent(r.visitorKey)}`;
     const qrSrc = getQrImageUrl(scanUrl, 64);
 
+    // لا يظهر الباركود في الجدول إلا بعد اعتماد الأمن والسلامة
+    const isFinalApproved = r.status === "معتمد من الأمن والسلامة";
+    const qrCellHtml = isFinalApproved
+      ? `<div class="flex flex-col items-center gap-1">
+           <img src="${qrSrc}" class="w-11 h-11 border border-slate-200 rounded bg-white" alt="QR" />
+           <button onclick="sharePermitLink('${r.visitorKey}')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full text-[10px] font-bold">🔗 مشاركة</button>
+         </div>`
+      : `<span class="text-[11px] font-bold text-slate-400">يصدر بعد اعتماد<br>الأمن والسلامة</span>`;
+
     const visitHistoryBadge = r.visitType === "تجديد"
       ? `<span class="bg-sky-100 text-sky-800 px-2 py-0.5 rounded-full text-[11px] font-bold">🔄 تجديد (${v.totalVisits || 2})</span>`
       : `<span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full text-[11px] font-bold">🆕 جديد</span>`;
@@ -835,12 +849,7 @@ function renderDashboardRows(list) {
           <td class="p-3.5 text-xs font-extrabold text-slate-800">${r.permitType}</td>
           <td class="p-3.5 text-xs font-bold text-slate-600">من ${dFrom} إلى ${dTo}</td>
           <td class="p-3.5">${statusPill}</td>
-          <td class="p-3.5">
-            <div class="flex flex-col items-center gap-1">
-              <img src="${qrSrc}" class="w-11 h-11 border border-slate-200 rounded bg-white" alt="QR" />
-              <button onclick="sharePermitLink('${r.visitorKey}')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full text-[10px] font-bold">🔗 مشاركة</button>
-            </div>
-          </td>
+          <td class="p-3.5">${qrCellHtml}</td>
           <td class="p-3.5">
             <div class="flex items-center justify-center gap-2">
               <button onclick="openPreviewModal(${realIndex})" class="btn-mint px-3.5 py-1.5 rounded-full text-xs shadow-sm">معاينة واعتماد</button>
@@ -851,7 +860,6 @@ function renderDashboardRows(list) {
       `;
       tbody.insertAdjacentHTML("beforeend", rowHtml);
     } else {
-      const isFinalApproved = r.status === "معتمد من الأمن والسلامة";
       const statusPill = isFinalApproved
         ? `<span class="bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full text-xs font-extrabold">معتمد من الأمن والسلامة</span>`
         : `<span class="bg-amber-100 text-amber-800 px-3 py-1 rounded-full text-xs font-extrabold">بانتظار الأمن</span>`;
@@ -868,12 +876,7 @@ function renderDashboardRows(list) {
           <td class="p-3.5 text-xs font-extrabold text-slate-800">${r.permitType}</td>
           <td class="p-3.5 text-xs font-bold text-slate-600">من ${dFrom} إلى ${dTo}</td>
           <td class="p-3.5">${statusPill}</td>
-          <td class="p-3.5">
-            <div class="flex flex-col items-center gap-1">
-              <img src="${qrSrc}" class="w-11 h-11 border border-slate-200 rounded bg-white" alt="QR" />
-              <button onclick="sharePermitLink('${r.visitorKey}')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full text-[10px] font-bold">🔗 مشاركة</button>
-            </div>
-          </td>
+          <td class="p-3.5">${qrCellHtml}</td>
           <td class="p-3.5">
             <div class="flex flex-wrap items-center justify-center gap-1.5">
               <button onclick="openPreviewModal(${realIndex})" class="btn-mint px-3 py-1.5 rounded-full text-xs">معاينة واعتماد</button>
@@ -1002,7 +1005,6 @@ async function changeVisitorAttendance(sheetName, rowIndex, attendance) {
   await loadDashboardRequests();
 }
 
-// عند مسح الباركود بكاميرا الجوال، يفتح مباشرة البطاقة الذكية (خضراء أو حمراء حسب الصلاحية)
 window.addEventListener("DOMContentLoaded", () => {
   const params = new URLSearchParams(window.location.search);
   const q = params.get("query");
