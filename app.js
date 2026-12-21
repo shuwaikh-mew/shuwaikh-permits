@@ -26,6 +26,44 @@ function initSelfieSegmenter() {
   selfieSegmenter.setOptions({ modelSelection: 1 });
 }
 
+// 1. ضبط قيود التواريخ (لا يقبل تاريخاً قديماً ولا تاريخ "إلى" قبل "من")
+function getTodayISO() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function setupDateConstraints() {
+  const today = getTodayISO();
+  const dateFrom = document.getElementById("dateFrom");
+  const dateTo = document.getElementById("dateTo");
+  if (!dateFrom || !dateTo) return;
+
+  dateFrom.min = today;
+  dateTo.min = dateFrom.value && dateFrom.value > today ? dateFrom.value : today;
+
+  dateFrom.onchange = () => {
+    if (dateFrom.value && dateFrom.value < today) {
+      alert("⚠️ لا يمكن اختيار تاريخ قديم قبل تاريخ اليوم.");
+      dateFrom.value = today;
+    }
+    dateTo.min = dateFrom.value || today;
+    if (dateTo.value && dateTo.value < dateTo.min) {
+      dateTo.value = dateTo.min;
+    }
+  };
+
+  dateTo.onchange = () => {
+    const minAllowed = dateFrom.value || today;
+    if (dateTo.value && dateTo.value < minAllowed) {
+      alert("⚠️ تاريخ (إلى) يجب أن يكون بعد أو مساوياً لتاريخ (من).");
+      dateTo.value = minAllowed;
+    }
+  };
+}
+
 function tryNextLogoExt(imgEl) {
   const current = parseInt(imgEl.dataset.extIdx || "0", 10) + 1;
   imgEl.dataset.extIdx = current;
@@ -39,11 +77,14 @@ function tryNextImgInline(el, base, idx) {
   el.src = `${base}.${IMAGE_EXTENSIONS[idx]}`;
 }
 
-// 1. تغيير النص فقط مع إبقاء اتجاه وأماكن العناصر ثابتة 100%
+// 4. تغيير النص فقط مع تثبيت اتجاه ومكان الشريط العلوي والشعار
 function toggleLanguage() {
   currentLang = currentLang === "ar" ? "en" : "ar";
   document.documentElement.lang = currentLang;
-  // تم إزالة تغيير dir ليبقى تصميم وأماكن العناصر ثابتة كما هي
+  document.documentElement.dir = "rtl";
+  const headerEl = document.querySelector("header");
+  if (headerEl) headerEl.dir = "rtl";
+
   const isEn = currentLang === "en";
 
   const mainTitle = document.getElementById("headerMainTitle");
@@ -103,6 +144,7 @@ function showSection(sectionId) {
 
   if (sectionId === "requestSection") {
     initSelfieSegmenter();
+    setupDateConstraints();
     togglePermitTypeFields();
     if (document.getElementById("visitorsContainer").children.length === 0) addVisitorCard();
     if (document.getElementById("materialsContainer").children.length === 0) addMaterialCard();
@@ -127,7 +169,6 @@ function togglePermitTypeFields() {
   document.getElementById("visitorsSectionWrapper").classList.toggle("hidden", hideVisitors);
   document.getElementById("materialsSectionWrapper").classList.toggle("hidden", hideMaterials);
 
-  // ضبط إلزامية صور المواد
   document.querySelectorAll("[id^='matPhotoFile_']").forEach(el => {
     el.required = !hideMaterials;
   });
@@ -157,7 +198,7 @@ function addVisitorCard() {
       </div>
       <div id="civilAttachBox_${idx}" class="hidden bg-[#f4fafa] p-3 rounded-xl border border-[#96d7d3] flex items-center justify-between gap-4">
         <div class="flex-grow">
-          <label class="block text-xs font-bold text-[#2a6b68] mb-1">صورة البطاقة المدنية *</label>
+          <label class="block text-xs font-bold text-[#2a6b68] mb-1">صورة البطاقة المدنية (أو لقطة شاشة من هويتي) *</label>
           <input type="file" id="idCardFile_${idx}" accept="image/*" onchange="extractCleanPersonPhoto(event, ${idx})" class="text-xs w-full" />
           <div id="aiStatus_${idx}" class="text-[11px] font-bold text-teal-700 mt-1"></div>
         </div>
@@ -177,7 +218,6 @@ function addVisitorCard() {
   document.getElementById("visitorsContainer").insertAdjacentHTML("beforeend", html);
 }
 
-// 3. بطاقة المواد: صورة المواد إلزامية (رفع أو تصوير مباشر من الكاميرا)
 function addMaterialCard() {
   materialCounter++;
   const idx = materialCounter;
@@ -255,13 +295,13 @@ async function handleVisitorLookup(idx, source) {
   } catch (e) { badge.classList.add("hidden"); }
 }
 
-// 4. تصغير الصور الكبيرة ذكياً ثم قص الوجه والجسد وعزل الخلفية بدقة
+// 3. قص الوجه والجسد بدقة عالية (مع تركيز خاص على الجزء العلوي يسار لصور تطبيق هويتي)
 async function extractCleanPersonPhoto(event, idx) {
   const file = event.target.files[0];
   if (!file) return;
   const previewEl = document.getElementById(`aiPhotoPreview_${idx}`);
   const statusEl = document.getElementById(`aiStatus_${idx}`);
-  if (statusEl) statusEl.textContent = "⏳ جاري قص الوجه وعزل الخلفية...";
+  if (statusEl) statusEl.textContent = "⏳ جاري استخراج الصورة الشخصية من أعلى يسار البطاقة...";
 
   const reader = new FileReader();
   reader.onload = async function (e) {
@@ -270,7 +310,6 @@ async function extractCleanPersonPhoto(event, idx) {
 
     const img = new Image();
     img.onload = async function () {
-      // خطوة مهمة: تصغير الصورة الكبيرة أولاً لضمان دقة عمل الـ AI وعدم فشله
       const maxDim = 1024;
       let workW = img.width;
       let workH = img.height;
@@ -285,23 +324,25 @@ async function extractCleanPersonPhoto(event, idx) {
       workCanvas.height = workH;
       workCanvas.getContext("2d").drawImage(img, 0, 0, workW, workH);
 
-      // قص افتراضي متزن لصورة البطاقة المدنية الكويتية
-      let cropX = workW * 0.04;
-      let cropY = workH * 0.18;
-      let cropW = workW * 0.30;
-      let cropH = workH * 0.58;
+      // تركيز القص الافتراضي على الجزء العلوي يسار (حيث توجد صورة الشخص دائماً في تطبيق هويتي والبطاقة المدنية)
+      let cropX = workW * 0.03;
+      let cropY = workH * 0.14;
+      let cropW = workW * 0.34;
+      let cropH = workH * 0.36;
 
       if ("FaceDetector" in window) {
         try {
-          const faces = await new FaceDetector({ fastMode: false, maxDetectedFaces: 1 }).detect(workCanvas);
+          const faces = await new FaceDetector({ fastMode: false, maxDetectedFaces: 3 }).detect(workCanvas);
           if (faces.length > 0) {
+            // اختيار الوجه الأقرب للجزء العلوي يسار
+            faces.sort((a, b) => (a.boundingBox.x + a.boundingBox.y) - (b.boundingBox.x + b.boundingBox.y));
             const box = faces[0].boundingBox;
             const cx = box.x + box.width / 2;
             const cy = box.y + box.height / 2;
-            const targetW = box.width * 2.1;
+            const targetW = box.width * 2.15;
             const targetH = targetW * 1.25;
             cropX = Math.max(0, cx - targetW / 2);
-            cropY = Math.max(0, cy - targetH * 0.44);
+            cropY = Math.max(0, cy - targetH * 0.42);
             cropW = Math.min(workW - cropX, targetW);
             cropH = Math.min(workH - cropY, targetH);
           }
@@ -313,7 +354,6 @@ async function extractCleanPersonPhoto(event, idx) {
       cropCanvas.height = 375;
       cropCanvas.getContext("2d").drawImage(workCanvas, cropX, cropY, cropW, cropH, 0, 0, 300, 375);
 
-      // عزل الخلفية بالكامل وإبقاء الوجه والجسد فقط
       if (selfieSegmenter) {
         try {
           await new Promise((resolve) => {
@@ -343,7 +383,7 @@ async function extractCleanPersonPhoto(event, idx) {
       document.getElementById(`aiPhotoBase64_${idx}`).value = fallbackBase64;
       previewEl.src = fallbackBase64;
       previewEl.classList.remove("hidden");
-      if (statusEl) statusEl.textContent = "✅ تم قص الصورة الشخصية";
+      if (statusEl) statusEl.textContent = "✅ تم قص الصورة الشخصية من أعلى يسار البطاقة";
     };
     img.src = rawBase64;
   };
@@ -364,6 +404,14 @@ async function handlePermitSubmit(event) {
   event.preventDefault();
   const phoneVal = document.getElementById("phone").value.trim();
   if (!/^[0-9]{8}$/.test(phoneVal)) return alert("⚠️ رقم الهاتف يجب أن يكون 8 أرقام فقط.");
+
+  // فحص التواريخ قبل الإرسال
+  const today = getTodayISO();
+  const dateFromVal = document.getElementById("dateFrom").value;
+  const dateToVal = document.getElementById("dateTo").value;
+  if (!dateFromVal || !dateToVal) return alert("⚠️ يرجى تحديد تاريخ بداية ونهاية التصريح.");
+  if (dateFromVal < today) return alert("⚠️ لا يمكن إنشاء تصريح بتاريخ قديم قبل اليوم.");
+  if (dateToVal < dateFromVal) return alert("⚠️ تاريخ (إلى) يجب أن يكون بعد أو مساوياً لتاريخ (من).");
 
   const permitType = document.getElementById("permitTypeSelect").value;
   const visitors = [], materialsList = [];
@@ -427,7 +475,6 @@ async function handlePermitSubmit(event) {
       });
     }
 
-    // حذف الـ base64 الكبير من وصف المواد النصي قبل تخزينه في الخلية حتى لا تتجاوز حد الشيت
     const matsForSheet = materialsList.map(({ imageBase64, ...rest }) => rest);
 
     const res = await GatePassAPI.submitRequest({
@@ -438,8 +485,8 @@ async function handlePermitSubmit(event) {
       contractEnd: document.getElementById("contractEnd").value,
       ministryEntity: document.getElementById("ministryEntity").value.trim(),
       engineerName: document.getElementById("engineerName").value.trim(),
-      phone: phoneVal, dateFrom: document.getElementById("dateFrom").value,
-      dateTo: document.getElementById("dateTo").value, purpose: document.getElementById("purpose").value.trim(),
+      phone: phoneVal, dateFrom: dateFromVal,
+      dateTo: dateToVal, purpose: document.getElementById("purpose").value.trim(),
       materialsDesc: JSON.stringify(matsForSheet), visitors
     });
 
@@ -500,7 +547,7 @@ async function executePermitQuery() {
     const baseUrl = window.location.href.split("?")[0];
     res.permits.forEach(p => {
       const dFrom = formatCleanDate(p.dateFrom), dTo = formatCleanDate(p.dateTo);
-      const isExpired = dTo !== "-" && dTo < new Date().toISOString().split("T")[0];
+      const isExpired = dTo !== "-" && dTo < getTodayISO();
       const isSafetyApproved = p.status === "معتمد من الأمن والسلامة";
       const isActiveValid = isSafetyApproved && !isExpired;
       const bannerBg = isActiveValid ? "bg-[#2f8f8b]" : "bg-rose-600";
@@ -785,12 +832,12 @@ function exportRequestsToExcel() {
   a.click();
 }
 
-// 2. الفورما الرسمية A4 المطابقة للأصل (الأفراد + المواد منفصلة + المرفقات منفصلة)
+// 2. الفورما الرسمية A4 مطابقة للصورة المرفقة (الأفراد + المواد)
 function printOfficialPermitWindow(p) {
   const v = p.visitor || {};
   const dFrom = formatCleanDate(p.dateFrom), dTo = formatCleanDate(p.dateTo);
   const cEnd = formatCleanDate(p.contractEnd);
-  const createdDate = formatCleanDate(p.createdAt) || new Date().toISOString().split("T")[0];
+  const createdDate = formatCleanDate(p.createdAt) || getTodayISO();
   const passNoText = p.gatePassNo || "قيد الاعتماد";
   const isDeptApproved = p.status === "معتمد من المراقبة" || p.status === "معتمد من الأمن والسلامة";
   const isSafetyApproved = p.status === "معتمد من الأمن والسلامة";
@@ -803,16 +850,12 @@ function printOfficialPermitWindow(p) {
   const sigFooter = `
     <div class="footer">
       <div class="sig-block">
-        <div class="sig-title">مراقب القسم المختص</div>
-        <div class="sig-sub">${p.department || ""}</div>
         <div class="sig-holder">${isDeptApproved ? `<img src="${deptSigBase}.png" class="sig-img" onerror="tryNextImg(this,'${deptSigBase}',1)" />` : ""}</div>
-        <div class="sig-line">التوقيع والختم: ..............................</div>
+        <div class="sig-title-underline">مراقب القسم المختص</div>
       </div>
       <div class="sig-block">
-        <div class="sig-title">رئيس قسم الأمن والسلامة</div>
-        <div class="sig-sub">قسم الأمن والسلامة</div>
         <div class="sig-holder">${isSafetyApproved ? `<img src="${safetySigBase}.png" class="sig-img" onerror="tryNextImg(this,'${safetySigBase}',1)" />` : ""}</div>
-        <div class="sig-line">التوقيع والختم: ..............................</div>
+        <div class="sig-title-underline">رئيس قسم الأمن والسلامة</div>
       </div>
     </div>`;
 
@@ -825,31 +868,32 @@ function printOfficialPermitWindow(p) {
       <div class="a4-page">
         <div>
           <div class="header">
-            <img src="logo.png" class="logo" onerror="tryNextImg(this,'logo',1)" />
             <h2>محطة الشويخ لتوليد القوى الكهربائية وتقطير المياه</h2>
             <p class="en">SHUWAIKH POWER GENERATION & WATER DESALINATION STATION</p>
-            <p class="sec">قسم الأمن والسلامة - SECURITY & SAFETY SECTION</p>
-            <p class="title">طلب تصريح أفراد / PERSONNEL GATEPASS REQUEST</p>
+            <p class="sec">قسم الأمن والسلامة</p>
+            <p class="en">SECURITY & SAFETY SECTION</p>
+            <p class="title-ar">طلب تصريح أفراد</p>
+            <p class="title-en">PERSONNEL GATEPASS REQUEST</p>
           </div>
-          <table>
-            <tr><td class="lbl-ar">رقم التصريح :</td><td class="val">${passNoText}</td><td class="lbl-en">:Gate Pass. NO</td></tr>
-            <tr><td class="lbl-ar">اسم الشركة / الجهة :</td><td class="val">${p.companyName || p.entityDetail || "-"}</td><td class="lbl-en">:Company's name</td></tr>
-            <tr><td class="lbl-ar">اسم ورقم العقد :</td><td class="val">${p.contractNo || "-"}</td><td class="lbl-en">:Cont. NO</td></tr>
-            <tr><td class="lbl-ar">تاريخ انتهاء العقد :</td><td class="val">${cEnd}</td><td class="lbl-en">:Cont. start & End</td></tr>
-            <tr><td class="lbl-ar">المراقبة / القسم :</td><td class="val">${p.department || "-"}</td><td class="lbl-en">:Superintendent</td></tr>
-            <tr><td class="lbl-ar">التاريخ :</td><td class="val">${createdDate}</td><td class="lbl-en">:Date</td></tr>
-            <tr><td class="lbl-ar">توقيع مهندس الموقع للشركة :</td><td class="val">${p.engineerName || "-"}</td><td class="lbl-en">:Site engineer signature</td></tr>
-            <tr><td class="lbl-ar">مدة التصريح :</td><td class="val">من ${dFrom} إلى ${dTo}</td><td class="lbl-en">:Gate Pass Validity</td></tr>
-            <tr><td class="lbl-ar">سبب الزيارة :</td><td class="val">${p.purpose || "-"}</td><td class="lbl-en">:Reason for the visit</td></tr>
+          <table class="info-table">
+            <tr><td class="lbl-ar">رقم التصريح</td><td class="val">${passNoText}</td><td class="lbl-en">Gate Pass. NO:</td></tr>
+            <tr><td class="lbl-ar">اسم الشركة / الشركة المدرجة:</td><td class="val">${p.companyName || p.entityDetail || "-"}</td><td class="lbl-en">Company's name:</td></tr>
+            <tr><td class="lbl-ar">اسم ورقم العقد:</td><td class="val">${p.contractNo || "----"}</td><td class="lbl-en">Cont. NO:</td></tr>
+            <tr><td class="lbl-ar">تاريخ انتهاء العقد:</td><td class="val">${cEnd !== "-" ? cEnd : "----"}</td><td class="lbl-en">Cont. start & End:</td></tr>
+            <tr><td class="lbl-ar">المراقبة / القسم :</td><td class="val">${p.department || "-"}</td><td class="lbl-en">Superintendent:</td></tr>
+            <tr><td class="lbl-ar">التاريخ :</td><td class="val">${createdDate}</td><td class="lbl-en">Date:</td></tr>
+            <tr><td class="lbl-ar">توقيع مهندس الموقع للشركة :</td><td class="val">${p.engineerName || "-"}</td><td class="lbl-en">Site engineer signature:</td></tr>
+            <tr><td class="lbl-ar">مدة التصريح :</td><td class="val">من ${dFrom} إلى ${dTo}</td><td class="lbl-en">Gate Pass Validity:</td></tr>
+            <tr><td class="lbl-ar">سبب الزيارة:</td><td class="val">${p.purpose || "-"}</td><td class="lbl-en">Reason for the visit:</td></tr>
           </table>
-          <div class="sub-title">أسماء الأفراد / PERSONNEL NAMES</div>
-          <table class="center">
+          <div class="sub-title">أسماء الأفراد<br>PERSONNEL NAMES</div>
+          <table class="data-table">
             <thead>
-              <tr><th>ت</th><th>الاسم</th><th>المسمى الوظيفي</th><th>الرقم المدني</th><th>الجنسية</th><th>رقم السيارة</th><th>الحالة</th><th>تاريخ الانتهاء</th></tr>
+              <tr><th>ت</th><th>الاسم</th><th>المسمى الوظيفي</th><th>الرقم المدني</th><th>الجنسية</th><th>رقم السيارة</th><th>الحالة</th><th>تاريخ الانتهاء التصريح</th></tr>
             </thead>
             <tbody>
               <tr>
-                <td>1</td><td>${v.fullName || "-"}</td><td>${v.jobTitle || "-"}</td><td>${v.civilId || v.passportNo || "-"}</td><td>${v.nationality || "-"}</td><td>${v.carPlate || "-"}</td><td>${isSafetyApproved ? "Approved" : (isDeptApproved ? "Dept Approved" : "Pending")}</td><td dir="ltr">${dTo}</td>
+                <td>1</td><td>${v.fullName || "-"}</td><td>${v.jobTitle || "-"}</td><td>${v.civilId || v.passportNo || "-"}</td><td>${v.nationality || "-"}</td><td>${v.carPlate || "-"}</td><td>${isSafetyApproved ? "معتمد" : (isDeptApproved ? "معتمد من القسم" : "قيد المراجعة")}</td><td dir="ltr">${dTo}</td>
               </tr>
             </tbody>
           </table>
@@ -861,36 +905,45 @@ function printOfficialPermitWindow(p) {
   if (showMaterials) {
     const hasIn = mats.some(m => String(m.move).includes("IN"));
     const hasOut = mats.some(m => String(m.move).includes("OUT"));
-    const natureText = mats[0]?.owner || "مواد خاصة بالشركة";
+    const natureText = mats[0]?.owner || "مواد خاصة بالوزارة";
     pagesHtml += `
       <div class="a4-page ${showPersonnel ? 'page-break' : ''}">
         <div>
           <div class="header">
-            <img src="logo.png" class="logo" onerror="tryNextImg(this,'logo',1)" />
             <h2>محطة الشويخ لتوليد القوى الكهربائية وتقطير المياه</h2>
             <p class="en">SHUWAIKH POWER GENERATION & WATER DESALINATION STATION</p>
-            <p class="sec">قسم الأمن والسلامة - SECURITY & SAFETY SECTION</p>
-            <p class="title">طلب تصريح مواد / MATERIALS GATEPASS REQUEST</p>
+            <p class="sec">قسم الأمن والسلامة</p>
+            <p class="en">SECURITY & SAFETY SECTION</p>
+            <p class="title-ar">طلب تصريح مواد</p>
+            <p class="title-en">MATERIALS GATEPASS REQUEST</p>
           </div>
-          <table>
-            <tr><td class="lbl-ar">رقم التصريح :</td><td class="val">${passNoText}</td><td class="lbl-en">:Gate Pass. NO</td></tr>
-            <tr><td class="lbl-ar">اسم الشركة :</td><td class="val">${p.companyName || p.entityDetail || "-"}</td><td class="lbl-en">:Company's name</td></tr>
-            <tr><td class="lbl-ar">اسم ورقم العقد :</td><td class="val">${p.contractNo || "-"}</td><td class="lbl-en">:Cont. NO</td></tr>
-            <tr><td class="lbl-ar">تاريخ انتهاء العقد :</td><td class="val">${cEnd}</td><td class="lbl-en">:Cont. start & End</td></tr>
-            <tr><td class="lbl-ar">المراقبة / القسم :</td><td class="val">${p.department || "-"}</td><td class="lbl-en">:Superintendent</td></tr>
-            <tr><td class="lbl-ar">التاريخ :</td><td class="val">${createdDate}</td><td class="lbl-en">:Date</td></tr>
-            <tr><td class="lbl-ar">توقيع مهندس الموقع للشركة :</td><td class="val">${p.engineerName || "-"}</td><td class="lbl-en">:Site engineer signature</td></tr>
-            <tr><td class="lbl-ar">مدة التصريح :</td><td class="val">من ${dFrom} إلى ${dTo}</td><td class="lbl-en">:Gate Pass Validity</td></tr>
-            <tr><td class="lbl-ar">الغرض من الدخول :</td><td class="val">${p.purpose || "-"}</td><td class="lbl-en">:Purpose of entry</td></tr>
+          <table class="info-table">
+            <tr><td class="lbl-ar">رقم التصريح</td><td class="val">${passNoText}</td><td class="lbl-en">Gate Pass. NO:</td></tr>
+            <tr><td class="lbl-ar">اسم الشركة :</td><td class="val">${p.companyName || p.entityDetail || "-"}</td><td class="lbl-en">Company's name:</td></tr>
+            <tr><td class="lbl-ar">اسم ورقم العقد:</td><td class="val">${p.contractNo || "----"}</td><td class="lbl-en">Cont. NO:</td></tr>
+            <tr><td class="lbl-ar">تاريخ انتهاء العقد:</td><td class="val">${cEnd !== "-" ? cEnd : "----"}</td><td class="lbl-en">Cont. start & End:</td></tr>
+            <tr><td class="lbl-ar">المراقبة / القسم :</td><td class="val">${p.department || "-"}</td><td class="lbl-en">Superintendent:</td></tr>
+            <tr><td class="lbl-ar">التاريخ :</td><td class="val">${createdDate}</td><td class="lbl-en">Date:</td></tr>
+            <tr><td class="lbl-ar">توقيع مهندس الموقع للشركة :</td><td class="val">${p.engineerName || "-"}</td><td class="lbl-en">Site engineer signature:</td></tr>
+            <tr><td class="lbl-ar">مدة التصريح :</td><td class="val">من ${dFrom} إلى ${dTo}</td><td class="lbl-en">Gate Pass Validity:</td></tr>
+            <tr><td class="lbl-ar">الغرض من الدخول:</td><td class="val">${p.purpose || "-"}</td><td class="lbl-en">Purpose of entry:</td></tr>
           </table>
-          <div class="sub-title">قائمة المواد / MATERIALS LIST</div>
-          <table class="center" style="margin-bottom:8px;">
-            <tr><td style="width:50%;font-weight:bold;">صفة المواد (${natureText})</td><td style="width:25%;font-weight:bold;">${hasIn ? "✓" : ""}</td><td style="width:25%;font-weight:bold;">دخول - IN</td></tr>
-            <tr><td></td><td style="font-weight:bold;">${hasOut ? "✓" : ""}</td><td style="font-weight:bold;">خروج - OUT</td></tr>
+          <div class="sub-title">قائمة المواد<br>MATERIALS LIST</div>
+          <table class="data-table" style="margin-bottom:6px;">
+            <tr>
+              <td style="width:55%; font-weight:bold;">صفة المواد (${natureText})</td>
+              <td style="width:20%; font-weight:bold;">${hasIn ? "✓" : ""}</td>
+              <td style="width:25%; font-weight:bold;">دخول - IN</td>
+            </tr>
+            <tr>
+              <td></td>
+              <td style="font-weight:bold;">${hasOut ? "✓" : ""}</td>
+              <td style="font-weight:bold;">خروج - OUT</td>
+            </tr>
           </table>
-          <table class="center">
+          <table class="data-table">
             <thead>
-              <tr><th rowspan="2">رقم</th><th rowspan="2">اسم المادة والرقم التسلسلي</th><th rowspan="2">الكمية</th><th colspan="3">بيانات المرافقين</th></tr>
+              <tr><th rowspan="2">رقم</th><th rowspan="2">اسم المادة</th><th rowspan="2">الكمية</th><th colspan="3">بيانات المرافقين</th></tr>
               <tr><th>الاسم</th><th>الرقم المدني</th><th>رقم السيارة</th></tr>
             </thead>
             <tbody>
@@ -917,34 +970,32 @@ function printOfficialPermitWindow(p) {
       @page { size: A4 portrait; margin: 10mm; }
       * { box-sizing: border-box; }
       body { font-family: 'Cairo', sans-serif; margin: 0; padding: 15px 0; color: #000; background: #f1f5f9; }
-      .a4-page { width: 190mm; min-height: 274mm; margin: 0 auto 12mm auto; border: 2px solid #000; padding: 12mm; display: flex; flex-direction: column; justify-content: space-between; background: #fff; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
+      .a4-page { width: 190mm; min-height: 274mm; margin: 0 auto 12mm auto; border: 2px solid #000; padding: 12mm; display: flex; flex-direction: column; justify-content: space-between; background: #fff; }
       .header { text-align: center; margin-bottom: 10px; }
-      .header img.logo { height: 60px; margin: 0 auto 6px auto; display: block; object-fit: contain; mix-blend-mode: multiply; }
-      .header h2 { margin: 0; font-size: 17px; }
-      .header p { margin: 2px 0; font-weight: bold; }
-      .header .en { font-size: 10.5px; }
-      .header .sec { font-size: 12.5px; }
-      .header .title { font-size: 14px; text-decoration: underline; margin-top: 6px; }
+      .header h2 { margin: 0; font-size: 16px; font-weight: 800; }
+      .header p { margin: 1px 0; font-weight: 700; }
+      .header .en { font-size: 10px; letter-spacing: 0.3px; }
+      .header .sec { font-size: 11.5px; margin-top: 3px; }
+      .header .title-ar { font-size: 13px; font-weight: 800; margin-top: 5px; }
+      .header .title-en { font-size: 11px; font-weight: 800; }
       table { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
-      td, th { border: 1px solid #000; padding: 5px 7px; font-size: 11.5px; }
-      th { background: #f1f5f9; }
-      .lbl-ar { font-weight: bold; text-align: right; width: 28%; background: #f8fafc; }
-      .val { font-weight: bold; text-align: center; width: 44%; }
-      .lbl-en { font-weight: bold; text-align: left; width: 28%; direction: ltr; background: #f8fafc; }
-      .sub-title { text-align: center; font-weight: bold; font-size: 12.5px; margin-bottom: 5px; }
-      .center td, .center th { text-align: center; }
-      .footer { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; margin-top: auto; padding-top: 18px; }
-      .sig-block { flex: 1; text-align: center; color: #000; }
-      .sig-title { font-weight: 800; font-size: 13px; }
-      .sig-sub { font-weight: 700; font-size: 12px; margin-top: 2px; }
-      .sig-holder { min-height: 55px; display: flex; align-items: flex-end; justify-content: center; }
-      .sig-img { max-height: 70px; max-width: 170px; object-fit: contain; mix-blend-mode: multiply; margin-bottom: -10px; }
-      .sig-line { font-weight: 700; font-size: 12px; margin-top: 8px; }
+      .info-table td { border: 1px solid #000; padding: 4px 6px; font-size: 11px; }
+      .lbl-ar { font-weight: 800; text-align: right; width: 28%; }
+      .val { font-weight: 700; text-align: center; width: 44%; }
+      .lbl-en { font-weight: 800; text-align: left; width: 28%; direction: ltr; }
+      .sub-title { text-align: center; font-weight: 800; font-size: 12px; margin: 10px 0 6px; line-height: 1.4; }
+      .data-table td, .data-table th { border: 1px solid #000; padding: 5px; font-size: 11px; text-align: center; }
+      .data-table th { background: #f1f5f9; font-weight: 800; }
+      .footer { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; margin-top: auto; padding: 20px 25px 5px; }
+      .sig-block { text-align: center; }
+      .sig-holder { min-height: 55px; display: flex; align-items: flex-end; justify-content: center; margin-bottom: 2px; }
+      .sig-img { max-height: 68px; max-width: 165px; object-fit: contain; mix-blend-mode: multiply; }
+      .sig-title-underline { font-weight: 800; font-size: 12.5px; border-bottom: 1.5px solid #000; padding-bottom: 2px; display: inline-block; }
       .image-only-page { justify-content: center; align-items: center; }
       .image-only-page img { max-width: 100%; max-height: 245mm; object-fit: contain; display: block; margin: 0 auto; }
       .page-break { page-break-before: always; }
       .no-print { text-align: center; margin-bottom: 12px; }
-      @media print { body { margin: 0; padding: 0; background: #fff; } .a4-page { margin: 0 auto; box-shadow: none; page-break-inside: avoid; } .no-print { display: none; } }
+      @media print { body { margin: 0; padding: 0; background: #fff; } .a4-page { margin: 0 auto; page-break-inside: avoid; } .no-print { display: none; } }
     </style></head><body>
     <div class="no-print"><button onclick="window.print()" style="background:#5aa8a3;color:#fff;border:none;padding:10px 26px;border-radius:999px;font-family:'Cairo';font-weight:bold;cursor:pointer;">🖨️ طباعة / حفظ PDF</button></div>
     ${pagesHtml}
@@ -954,6 +1005,7 @@ function printOfficialPermitWindow(p) {
 }
 
 window.addEventListener("DOMContentLoaded", () => {
+  setupDateConstraints();
   const q = new URLSearchParams(window.location.search).get("query");
   if (q) { document.getElementById("querySearchInput").value = q; showSection("querySection"); executePermitQuery(); }
 });
