@@ -63,22 +63,25 @@
 </head>
 <body class="flex flex-col">
 
-  <header class="mint-header shadow-sm">
+ <header dir="rtl" class="mint-header shadow-sm">
     <div class="max-w-[1380px] mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
+      <!-- يمين: الشعار + اسم الوزارة -->
+      <div class="flex items-center gap-3 text-right">
+        <img src="logo.png" id="headerLogo" alt="شعار الوزارة" class="h-14 w-auto object-contain mix-blend-multiply" onerror="tryNextLogoExt(this)" />
+        <div>
+          <h1 id="headerMainTitle" class="text-xl md:text-2xl font-black text-white">وزارة الكهرباء والماء والطاقة المتجددة</h1>
+          <p id="headerSubTitle" class="text-xs font-bold text-white/95">محطة الشويخ لتوليد القوى الكهربائية وتقطير المياه | دولة الكويت</p>
+        </div>
+      </div>
+
+      <!-- يسار: أزرار التنقل -->
       <div class="flex items-center gap-3">
-        <button onclick="showSection('homeSection')" class="bg-white/95 hover:bg-white text-slate-800 font-bold px-4 py-2 rounded-full text-xs shadow-sm">الرئيسية</button>
+        <button onclick="showSection('homeSection')" id="navHomeBtn" class="bg-white/95 hover:bg-white text-slate-800 font-bold px-4 py-2 rounded-full text-xs shadow-sm">الرئيسية</button>
         <button onclick="showSection('loginSection')" id="navLoginBtn" class="bg-white/95 hover:bg-white text-slate-800 font-bold px-4 py-2 rounded-full text-xs shadow-sm flex items-center gap-1.5">
           <span>🔒</span><span>دخول الإدارة والمراقبات</span>
         </button>
         <button onclick="logoutUser()" id="navLogoutBtn" class="hidden bg-white hover:bg-rose-50 text-rose-700 font-extrabold px-4 py-2 rounded-full text-xs shadow-sm">تسجيل الخروج 🚪</button>
         <button onclick="toggleLanguage()" class="bg-white/80 hover:bg-white text-slate-800 font-bold px-3 py-2 rounded-full text-xs shadow-sm">EN / عربي</button>
-      </div>
-      <div class="flex items-center gap-3 text-end">
-        <div>
-          <h1 id="headerMainTitle" class="text-xl md:text-2xl font-black text-white">وزارة الكهرباء والماء والطاقة المتجددة</h1>
-          <p class="text-xs font-bold text-white/95">محطة الشويخ لتوليد القوى الكهربائية وتقطير المياه | دولة الكويت</p>
-        </div>
-        <img src="logo.jpeg" id="headerLogo" alt="شعار الوزارة" class="h-14 w-auto object-contain mix-blend-multiply" onerror="tryNextLogoExt(this)" />
       </div>
     </div>
   </header>
