@@ -26,7 +26,9 @@ function initSelfieSegmenter() {
   selfieSegmenter.setOptions({ modelSelection: 1 });
 }
 
-// 1. ضبط قيود التواريخ (لا يقبل تاريخاً قديماً ولا تاريخ "إلى" قبل "من")
+// =========================================================================
+// 1. حل جذري لمشكلة التواريخ (لا يقبل تاريخاً قديماً ولا تاريخ "إلى" قبل "من")
+// =========================================================================
 function getTodayISO() {
   const d = new Date();
   const y = d.getFullYear();
@@ -41,27 +43,35 @@ function setupDateConstraints() {
   const dateTo = document.getElementById("dateTo");
   if (!dateFrom || !dateTo) return;
 
-  dateFrom.min = today;
-  dateTo.min = dateFrom.value && dateFrom.value > today ? dateFrom.value : today;
+  dateFrom.setAttribute("min", today);
+  dateTo.setAttribute("min", dateFrom.value && dateFrom.value >= today ? dateFrom.value : today);
 
-  dateFrom.onchange = () => {
-    if (dateFrom.value && dateFrom.value < today) {
+  const validateFrom = () => {
+    const t = getTodayISO();
+    if (dateFrom.value && dateFrom.value < t) {
       alert("⚠️ لا يمكن اختيار تاريخ قديم قبل تاريخ اليوم.");
-      dateFrom.value = today;
+      dateFrom.value = t;
     }
-    dateTo.min = dateFrom.value || today;
-    if (dateTo.value && dateTo.value < dateTo.min) {
-      dateTo.value = dateTo.min;
+    const minEnd = dateFrom.value && dateFrom.value >= t ? dateFrom.value : t;
+    dateTo.setAttribute("min", minEnd);
+    if (dateTo.value && dateTo.value < minEnd) {
+      dateTo.value = minEnd;
     }
   };
 
-  dateTo.onchange = () => {
-    const minAllowed = dateFrom.value || today;
+  const validateTo = () => {
+    const t = getTodayISO();
+    const minAllowed = dateFrom.value && dateFrom.value >= t ? dateFrom.value : t;
     if (dateTo.value && dateTo.value < minAllowed) {
       alert("⚠️ تاريخ (إلى) يجب أن يكون بعد أو مساوياً لتاريخ (من).");
       dateTo.value = minAllowed;
     }
   };
+
+  dateFrom.addEventListener("change", validateFrom);
+  dateFrom.addEventListener("input", validateFrom);
+  dateTo.addEventListener("change", validateTo);
+  dateTo.addEventListener("input", validateTo);
 }
 
 function tryNextLogoExt(imgEl) {
@@ -295,7 +305,7 @@ async function handleVisitorLookup(idx, source) {
   } catch (e) { badge.classList.add("hidden"); }
 }
 
-// 3. قص الوجه والجسد بدقة عالية (مع تركيز خاص على الجزء العلوي يسار لصور تطبيق هويتي)
+// قص الوجه والجسد بدقة (تركيز على الجزء العلوي يسار لصور تطبيق هويتي)
 async function extractCleanPersonPhoto(event, idx) {
   const file = event.target.files[0];
   if (!file) return;
@@ -324,7 +334,6 @@ async function extractCleanPersonPhoto(event, idx) {
       workCanvas.height = workH;
       workCanvas.getContext("2d").drawImage(img, 0, 0, workW, workH);
 
-      // تركيز القص الافتراضي على الجزء العلوي يسار (حيث توجد صورة الشخص دائماً في تطبيق هويتي والبطاقة المدنية)
       let cropX = workW * 0.03;
       let cropY = workH * 0.14;
       let cropW = workW * 0.34;
@@ -334,7 +343,6 @@ async function extractCleanPersonPhoto(event, idx) {
         try {
           const faces = await new FaceDetector({ fastMode: false, maxDetectedFaces: 3 }).detect(workCanvas);
           if (faces.length > 0) {
-            // اختيار الوجه الأقرب للجزء العلوي يسار
             faces.sort((a, b) => (a.boundingBox.x + a.boundingBox.y) - (b.boundingBox.x + b.boundingBox.y));
             const box = faces[0].boundingBox;
             const cx = box.x + box.width / 2;
@@ -405,7 +413,6 @@ async function handlePermitSubmit(event) {
   const phoneVal = document.getElementById("phone").value.trim();
   if (!/^[0-9]{8}$/.test(phoneVal)) return alert("⚠️ رقم الهاتف يجب أن يكون 8 أرقام فقط.");
 
-  // فحص التواريخ قبل الإرسال
   const today = getTodayISO();
   const dateFromVal = document.getElementById("dateFrom").value;
   const dateToVal = document.getElementById("dateTo").value;
@@ -414,6 +421,9 @@ async function handlePermitSubmit(event) {
   if (dateToVal < dateFromVal) return alert("⚠️ تاريخ (إلى) يجب أن يكون بعد أو مساوياً لتاريخ (من).");
 
   const permitType = document.getElementById("permitTypeSelect").value;
+  const entityType = document.getElementById("entityTypeSelect").value;
+  const ministryEntityVal = document.getElementById("ministryEntity").value.trim();
+  const companyNameVal = document.getElementById("companyName").value.trim();
   const visitors = [], materialsList = [];
 
   if (permitType !== "أفراد") {
@@ -478,16 +488,20 @@ async function handlePermitSubmit(event) {
     const matsForSheet = materialsList.map(({ imageBase64, ...rest }) => rest);
 
     const res = await GatePassAPI.submitRequest({
-      entityType: document.getElementById("entityTypeSelect").value,
-      permitType, department: document.getElementById("departmentSelect").value,
-      companyName: document.getElementById("companyName").value.trim(),
+      entityType,
+      permitType,
+      department: document.getElementById("departmentSelect").value,
+      companyName: entityType === "company" ? companyNameVal : ministryEntityVal,
       contractNo: document.getElementById("contractNo").value.trim(),
       contractEnd: document.getElementById("contractEnd").value,
-      ministryEntity: document.getElementById("ministryEntity").value.trim(),
+      ministryEntity: ministryEntityVal,
       engineerName: document.getElementById("engineerName").value.trim(),
-      phone: phoneVal, dateFrom: dateFromVal,
-      dateTo: dateToVal, purpose: document.getElementById("purpose").value.trim(),
-      materialsDesc: JSON.stringify(matsForSheet), visitors
+      phone: phoneVal,
+      dateFrom: dateFromVal,
+      dateTo: dateToVal,
+      purpose: document.getElementById("purpose").value.trim(),
+      materialsDesc: JSON.stringify(matsForSheet),
+      visitors
     });
 
     if (res.status === "success") {
@@ -783,7 +797,7 @@ function openPreviewModal(idx) {
       <div><span class="text-slate-500 font-bold">الاسم:</span> <div class="font-black">${v.fullName || "-"}</div></div>
       <div><span class="text-slate-500 font-bold">الرقم المدني / الجواز:</span> <div class="font-black">${r.visitorKey}</div></div>
       <div><span class="text-slate-500 font-bold">المراقبة:</span> <div class="font-bold">${r.department}</div></div>
-      <div><span class="text-slate-500 font-bold">الجهة:</span> <div class="font-bold">${r.companyName || r.entityDetail}</div></div>
+      <div><span class="text-slate-500 font-bold">الجهة التابعة (اسم الإدارة / الشركة):</span> <div class="font-bold">${r.companyName || r.entityDetail}</div></div>
       <div class="col-span-2"><span class="text-slate-500 font-bold">المدة:</span> <span class="font-bold">من ${formatCleanDate(r.dateFrom)} إلى ${formatCleanDate(r.dateTo)}</span></div>
       <div class="col-span-2"><span class="text-slate-500 font-bold">سبب الزيارة:</span> <span class="font-bold">${r.purpose || "-"}</span></div>
     </div>
@@ -823,16 +837,16 @@ async function changeVisitorAttendance(sheetName, rowIndex, attendance) {
 
 function exportRequestsToExcel() {
   if (!cachedRequests.length) return alert("لا توجد بيانات للتصدير");
-  const headers = ["رقم التصريح", "نوع التصريح", "الاسم", "الرقم المدني / الجواز", "جديد/تجديد", "الجهة", "المراقبة", "رقم التواصل", "من تاريخ", "إلى تاريخ", "الحالة"];
+  const headers = ["رقم التصريح", "نوع التصريح", "الاسم", "الرقم المدني / الجواز", "جديد/تجديد", "الجهة التابعة", "المراقبة", "رقم التواصل", "من تاريخ", "إلى تاريخ", "الحالة"];
   const rows = cachedRequests.map(r => [r.gatePassNo || "قيد الاعتماد", r.permitType, r.visitor?.fullName || "", r.visitorKey, r.visitType, r.companyName || r.entityDetail, r.department, r.phone, formatCleanDate(r.dateFrom), formatCleanDate(r.dateTo), r.status]);
   const csv = "\uFEFF" + [headers, ...rows].map(e => e.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
-  a.download = `Shuwaikh_Permits_${new Date().toISOString().split("T")[0]}.csv`;
+  a.download = `Shuwaikh_Permits_${getTodayISO()}.csv`;
   a.click();
 }
 
-// 2. الفورما الرسمية A4 مطابقة للصورة المرفقة (الأفراد + المواد)
+// الفورما الرسمية A4 مطابقة للصورة المرفقة (الأفراد + المواد)
 function printOfficialPermitWindow(p) {
   const v = p.visitor || {};
   const dFrom = formatCleanDate(p.dateFrom), dTo = formatCleanDate(p.dateTo);
@@ -843,6 +857,8 @@ function printOfficialPermitWindow(p) {
   const isSafetyApproved = p.status === "معتمد من الأمن والسلامة";
   const deptSigBase = SIGNATURE_BASES[p.department] || "sign_electrical";
   const safetySigBase = SIGNATURE_BASES["مراقبة الأمن والسلامة"];
+  const entityLabel = p.entityType === "وزارة" ? "الجهة التابعة (اسم الإدارة):" : "اسم الشركة / الجهة :";
+  const entityVal = p.companyName || p.entityDetail || "-";
 
   let mats = [];
   try { if (p.materialsDesc?.startsWith("[")) mats = JSON.parse(p.materialsDesc); } catch (e) {}
@@ -877,7 +893,7 @@ function printOfficialPermitWindow(p) {
           </div>
           <table class="info-table">
             <tr><td class="lbl-ar">رقم التصريح</td><td class="val">${passNoText}</td><td class="lbl-en">Gate Pass. NO:</td></tr>
-            <tr><td class="lbl-ar">اسم الشركة / الشركة المدرجة:</td><td class="val">${p.companyName || p.entityDetail || "-"}</td><td class="lbl-en">Company's name:</td></tr>
+            <tr><td class="lbl-ar">${entityLabel}</td><td class="val">${entityVal}</td><td class="lbl-en">Department / Company:</td></tr>
             <tr><td class="lbl-ar">اسم ورقم العقد:</td><td class="val">${p.contractNo || "----"}</td><td class="lbl-en">Cont. NO:</td></tr>
             <tr><td class="lbl-ar">تاريخ انتهاء العقد:</td><td class="val">${cEnd !== "-" ? cEnd : "----"}</td><td class="lbl-en">Cont. start & End:</td></tr>
             <tr><td class="lbl-ar">المراقبة / القسم :</td><td class="val">${p.department || "-"}</td><td class="lbl-en">Superintendent:</td></tr>
@@ -919,7 +935,7 @@ function printOfficialPermitWindow(p) {
           </div>
           <table class="info-table">
             <tr><td class="lbl-ar">رقم التصريح</td><td class="val">${passNoText}</td><td class="lbl-en">Gate Pass. NO:</td></tr>
-            <tr><td class="lbl-ar">اسم الشركة :</td><td class="val">${p.companyName || p.entityDetail || "-"}</td><td class="lbl-en">Company's name:</td></tr>
+            <tr><td class="lbl-ar">${entityLabel}</td><td class="val">${entityVal}</td><td class="lbl-en">Department / Company:</td></tr>
             <tr><td class="lbl-ar">اسم ورقم العقد:</td><td class="val">${p.contractNo || "----"}</td><td class="lbl-en">Cont. NO:</td></tr>
             <tr><td class="lbl-ar">تاريخ انتهاء العقد:</td><td class="val">${cEnd !== "-" ? cEnd : "----"}</td><td class="lbl-en">Cont. start & End:</td></tr>
             <tr><td class="lbl-ar">المراقبة / القسم :</td><td class="val">${p.department || "-"}</td><td class="lbl-en">Superintendent:</td></tr>
