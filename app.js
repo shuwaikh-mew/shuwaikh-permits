@@ -26,9 +26,7 @@ function initSelfieSegmenter() {
   selfieSegmenter.setOptions({ modelSelection: 1 });
 }
 
-// =========================================================================
-// 1. حل جذري لمشكلة التواريخ (لا يقبل تاريخاً قديماً ولا تاريخ "إلى" قبل "من")
-// =========================================================================
+// 1. ضبط قيود التواريخ (لا يقبل تاريخاً قديماً ولا تاريخ "إلى" قبل "من")
 function getTodayISO() {
   const d = new Date();
   const y = d.getFullYear();
@@ -87,7 +85,7 @@ function tryNextImgInline(el, base, idx) {
   el.src = `${base}.${IMAGE_EXTENSIONS[idx]}`;
 }
 
-// 4. تغيير النص فقط مع تثبيت اتجاه ومكان الشريط العلوي والشعار
+// تغيير النص فقط مع تثبيت اتجاه ومكان الشريط العلوي والشعار
 function toggleLanguage() {
   currentLang = currentLang === "ar" ? "en" : "ar";
   document.documentElement.lang = currentLang;
@@ -305,13 +303,13 @@ async function handleVisitorLookup(idx, source) {
   } catch (e) { badge.classList.add("hidden"); }
 }
 
-// قص الوجه والجسد بدقة (تركيز على الجزء العلوي يسار لصور تطبيق هويتي)
+// 2. استخراج الوجه والجسد بدقة عالية مع عزل الخلفية إلى أبيض نقي (#FFFFFF)
 async function extractCleanPersonPhoto(event, idx) {
   const file = event.target.files[0];
   if (!file) return;
   const previewEl = document.getElementById(`aiPhotoPreview_${idx}`);
   const statusEl = document.getElementById(`aiStatus_${idx}`);
-  if (statusEl) statusEl.textContent = "⏳ جاري استخراج الصورة الشخصية من أعلى يسار البطاقة...";
+  if (statusEl) statusEl.textContent = "⏳ جاري تحليل الصورة واستخراج الوجه والجسد بخلفية بيضاء...";
 
   const reader = new FileReader();
   reader.onload = async function (e) {
@@ -334,23 +332,25 @@ async function extractCleanPersonPhoto(event, idx) {
       workCanvas.height = workH;
       workCanvas.getContext("2d").drawImage(img, 0, 0, workW, workH);
 
-      let cropX = workW * 0.03;
-      let cropY = workH * 0.14;
-      let cropW = workW * 0.34;
-      let cropH = workH * 0.36;
+      let isPortraitScreenshot = workH > workW * 1.2;
+      let cropX = isPortraitScreenshot ? workW * 0.04 : workW * 0.04;
+      let cropY = isPortraitScreenshot ? workH * 0.14 : workH * 0.18;
+      let cropW = isPortraitScreenshot ? workW * 0.34 : workW * 0.30;
+      let cropH = isPortraitScreenshot ? workH * 0.36 : workH * 0.58;
 
       if ("FaceDetector" in window) {
         try {
-          const faces = await new FaceDetector({ fastMode: false, maxDetectedFaces: 3 }).detect(workCanvas);
+          const detector = new FaceDetector({ fastMode: false, maxDetectedFaces: 3 });
+          const faces = await detector.detect(workCanvas);
           if (faces.length > 0) {
-            faces.sort((a, b) => (a.boundingBox.x + a.boundingBox.y) - (b.boundingBox.x + b.boundingBox.y));
+            faces.sort((a, b) => (b.boundingBox.width * b.boundingBox.height) - (a.boundingBox.width * a.boundingBox.height));
             const box = faces[0].boundingBox;
             const cx = box.x + box.width / 2;
             const cy = box.y + box.height / 2;
-            const targetW = box.width * 2.15;
+            const targetW = box.width * 2.2;
             const targetH = targetW * 1.25;
             cropX = Math.max(0, cx - targetW / 2);
-            cropY = Math.max(0, cy - targetH * 0.42);
+            cropY = Math.max(0, cy - targetH * 0.40);
             cropW = Math.min(workW - cropX, targetW);
             cropH = Math.min(workH - cropY, targetH);
           }
@@ -360,25 +360,37 @@ async function extractCleanPersonPhoto(event, idx) {
       const cropCanvas = document.createElement("canvas");
       cropCanvas.width = 300;
       cropCanvas.height = 375;
-      cropCanvas.getContext("2d").drawImage(workCanvas, cropX, cropY, cropW, cropH, 0, 0, 300, 375);
+      const cropCtx = cropCanvas.getContext("2d");
+      cropCtx.fillStyle = "#ffffff";
+      cropCtx.fillRect(0, 0, 300, 375);
+      cropCtx.drawImage(workCanvas, cropX, cropY, cropW, cropH, 0, 0, 300, 375);
 
       if (selfieSegmenter) {
         try {
           await new Promise((resolve) => {
             selfieSegmenter.onResults((results) => {
+              const fgCanvas = document.createElement("canvas");
+              fgCanvas.width = 300;
+              fgCanvas.height = 375;
+              const fgCtx = fgCanvas.getContext("2d");
+              fgCtx.clearRect(0, 0, 300, 375);
+              fgCtx.drawImage(results.segmentationMask, 0, 0, 300, 375);
+              fgCtx.globalCompositeOperation = "source-in";
+              fgCtx.drawImage(results.image, 0, 0, 300, 375);
+
               const outCanvas = document.createElement("canvas");
               outCanvas.width = 300;
               outCanvas.height = 375;
               const outCtx = outCanvas.getContext("2d");
-              outCtx.clearRect(0, 0, 300, 375);
-              outCtx.drawImage(results.segmentationMask, 0, 0, 300, 375);
-              outCtx.globalCompositeOperation = "source-in";
-              outCtx.drawImage(results.image, 0, 0, 300, 375);
-              const cleanPng = outCanvas.toDataURL("image/png");
-              document.getElementById(`aiPhotoBase64_${idx}`).value = cleanPng;
-              previewEl.src = cleanPng;
+              outCtx.fillStyle = "#ffffff";
+              outCtx.fillRect(0, 0, 300, 375);
+              outCtx.drawImage(fgCanvas, 0, 0);
+
+              const cleanJpg = outCanvas.toDataURL("image/jpeg", 0.95);
+              document.getElementById(`aiPhotoBase64_${idx}`).value = cleanJpg;
+              previewEl.src = cleanJpg;
               previewEl.classList.remove("hidden");
-              if (statusEl) statusEl.textContent = "✅ تم استخراج الصورة الشخصية بدون خلفية";
+              if (statusEl) statusEl.textContent = "✅ تم استخراج الوجه والجسد بخلفية بيضاء نقية";
               resolve();
             });
             selfieSegmenter.send({ image: cropCanvas });
@@ -387,11 +399,11 @@ async function extractCleanPersonPhoto(event, idx) {
         } catch (err) {}
       }
 
-      const fallbackBase64 = cropCanvas.toDataURL("image/png");
-      document.getElementById(`aiPhotoBase64_${idx}`).value = fallbackBase64;
-      previewEl.src = fallbackBase64;
+      const fallbackJpg = cropCanvas.toDataURL("image/jpeg", 0.95);
+      document.getElementById(`aiPhotoBase64_${idx}`).value = fallbackJpg;
+      previewEl.src = fallbackJpg;
       previewEl.classList.remove("hidden");
-      if (statusEl) statusEl.textContent = "✅ تم قص الصورة الشخصية من أعلى يسار البطاقة";
+      if (statusEl) statusEl.textContent = "✅ تم استخراج الصورة الشخصية";
     };
     img.src = rawBase64;
   };
@@ -846,7 +858,7 @@ function exportRequestsToExcel() {
   a.click();
 }
 
-// الفورما الرسمية A4 مطابقة للصورة المرفقة (الأفراد + المواد)
+// 3. الفورما الرسمية A4 مع ترتيب التوقيع الجديد (العنوان ثم اسم المراقبة ثم صورة التوقيع والختم)
 function printOfficialPermitWindow(p) {
   const v = p.visitor || {};
   const dFrom = formatCleanDate(p.dateFrom), dTo = formatCleanDate(p.dateTo);
@@ -866,12 +878,14 @@ function printOfficialPermitWindow(p) {
   const sigFooter = `
     <div class="footer">
       <div class="sig-block">
-        <div class="sig-holder">${isDeptApproved ? `<img src="${deptSigBase}.png" class="sig-img" onerror="tryNextImg(this,'${deptSigBase}',1)" />` : ""}</div>
         <div class="sig-title-underline">مراقب القسم المختص</div>
+        <div class="sig-dept-name">${p.department || ""}</div>
+        <div class="sig-holder">${isDeptApproved ? `<img src="${deptSigBase}.png" class="sig-img" onerror="tryNextImg(this,'${deptSigBase}',1)" />` : ""}</div>
       </div>
       <div class="sig-block">
-        <div class="sig-holder">${isSafetyApproved ? `<img src="${safetySigBase}.png" class="sig-img" onerror="tryNextImg(this,'${safetySigBase}',1)" />` : ""}</div>
         <div class="sig-title-underline">رئيس قسم الأمن والسلامة</div>
+        <div class="sig-dept-name">مراقبة الأمن والسلامة</div>
+        <div class="sig-holder">${isSafetyApproved ? `<img src="${safetySigBase}.png" class="sig-img" onerror="tryNextImg(this,'${safetySigBase}',1)" />` : ""}</div>
       </div>
     </div>`;
 
@@ -1002,11 +1016,12 @@ function printOfficialPermitWindow(p) {
       .sub-title { text-align: center; font-weight: 800; font-size: 12px; margin: 10px 0 6px; line-height: 1.4; }
       .data-table td, .data-table th { border: 1px solid #000; padding: 5px; font-size: 11px; text-align: center; }
       .data-table th { background: #f1f5f9; font-weight: 800; }
-      .footer { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; margin-top: auto; padding: 20px 25px 5px; }
-      .sig-block { text-align: center; }
-      .sig-holder { min-height: 55px; display: flex; align-items: flex-end; justify-content: center; margin-bottom: 2px; }
-      .sig-img { max-height: 68px; max-width: 165px; object-fit: contain; mix-blend-mode: multiply; }
+      .footer { display: flex; justify-content: space-between; align-items: flex-start; gap: 40px; margin-top: auto; padding: 20px 25px 5px; }
+      .sig-block { text-align: center; width: 45%; }
       .sig-title-underline { font-weight: 800; font-size: 12.5px; border-bottom: 1.5px solid #000; padding-bottom: 2px; display: inline-block; }
+      .sig-dept-name { font-weight: 800; font-size: 12px; margin: 6px 0 4px; color: #0f172a; }
+      .sig-holder { min-height: 60px; display: flex; align-items: flex-start; justify-content: center; margin-top: 2px; }
+      .sig-img { max-height: 70px; max-width: 170px; object-fit: contain; mix-blend-mode: multiply; }
       .image-only-page { justify-content: center; align-items: center; }
       .image-only-page img { max-width: 100%; max-height: 245mm; object-fit: contain; display: block; margin: 0 auto; }
       .page-break { page-break-before: always; }
