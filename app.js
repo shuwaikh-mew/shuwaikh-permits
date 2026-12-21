@@ -18,7 +18,6 @@ let materialCounter = 0;
 let cachedRequests = [];
 let selfieSegmenter = null;
 
-// تهيئة محرك عزل الخلفية بالذكاء الاصطناعي (AI Background Removal)
 function initSelfieSegmenter() {
   if (typeof SelfieSegmentation === "undefined" || selfieSegmenter) return;
   selfieSegmenter = new SelfieSegmentation({
@@ -40,16 +39,64 @@ function tryNextImgInline(el, base, idx) {
   el.src = `${base}.${IMAGE_EXTENSIONS[idx]}`;
 }
 
+// تفعيل الترجمة الفورية (عربي / EN)
 function toggleLanguage() {
   currentLang = currentLang === "ar" ? "en" : "ar";
   document.documentElement.lang = currentLang;
   document.documentElement.dir = currentLang === "ar" ? "rtl" : "ltr";
+  const isEn = currentLang === "en";
+
+  const mainTitle = document.getElementById("headerMainTitle");
+  if (mainTitle) mainTitle.textContent = isEn
+    ? "Ministry of Electricity & Water & Renewable Energy"
+    : "وزارة الكهرباء والماء والطاقة المتجددة";
+
+  const loginBtn = document.getElementById("navLoginBtn");
+  if (loginBtn) loginBtn.innerHTML = isEn
+    ? `<span>🔒</span><span>Admin & Departments</span>`
+    : `<span>🔒</span><span>دخول الإدارة والمراقبات</span>`;
+
+  const logoutBtn = document.getElementById("navLogoutBtn");
+  if (logoutBtn) logoutBtn.textContent = isEn ? "Logout 🚪" : "تسجيل الخروج 🚪";
+
+  const subBanner = document.querySelector(".sub-banner p");
+  if (subBanner) subBanner.textContent = isEn
+    ? "Gate Pass Management System - Shuwaikh Power Generation & Water Desalination Station"
+    : "نظام تصاريح دخول الأفراد والمواد - محطة الشويخ لتوليد القوى الكهربائية وتقطير المياه";
+
+  const homeH2 = document.querySelectorAll("#homeSection h2");
+  if (homeH2.length >= 2) {
+    homeH2[0].textContent = isEn ? "New Gate Pass Request" : "طلب تصريح دخول جديد";
+    homeH2[1].textContent = isEn ? "Check Permit Status" : "الاستعلام عن تصريح";
+  }
+
+  const homeBtns = document.querySelectorAll("#homeSection button");
+  if (homeBtns.length >= 2) {
+    homeBtns[0].textContent = isEn ? "Submit New Request →" : "تقديم طلب تصريح جديد ←";
+    homeBtns[1].textContent = isEn ? "🔍 Search Permit" : "🔍 بحث واستعلام";
+  }
+
+  const homeInput = document.getElementById("homeQuickQueryInput");
+  if (homeInput) homeInput.placeholder = isEn
+    ? "Enter Civil ID (12 digits) or Passport No..."
+    : "أدخل الرقم المدني (12 رقم) أو رقم الجواز...";
+
+  const qInput = document.getElementById("querySearchInput");
+  if (qInput) qInput.placeholder = isEn
+    ? "Enter Civil ID or Passport No..."
+    : "أدخل الرقم المدني أو رقم الجواز...";
+
+  const loginH2 = document.querySelector("#loginSection h2");
+  if (loginH2) loginH2.textContent = isEn ? "Admin & Departments Login" : "دخول الإدارة والمراقبات";
+
+  const loginSubmit = document.getElementById("loginSubmitBtn");
+  if (loginSubmit) loginSubmit.textContent = isEn ? "Sign In" : "تسجيل الدخول";
 }
 
 function showSection(sectionId) {
   ["homeSection", "requestSection", "querySection", "loginSection", "deptDashboardSection", "safetyDashboardSection"]
-    .forEach(id => document.getElementById(id).classList.add("hidden"));
-  document.getElementById(sectionId).classList.remove("hidden");
+    .forEach(id => document.getElementById(id)?.classList.add("hidden"));
+  document.getElementById(sectionId)?.classList.remove("hidden");
 
   if (sectionId === "requestSection") {
     initSelfieSegmenter();
@@ -99,7 +146,7 @@ function addVisitorCard() {
       </div>
       <div id="civilAttachBox_${idx}" class="hidden bg-[#f4fafa] p-3 rounded-xl border border-[#96d7d3] flex items-center justify-between gap-4">
         <div class="flex-grow">
-          <label class="block text-xs font-bold text-[#2a6b68] mb-1">صورة البطاقة المدنية (يتم قص الوجه والجسد بدون خلفية تلقائياً) *</label>
+          <label class="block text-xs font-bold text-[#2a6b68] mb-1">صورة البطاقة المدنية *</label>
           <input type="file" id="idCardFile_${idx}" accept="image/*" onchange="extractCleanPersonPhoto(event, ${idx})" class="text-xs w-full" />
         </div>
         <img id="aiPhotoPreview_${idx}" class="hidden w-14 h-16 object-contain rounded-lg border-2 border-[#5aa8a3] bg-white" alt="صورة مقصوصة" />
@@ -190,35 +237,24 @@ async function handleVisitorLookup(idx, source) {
   } catch (e) { badge.classList.add("hidden"); }
 }
 
-// قص الوجه والجسد بدقة + عزل الخلفية بالكامل بالـ AI
 async function extractCleanPersonPhoto(event, idx) {
   const file = event.target.files[0];
   if (!file) return;
-
   const previewEl = document.getElementById(`aiPhotoPreview_${idx}`);
   const reader = new FileReader();
   reader.onload = async function (e) {
     const fullBase64 = e.target.result;
     document.getElementById(`idCardBase64_${idx}`).value = fullBase64;
-
     const img = new Image();
     img.onload = async function () {
-      // 1. تحديد منطقة الوجه والأكتاف
-      let cropX = img.width * 0.05;
-      let cropY = img.height * 0.19;
-      let cropW = img.width * 0.28;
-      let cropH = img.height * 0.56;
-
+      let cropX = img.width * 0.05, cropY = img.height * 0.19, cropW = img.width * 0.28, cropH = img.height * 0.56;
       if ("FaceDetector" in window) {
         try {
-          const detector = new FaceDetector({ fastMode: false, maxDetectedFaces: 1 });
-          const faces = await detector.detect(img);
+          const faces = await new FaceDetector({ fastMode: false, maxDetectedFaces: 1 }).detect(img);
           if (faces.length > 0) {
             const box = faces[0].boundingBox;
-            const cx = box.x + box.width / 2;
-            const cy = box.y + box.height / 2;
-            const targetW = box.width * 2.0;
-            const targetH = targetW * 1.25;
+            const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+            const targetW = box.width * 2.0, targetH = targetW * 1.25;
             cropX = Math.max(0, cx - targetW / 2);
             cropY = Math.max(0, cy - targetH * 0.45);
             cropW = Math.min(img.width - cropX, targetW);
@@ -226,21 +262,16 @@ async function extractCleanPersonPhoto(event, idx) {
           }
         } catch (err) {}
       }
-
       const cropCanvas = document.createElement("canvas");
-      cropCanvas.width = 300;
-      cropCanvas.height = 375;
-      const cropCtx = cropCanvas.getContext("2d");
-      cropCtx.drawImage(img, cropX, cropY, cropW, cropH, 0, 0, 300, 375);
+      cropCanvas.width = 300; cropCanvas.height = 375;
+      cropCanvas.getContext("2d").drawImage(img, cropX, cropY, cropW, cropH, 0, 0, 300, 375);
 
-      // 2. عزل الخلفية بالكامل وإبقاء الوجه والجسد فقط (شفاف)
       if (selfieSegmenter) {
         try {
           await new Promise((resolve) => {
             selfieSegmenter.onResults((results) => {
               const outCanvas = document.createElement("canvas");
-              outCanvas.width = 300;
-              outCanvas.height = 375;
+              outCanvas.width = 300; outCanvas.height = 375;
               const outCtx = outCanvas.getContext("2d");
               outCtx.clearRect(0, 0, 300, 375);
               outCtx.drawImage(results.segmentationMask, 0, 0, 300, 375);
@@ -257,7 +288,6 @@ async function extractCleanPersonPhoto(event, idx) {
           return;
         } catch (err) {}
       }
-
       const fallbackBase64 = cropCanvas.toDataURL("image/png");
       document.getElementById(`aiPhotoBase64_${idx}`).value = fallbackBase64;
       previewEl.src = fallbackBase64;
@@ -284,14 +314,10 @@ async function handlePermitSubmit(event) {
   if (!/^[0-9]{8}$/.test(phoneVal)) return alert("⚠️ رقم الهاتف يجب أن يكون 8 أرقام فقط.");
 
   const btn = document.getElementById("submitPermitBtn");
-  btn.disabled = true;
-  btn.textContent = "⏳ جاري الإرسال...";
-
+  btn.disabled = true; btn.textContent = "⏳ جاري الإرسال...";
   try {
     const permitType = document.getElementById("permitTypeSelect").value;
-    const visitors = [];
-    const materialsList = [];
-
+    const visitors = [], materialsList = [];
     if (permitType !== "مواد") {
       for (const card of document.querySelectorAll("[id^='visitorCard_']")) {
         const idx = card.id.split("_")[1];
@@ -313,7 +339,6 @@ async function handlePermitSubmit(event) {
         });
       }
     }
-
     if (permitType !== "أفراد") {
       for (const mc of document.querySelectorAll("[id^='materialCard_']")) {
         const idx = mc.id.split("_")[1];
@@ -327,11 +352,9 @@ async function handlePermitSubmit(event) {
         });
       }
     }
-
     if (permitType === "مواد" && visitors.length === 0 && materialsList.length > 0) {
       visitors.push({ civilId: materialsList[0].escortId, fullName: materialsList[0].escortName, jobTitle: "مرافق مواد", nationality: "-", carPlate: materialsList[0].escortCar });
     }
-
     const res = await GatePassAPI.submitRequest({
       entityType: document.getElementById("entityTypeSelect").value,
       permitType, department: document.getElementById("departmentSelect").value,
@@ -344,7 +367,6 @@ async function handlePermitSubmit(event) {
       dateTo: document.getElementById("dateTo").value, purpose: document.getElementById("purpose").value.trim(),
       materialsDesc: JSON.stringify(materialsList), visitors
     });
-
     if (res.status === "success") {
       alert("✅ تم إرسال الطلب بنجاح للمراجعة والاعتماد.");
       document.getElementById("permitForm").reset();
@@ -354,12 +376,13 @@ async function handlePermitSubmit(event) {
       showSection("homeSection");
     } else alert("حدث خطأ: " + res.message);
   } catch (err) {
-    alert("تعذر الاتصال بقاعدة البيانات، تأكدي من رابط api.js.");
+    alert("تعذر الاتصال بقاعدة البيانات: " + err.message);
   } finally {
-    btn.disabled = false;
-    btn.textContent = "إرسال الطلب للمراجعة والاعتماد";
+    btn.disabled = false; btn.textContent = "إرسال الطلب للمراجعة والاعتماد";
   }
-  function formatCleanDate(dateStr) { return dateStr ? String(dateStr).split("T")[0] : "-"; }
+}
+
+function formatCleanDate(dateStr) { return dateStr ? String(dateStr).split("T")[0] : "-"; }
 function getDirectDriveImage(url) {
   if (!url) return "";
   const m = String(url).match(/id=([^&]+)/);
@@ -375,67 +398,71 @@ function sharePermitLink(id) {
 
 function quickQueryFromHome() {
   const val = document.getElementById("homeQuickQueryInput").value.trim();
-  if (!val) return;
+  if (!val) return alert("يرجى إدخال الرقم المدني أو رقم الجواز.");
   document.getElementById("querySearchInput").value = val;
   showSection("querySection");
   executePermitQuery();
 }
 
-// البطاقة الذكية (بدون ختم — تظهر صورة الوجه والجسد بدون خلفية)
 async function executePermitQuery() {
   const id = document.getElementById("querySearchInput").value.trim();
-  if (!id) return;
+  if (!id) return alert("يرجى إدخال الرقم المدني أو رقم الجواز.");
   const container = document.getElementById("queryResultsContainer");
   container.innerHTML = `<div class="soft-card p-6 text-center font-bold text-slate-500">⏳ جاري التحقق من حالة التصريح...</div>`;
 
-  const res = await GatePassAPI.queryPermit(id);
-  if (res.status !== "success" || !res.permits?.length) {
-    container.innerHTML = `<div class="soft-card p-6 text-center font-bold text-rose-600">❌ لا توجد تصاريح مسجلة لهذا الرقم.</div>`;
-    return;
+  try {
+    if (typeof API_URL === "undefined" || API_URL.includes("YOUR_NEW_WEB_APP_URL")) {
+      throw new Error("لم يتم وضع رابط Google Apps Script في ملف api.js");
+    }
+    const res = await GatePassAPI.queryPermit(id);
+    if (res.status !== "success" || !res.permits?.length) {
+      container.innerHTML = `<div class="soft-card p-6 text-center font-bold text-rose-600">❌ لا توجد تصاريح مسجلة لهذا الرقم.</div>`;
+      return;
+    }
+
+    container.innerHTML = "";
+    const baseUrl = window.location.href.split("?")[0];
+    res.permits.forEach(p => {
+      const dFrom = formatCleanDate(p.dateFrom), dTo = formatCleanDate(p.dateTo);
+      const isExpired = dTo !== "-" && dTo < new Date().toISOString().split("T")[0];
+      const isSafetyApproved = p.status === "معتمد من الأمن والسلامة";
+      const isActiveValid = isSafetyApproved && !isExpired;
+      const bannerBg = isActiveValid ? "bg-[#2f8f8b]" : "bg-rose-600";
+      const bannerTitle = isActiveValid
+        ? "✓ تصريح ساري ومعتمد من الأمن والسلامة"
+        : (isExpired ? "✕ هذا التصريح غير ساري - منتهي الصلاحية" : `الحالة: ${p.status}`);
+      const photoSrc = getDirectDriveImage(p.visitor?.photoUrl || p.visitor?.idCardUrl);
+      const qrSrc = getQrImageUrl(`${baseUrl}?query=${encodeURIComponent(id)}`, 120);
+
+      container.insertAdjacentHTML("beforeend", `
+        <div class="max-w-md mx-auto soft-card overflow-hidden border-2 ${isActiveValid ? "border-[#2f8f8b]" : "border-rose-600"}">
+          <div class="${bannerBg} text-white text-center py-4 px-5">
+            <div class="text-base font-black">${bannerTitle}</div>
+            <div class="text-xs font-bold mt-1">رقم التصريح: ${p.gatePassNo || "قيد الاعتماد"}</div>
+          </div>
+          <div class="p-6 space-y-4 bg-white text-center">
+            ${photoSrc ? `<img src="${photoSrc}" class="w-32 h-36 object-contain mx-auto rounded-2xl bg-slate-50 border border-slate-200 p-1" alt="صورة الزائر" />` : ""}
+            <div class="space-y-1">
+              <div class="text-xl font-black text-slate-900">${p.visitor?.fullName || id}</div>
+              <div class="text-sm font-bold text-slate-600">${p.visitor?.civilId || p.visitor?.passportNo || id}</div>
+              <div class="text-xs font-bold text-slate-500">${p.visitor?.jobTitle || ""} — ${p.companyName || p.entityDetail}</div>
+              ${p.visitor?.carPlate ? `<div class="text-xs font-bold text-indigo-700">سيارة: ${p.visitor.carPlate}</div>` : ""}
+              <div class="text-xs font-extrabold ${isActiveValid ? "text-[#2f8f8b]" : "text-rose-700"} pt-1">📅 من ${dFrom} إلى ${dTo}</div>
+            </div>
+            ${isSafetyApproved
+              ? `<img src="${qrSrc}" class="w-28 h-28 mx-auto p-1 border border-slate-200 rounded-xl bg-white" alt="QR" />`
+              : `<div class="text-xs font-bold text-slate-400 p-3 border border-dashed rounded-xl">الباركود يصدر بعد اعتماد الأمن والسلامة فقط</div>`}
+            <div class="grid ${isSafetyApproved ? "grid-cols-2" : "grid-cols-1"} gap-2 pt-2">
+              ${isSafetyApproved ? `<button onclick="sharePermitLink('${id}')" class="btn-mint py-2.5 rounded-full text-xs">🔗 مشاركة</button>` : ""}
+              <button onclick='printOfficialPermitWindow(${JSON.stringify(p).replace(/'/g, "&#39;")})' class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold py-2.5 rounded-full text-xs">عرض الاستمارة الرسمية (A4)</button>
+            </div>
+          </div>
+        </div>
+      `);
+    });
+  } catch (err) {
+    container.innerHTML = `<div class="soft-card p-6 text-center font-bold text-rose-600">⚠️ تعذر الاتصال بقاعدة البيانات: ${err.message}</div>`;
   }
-
-  container.innerHTML = "";
-  const baseUrl = window.location.href.split("?")[0];
-
-  res.permits.forEach(p => {
-    const dFrom = formatCleanDate(p.dateFrom);
-    const dTo = formatCleanDate(p.dateTo);
-    const isExpired = dTo !== "-" && dTo < new Date().toISOString().split("T")[0];
-    const isSafetyApproved = p.status === "معتمد من الأمن والسلامة";
-    const isActiveValid = isSafetyApproved && !isExpired;
-    const bannerBg = isActiveValid ? "bg-[#2f8f8b]" : "bg-rose-600";
-    const bannerTitle = isActiveValid
-      ? "✓ تصريح ساري ومعتمد من الأمن والسلامة"
-      : (isExpired ? "✕ هذا التصريح غير ساري - منتهي الصلاحية" : `الحالة: ${p.status}`);
-    const photoSrc = getDirectDriveImage(p.visitor?.photoUrl || p.visitor?.idCardUrl);
-    const qrSrc = getQrImageUrl(`${baseUrl}?query=${encodeURIComponent(id)}`, 120);
-
-    container.insertAdjacentHTML("beforeend", `
-      <div class="max-w-md mx-auto soft-card overflow-hidden border-2 ${isActiveValid ? "border-[#2f8f8b]" : "border-rose-600"}">
-        <div class="${bannerBg} text-white text-center py-4 px-5">
-          <div class="text-base font-black">${bannerTitle}</div>
-          <div class="text-xs font-bold mt-1">رقم التصريح: ${p.gatePassNo || "قيد الاعتماد"}</div>
-        </div>
-        <div class="p-6 space-y-4 bg-white text-center">
-          ${photoSrc ? `<img src="${photoSrc}" class="w-32 h-36 object-contain mx-auto rounded-2xl bg-slate-50 border border-slate-200 p-1" alt="صورة الزائر" />` : ""}
-          <div class="space-y-1">
-            <div class="text-xl font-black text-slate-900">${p.visitor?.fullName || id}</div>
-            <div class="text-sm font-bold text-slate-600">${p.visitor?.civilId || p.visitor?.passportNo || id}</div>
-            <div class="text-xs font-bold text-slate-500">${p.visitor?.jobTitle || ""} — ${p.companyName || p.entityDetail}</div>
-            ${p.visitor?.carPlate ? `<div class="text-xs font-bold text-indigo-700">سيارة: ${p.visitor.carPlate}</div>` : ""}
-            <div class="text-xs font-extrabold ${isActiveValid ? "text-[#2f8f8b]" : "text-rose-700"} pt-1">📅 من ${dFrom} إلى ${dTo}</div>
-          </div>
-          ${isSafetyApproved
-            ? `<img src="${qrSrc}" class="w-28 h-28 mx-auto p-1 border border-slate-200 rounded-xl bg-white" alt="QR" />`
-            : `<div class="text-xs font-bold text-slate-400 p-3 border border-dashed rounded-xl">الباركود يصدر بعد اعتماد الأمن والسلامة فقط</div>`}
-          <div class="grid ${isSafetyApproved ? "grid-cols-2" : "grid-cols-1"} gap-2 pt-2">
-            ${isSafetyApproved ? `<button onclick="sharePermitLink('${id}')" class="btn-mint py-2.5 rounded-full text-xs">🔗 مشاركة</button>` : ""}
-            <button onclick='printOfficialPermitWindow(${JSON.stringify(p).replace(/'/g, "&#39;")})' class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold py-2.5 rounded-full text-xs">عرض الاستمارة الرسمية (A4)</button>
-          </div>
-        </div>
-      </div>
-    `);
-  });
 }
 
 async function handleAdminLogin(event) {
@@ -443,8 +470,7 @@ async function handleAdminLogin(event) {
   const btn = document.getElementById("loginSubmitBtn");
   const errBox = document.getElementById("loginErrorBox");
   errBox.classList.add("hidden");
-  btn.disabled = true;
-  btn.textContent = "⏳ جاري التحقق...";
+  btn.disabled = true; btn.textContent = "⏳ جاري التحقق...";
   try {
     if (typeof API_URL === "undefined" || API_URL.includes("YOUR_NEW_WEB_APP_URL")) {
       throw new Error("يرجى وضع رابط Google Apps Script (/exec) داخل ملف api.js.");
@@ -471,17 +497,15 @@ async function handleAdminLogin(event) {
       errBox.classList.remove("hidden");
     }
   } catch (e) {
-    errBox.textContent = "⚠️ " + e.message;
+    errBox.textContent = "⚠️ تعذر الاتصال: " + e.message;
     errBox.classList.remove("hidden");
   } finally {
-    btn.disabled = false;
-    btn.textContent = "تسجيل الدخول";
+    btn.disabled = false; btn.textContent = "تسجيل الدخول";
   }
 }
 
 function logoutUser() {
-  currentUser = null;
-  cachedRequests = [];
+  currentUser = null; cachedRequests = [];
   document.getElementById("navLoginBtn").classList.remove("hidden");
   document.getElementById("navLogoutBtn").classList.add("hidden");
   showSection("homeSection");
@@ -499,10 +523,14 @@ async function loadDashboardRequests() {
   const isSafety = currentUser.role === "SAFETY";
   const tbody = document.getElementById(isSafety ? "safetyTableBody" : "deptTableBody");
   tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center font-bold text-slate-500">⏳ جاري التحميل...</td></tr>`;
-  const res = await GatePassAPI.getRequests(currentUser.role, currentUser.department);
-  cachedRequests = res.requests || [];
-  updateDashboardStats();
-  filterDashboardTable();
+  try {
+    const res = await GatePassAPI.getRequests(currentUser.role, currentUser.department);
+    cachedRequests = res.requests || [];
+    updateDashboardStats();
+    filterDashboardTable();
+  } catch (e) {
+    tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center font-bold text-rose-600">⚠️ تعذر جلب البيانات: ${e.message}</td></tr>`;
+  }
 }
 
 function updateDashboardStats() {
@@ -574,7 +602,6 @@ function renderDashboardRows(list) {
       const statusBadge = isDeptApproved
         ? `<span class="bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full text-xs font-extrabold">معتمد</span>`
         : `<span class="bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full text-xs font-extrabold">${r.status}</span>`;
-
       tbody.insertAdjacentHTML("beforeend", `
         <tr class="hover:bg-slate-50">
           <td class="p-3 font-black">${passDisplay}</td>
@@ -597,7 +624,6 @@ function renderDashboardRows(list) {
       const qrCell = isSafetyApproved
         ? `<div class="flex flex-col items-center gap-1"><img src="${getQrImageUrl(`${baseUrl}?query=${encodeURIComponent(r.visitorKey)}`, 56)}" class="w-11 h-11 border rounded" /><button onclick="sharePermitLink('${r.visitorKey}')" class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full text-[10px] font-bold">🔗 مشاركة</button></div>`
         : `<span class="text-[10px] font-bold text-slate-400">يصدر بعد اعتماد الأمن</span>`;
-
       tbody.insertAdjacentHTML("beforeend", `
         <tr class="hover:bg-slate-50">
           <td class="p-3 font-black">${passDisplay}</td>
@@ -756,4 +782,3 @@ window.addEventListener("DOMContentLoaded", () => {
   const q = new URLSearchParams(window.location.search).get("query");
   if (q) { document.getElementById("querySearchInput").value = q; showSection("querySection"); executePermitQuery(); }
 });
-}
