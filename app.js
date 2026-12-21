@@ -83,57 +83,74 @@ function toggleLanguage() {
   document.documentElement.dir = "rtl";
   const headerEl = document.querySelector("header");
   if (headerEl) headerEl.dir = "rtl";
-
   const isEn = currentLang === "en";
 
-  const mainTitle = document.getElementById("headerMainTitle");
-  if (mainTitle) mainTitle.textContent = isEn
-    ? "Ministry of Electricity & Water & Renewable Energy"
-    : "وزارة الكهرباء والماء والطاقة المتجددة";
+  const setTxt = (id, en, ar) => { const el = document.getElementById(id); if (el) el.textContent = isEn ? en : ar; };
+  const setPh = (id, en, ar) => { const el = document.getElementById(id); if (el) el.placeholder = isEn ? en : ar; };
+
+  // الهيدر والشريط الفرعي
+  setTxt("headerMainTitle", "Ministry of Electricity & Water & Renewable Energy", "وزارة الكهرباء والماء والطاقة المتجددة");
+  setTxt("headerSubTitle", "Shuwaikh Power Generation & Water Desalination Station | State of Kuwait", "محطة الشويخ لتوليد القوى الكهربائية وتقطير المياه | دولة الكويت");
+  setTxt("navHomeBtn", "Home", "الرئيسية");
+  setTxt("navLogoutBtn", "Logout 🚪", "تسجيل الخروج 🚪");
 
   const loginBtn = document.getElementById("navLoginBtn");
   if (loginBtn) loginBtn.innerHTML = isEn
     ? `<span>🔒</span><span>Admin & Departments</span>`
     : `<span>🔒</span><span>دخول الإدارة والمراقبات</span>`;
 
-  const logoutBtn = document.getElementById("navLogoutBtn");
-  if (logoutBtn) logoutBtn.textContent = isEn ? "Logout 🚪" : "تسجيل الخروج 🚪";
-
   const subBanner = document.querySelector(".sub-banner p");
   if (subBanner) subBanner.textContent = isEn
-    ? "Gate Pass Management System - Shuwaikh Power Generation & Water Desalination Station"
+    ? "Personnel & Materials Gate Pass System - Shuwaikh Power Generation & Water Desalination Station"
     : "نظام تصاريح دخول الأفراد والمواد - محطة الشويخ لتوليد القوى الكهربائية وتقطير المياه";
 
+  // الصفحة الرئيسية
   const homeH2 = document.querySelectorAll("#homeSection h2");
   if (homeH2.length >= 2) {
     homeH2[0].textContent = isEn ? "New Gate Pass Request" : "طلب تصريح دخول جديد";
     homeH2[1].textContent = isEn ? "Check Permit Status" : "الاستعلام عن تصريح";
   }
-
+  const homeP = document.querySelectorAll("#homeSection p");
+  if (homeP.length >= 2) {
+    homeP[0].textContent = isEn
+      ? "Submit a personnel or materials gate pass request for companies, contractors, or ministry departments with electronic attachments."
+      : "تقديم طلب تصريح دخول أفراد أو مواد للشركات والمقاولين أو إدارات الوزارة مع إرفاق المستندات المطلوبة إلكترونياً";
+    homeP[1].textContent = isEn
+      ? "Track your request status and view your smart gate pass card once approved by the department and safety section."
+      : "متابعة حالة طلبك وعرض بطاقة التصريح الذكية فور اعتماده من المراقبة والأمن والسلامة";
+  }
   const homeBtns = document.querySelectorAll("#homeSection button");
   if (homeBtns.length >= 2) {
     homeBtns[0].textContent = isEn ? "Submit New Request ←" : "تقديم طلب تصريح جديد ←";
     homeBtns[1].textContent = isEn ? "🔍 Search Permit" : "🔍 بحث واستعلام";
   }
+  setPh("homeQuickQueryInput", "Enter Civil ID (12 digits) or Passport No...", "أدخل الرقم المدني (12 رقم) أو رقم الجواز...");
 
-  const homeInput = document.getElementById("homeQuickQueryInput");
-  if (homeInput) homeInput.placeholder = isEn
-    ? "Enter Civil ID (12 digits) or Passport No..."
-    : "أدخل الرقم المدني (12 رقم) أو رقم الجواز...";
+  // نموذج الطلب
+  const reqTitle = document.querySelector("#requestSection h2");
+  if (reqTitle) reqTitle.textContent = isEn ? "Submit Gate Pass / Materials Request" : "تقديم طلب تصريح دخول / مواد";
+  setTxt("submitPermitBtn", "Submit Request for Approval", "إرسال الطلب للمراجعة والاعتماد");
+  setPh("phone", "99999999", "99999999");
 
-  const qInput = document.getElementById("querySearchInput");
-  if (qInput) qInput.placeholder = isEn
-    ? "Enter Civil ID or Passport No..."
-    : "أدخل الرقم المدني أو رقم الجواز...";
+  // صفحة الاستعلام
+  const qTitle = document.querySelector("#querySection h2");
+  if (qTitle) qTitle.textContent = isEn ? "Check Permit Status" : "الاستعلام عن حالة التصريح";
+  setPh("querySearchInput", "Enter Civil ID or Passport No...", "أدخل الرقم المدني أو رقم الجواز...");
+  const qBtn = document.querySelector("#querySection .btn-mint");
+  if (qBtn) qBtn.textContent = isEn ? "Search" : "بحث";
 
+  // صفحة تسجيل الدخول
   const loginH2 = document.querySelector("#loginSection h2");
   if (loginH2) loginH2.textContent = isEn ? "Admin & Departments Login" : "دخول الإدارة والمراقبات";
+  setTxt("loginSubmitBtn", "Sign In", "تسجيل الدخول");
+  setPh("loginUsername", "electrical / safety / lab ...", "electrical / safety / lab ...");
 
-  const loginSubmit = document.getElementById("loginSubmitBtn");
-  if (loginSubmit) loginSubmit.textContent = isEn ? "Sign In" : "تسجيل الدخول";
-
-  const submitPermitBtn = document.getElementById("submitPermitBtn");
-  if (submitPermitBtn) submitPermitBtn.textContent = isEn ? "Submit Request for Approval" : "إرسال الطلب للمراجعة والاعتماد";
+  // أزرار العودة
+  document.querySelectorAll("#requestSection button, #querySection button").forEach(btn => {
+    if (btn.textContent.trim() === "عودة للرئيسية" || btn.textContent.trim() === "Back to Home") {
+      btn.textContent = isEn ? "Back to Home" : "عودة للرئيسية";
+    }
+  });
 }
 
 function showSection(sectionId) {
@@ -299,86 +316,18 @@ async function extractCleanPersonPhoto(event, idx) {
   if (!file) return;
   const previewEl = document.getElementById(`aiPhotoPreview_${idx}`);
   const statusEl = document.getElementById(`aiStatus_${idx}`);
-  if (statusEl) statusEl.textContent = "⏳ جاري قص صورة الوجه بالخلفية الأصلية...";
 
   const reader = new FileReader();
-  reader.onload = async function (e) {
+  reader.onload = function (e) {
     const rawBase64 = e.target.result;
+    // حفظ الصورة الأصلية بوضوحها الكامل بدون قص أو تعديل
     document.getElementById(`idCardBase64_${idx}`).value = rawBase64;
-
-    const img = new Image();
-    img.onload = async function () {
-      const maxDim = 1280;
-      let workW = img.width;
-      let workH = img.height;
-      if (workW > maxDim || workH > maxDim) {
-        const scale = Math.min(maxDim / workW, maxDim / workH);
-        workW = Math.round(workW * scale);
-        workH = Math.round(workH * scale);
-      }
-
-      const workCanvas = document.createElement("canvas");
-      workCanvas.width = workW;
-      workCanvas.height = workH;
-      workCanvas.getContext("2d").drawImage(img, 0, 0, workW, workH);
-
-      const ratio = workH / workW;
-      let cropX, cropY, cropW, cropH;
-
-      // تحديد إحداثيات دقيقة تلقائياً بناءً على أبعاد الصورة (الحالات الـ 3 المرفقة)
-      if (ratio > 1.7) {
-        // الحالة 1: لقطة شاشة كاملة من تطبيق هويتي (تحتوي الشريط العلوي والسفلي)
-        cropX = workW * 0.04;
-        cropY = workH * 0.255;
-        cropW = workW * 0.205;
-        cropH = workH * 0.125;
-      } else if (ratio > 1.05) {
-        // الحالة 2: صورة البطاقة الأمامية والخلفية معاً (بدون شريط الجوال)
-        cropX = workW * 0.04;
-        cropY = workH * 0.155;
-        cropW = workW * 0.205;
-        cropH = workH * 0.195;
-      } else {
-        // الحالة 3: صورة الوجه الأمامي للبطاقة المدنية فقط (عرضية)
-        cropX = workW * 0.04;
-        cropY = workH * 0.24;
-        cropW = workW * 0.205;
-        cropH = workH * 0.45;
-      }
-
-      // الأولوية لـ FaceDetector إن كان متوفراً في المتصفح لدقة 100%
-      if ("FaceDetector" in window) {
-        try {
-          const detector = new FaceDetector({ fastMode: false, maxDetectedFaces: 3 });
-          const faces = await detector.detect(workCanvas);
-          if (faces.length > 0) {
-            faces.sort((a, b) => (b.boundingBox.width * b.boundingBox.height) - (a.boundingBox.width * a.boundingBox.height));
-            const box = faces[0].boundingBox;
-            const cx = box.x + box.width / 2;
-            const cy = box.y + box.height / 2;
-            const targetW = box.width * 1.95;
-            const targetH = targetW * 1.25;
-            cropX = Math.max(0, cx - targetW / 2);
-            cropY = Math.max(0, cy - targetH * 0.43);
-            cropW = Math.min(workW - cropX, targetW);
-            cropH = Math.min(workH - cropY, targetH);
-          }
-        } catch (err) {}
-      }
-
-      const outCanvas = document.createElement("canvas");
-      outCanvas.width = 300;
-      outCanvas.height = 375;
-      const outCtx = outCanvas.getContext("2d");
-      outCtx.drawImage(workCanvas, cropX, cropY, cropW, cropH, 0, 0, 300, 375);
-
-      const finalJpg = outCanvas.toDataURL("image/jpeg", 0.95);
-      document.getElementById(`aiPhotoBase64_${idx}`).value = finalJpg;
-      previewEl.src = finalJpg;
+    document.getElementById(`aiPhotoBase64_${idx}`).value = rawBase64;
+    if (previewEl) {
+      previewEl.src = rawBase64;
       previewEl.classList.remove("hidden");
-      if (statusEl) statusEl.textContent = "✅ تم قص صورة الوجه بنجاح مع الحفاظ على الخلفية الأصلية";
-    };
-    img.src = rawBase64;
+    }
+    if (statusEl) statusEl.textContent = "✅ تم إرفاق الصورة بنجاح";
   };
   reader.readAsDataURL(file);
 }
