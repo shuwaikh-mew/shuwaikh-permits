@@ -16,17 +16,8 @@ let selectedSafetyDept = "ALL";
 let visitorCounter = 0;
 let materialCounter = 0;
 let cachedRequests = [];
-let selfieSegmenter = null;
 
-function initSelfieSegmenter() {
-  if (typeof SelfieSegmentation === "undefined" || selfieSegmenter) return;
-  selfieSegmenter = new SelfieSegmentation({
-    locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/${file}`
-  });
-  selfieSegmenter.setOptions({ modelSelection: 1 });
-}
-
-// 1. ضبط قيود التواريخ (لا يقبل تاريخاً قديماً ولا تاريخ "إلى" قبل "من")
+// ضبط قيود التواريخ (لا يقبل تاريخاً قديماً ولا تاريخ "إلى" قبل "من")
 function getTodayISO() {
   const d = new Date();
   const y = d.getFullYear();
@@ -85,7 +76,7 @@ function tryNextImgInline(el, base, idx) {
   el.src = `${base}.${IMAGE_EXTENSIONS[idx]}`;
 }
 
-// تغيير النص فقط مع تثبيت اتجاه ومكان الشريط العلوي والشعار
+// 4. تثبيت الشعار وكلام وزارة الكهرباء والماء على اليمين وتغيير النص فقط
 function toggleLanguage() {
   currentLang = currentLang === "ar" ? "en" : "ar";
   document.documentElement.lang = currentLang;
@@ -151,7 +142,6 @@ function showSection(sectionId) {
   document.getElementById(sectionId)?.classList.remove("hidden");
 
   if (sectionId === "requestSection") {
-    initSelfieSegmenter();
     setupDateConstraints();
     togglePermitTypeFields();
     if (document.getElementById("visitorsContainer").children.length === 0) addVisitorCard();
@@ -210,7 +200,7 @@ function addVisitorCard() {
           <input type="file" id="idCardFile_${idx}" accept="image/*" onchange="extractCleanPersonPhoto(event, ${idx})" class="text-xs w-full" />
           <div id="aiStatus_${idx}" class="text-[11px] font-bold text-teal-700 mt-1"></div>
         </div>
-        <img id="aiPhotoPreview_${idx}" class="hidden w-14 h-16 object-contain rounded-lg border-2 border-[#5aa8a3] bg-white" alt="صورة مقصوصة" />
+        <img id="aiPhotoPreview_${idx}" class="hidden w-14 h-16 object-cover rounded-lg border-2 border-[#5aa8a3] bg-white" alt="صورة مقصوصة" />
       </div>
       <div id="passportAttachBox_${idx}" class="hidden grid md:grid-cols-2 gap-4 bg-amber-50/70 p-3 rounded-xl border border-amber-200">
         <div><label class="block text-xs font-bold text-amber-800 mb-1">صورة الجواز *</label><input type="file" id="passportFile_${idx}" accept="image/*,.pdf" class="text-xs w-full" /></div>
@@ -303,13 +293,13 @@ async function handleVisitorLookup(idx, source) {
   } catch (e) { badge.classList.add("hidden"); }
 }
 
-// 2. استخراج الوجه والجسد بدقة عالية مع عزل الخلفية إلى أبيض نقي (#FFFFFF)
+// 3. قص الوجه بدقة مع الحفاظ على الخلفية الأصلية كما هي (يدعم لقطة الشاشة الكاملة، الوجه+الظهر، والوجه فقط)
 async function extractCleanPersonPhoto(event, idx) {
   const file = event.target.files[0];
   if (!file) return;
   const previewEl = document.getElementById(`aiPhotoPreview_${idx}`);
   const statusEl = document.getElementById(`aiStatus_${idx}`);
-  if (statusEl) statusEl.textContent = "⏳ جاري تحليل الصورة واستخراج الوجه والجسد بخلفية بيضاء...";
+  if (statusEl) statusEl.textContent = "⏳ جاري قص صورة الوجه بالخلفية الأصلية...";
 
   const reader = new FileReader();
   reader.onload = async function (e) {
@@ -318,7 +308,7 @@ async function extractCleanPersonPhoto(event, idx) {
 
     const img = new Image();
     img.onload = async function () {
-      const maxDim = 1024;
+      const maxDim = 1280;
       let workW = img.width;
       let workH = img.height;
       if (workW > maxDim || workH > maxDim) {
@@ -332,12 +322,31 @@ async function extractCleanPersonPhoto(event, idx) {
       workCanvas.height = workH;
       workCanvas.getContext("2d").drawImage(img, 0, 0, workW, workH);
 
-      let isPortraitScreenshot = workH > workW * 1.2;
-      let cropX = isPortraitScreenshot ? workW * 0.04 : workW * 0.04;
-      let cropY = isPortraitScreenshot ? workH * 0.14 : workH * 0.18;
-      let cropW = isPortraitScreenshot ? workW * 0.34 : workW * 0.30;
-      let cropH = isPortraitScreenshot ? workH * 0.36 : workH * 0.58;
+      const ratio = workH / workW;
+      let cropX, cropY, cropW, cropH;
 
+      // تحديد إحداثيات دقيقة تلقائياً بناءً على أبعاد الصورة (الحالات الـ 3 المرفقة)
+      if (ratio > 1.7) {
+        // الحالة 1: لقطة شاشة كاملة من تطبيق هويتي (تحتوي الشريط العلوي والسفلي)
+        cropX = workW * 0.04;
+        cropY = workH * 0.255;
+        cropW = workW * 0.205;
+        cropH = workH * 0.125;
+      } else if (ratio > 1.05) {
+        // الحالة 2: صورة البطاقة الأمامية والخلفية معاً (بدون شريط الجوال)
+        cropX = workW * 0.04;
+        cropY = workH * 0.155;
+        cropW = workW * 0.205;
+        cropH = workH * 0.195;
+      } else {
+        // الحالة 3: صورة الوجه الأمامي للبطاقة المدنية فقط (عرضية)
+        cropX = workW * 0.04;
+        cropY = workH * 0.24;
+        cropW = workW * 0.205;
+        cropH = workH * 0.45;
+      }
+
+      // الأولوية لـ FaceDetector إن كان متوفراً في المتصفح لدقة 100%
       if ("FaceDetector" in window) {
         try {
           const detector = new FaceDetector({ fastMode: false, maxDetectedFaces: 3 });
@@ -347,63 +356,27 @@ async function extractCleanPersonPhoto(event, idx) {
             const box = faces[0].boundingBox;
             const cx = box.x + box.width / 2;
             const cy = box.y + box.height / 2;
-            const targetW = box.width * 2.2;
+            const targetW = box.width * 1.95;
             const targetH = targetW * 1.25;
             cropX = Math.max(0, cx - targetW / 2);
-            cropY = Math.max(0, cy - targetH * 0.40);
+            cropY = Math.max(0, cy - targetH * 0.43);
             cropW = Math.min(workW - cropX, targetW);
             cropH = Math.min(workH - cropY, targetH);
           }
         } catch (err) {}
       }
 
-      const cropCanvas = document.createElement("canvas");
-      cropCanvas.width = 300;
-      cropCanvas.height = 375;
-      const cropCtx = cropCanvas.getContext("2d");
-      cropCtx.fillStyle = "#ffffff";
-      cropCtx.fillRect(0, 0, 300, 375);
-      cropCtx.drawImage(workCanvas, cropX, cropY, cropW, cropH, 0, 0, 300, 375);
+      const outCanvas = document.createElement("canvas");
+      outCanvas.width = 300;
+      outCanvas.height = 375;
+      const outCtx = outCanvas.getContext("2d");
+      outCtx.drawImage(workCanvas, cropX, cropY, cropW, cropH, 0, 0, 300, 375);
 
-      if (selfieSegmenter) {
-        try {
-          await new Promise((resolve) => {
-            selfieSegmenter.onResults((results) => {
-              const fgCanvas = document.createElement("canvas");
-              fgCanvas.width = 300;
-              fgCanvas.height = 375;
-              const fgCtx = fgCanvas.getContext("2d");
-              fgCtx.clearRect(0, 0, 300, 375);
-              fgCtx.drawImage(results.segmentationMask, 0, 0, 300, 375);
-              fgCtx.globalCompositeOperation = "source-in";
-              fgCtx.drawImage(results.image, 0, 0, 300, 375);
-
-              const outCanvas = document.createElement("canvas");
-              outCanvas.width = 300;
-              outCanvas.height = 375;
-              const outCtx = outCanvas.getContext("2d");
-              outCtx.fillStyle = "#ffffff";
-              outCtx.fillRect(0, 0, 300, 375);
-              outCtx.drawImage(fgCanvas, 0, 0);
-
-              const cleanJpg = outCanvas.toDataURL("image/jpeg", 0.95);
-              document.getElementById(`aiPhotoBase64_${idx}`).value = cleanJpg;
-              previewEl.src = cleanJpg;
-              previewEl.classList.remove("hidden");
-              if (statusEl) statusEl.textContent = "✅ تم استخراج الوجه والجسد بخلفية بيضاء نقية";
-              resolve();
-            });
-            selfieSegmenter.send({ image: cropCanvas });
-          });
-          return;
-        } catch (err) {}
-      }
-
-      const fallbackJpg = cropCanvas.toDataURL("image/jpeg", 0.95);
-      document.getElementById(`aiPhotoBase64_${idx}`).value = fallbackJpg;
-      previewEl.src = fallbackJpg;
+      const finalJpg = outCanvas.toDataURL("image/jpeg", 0.95);
+      document.getElementById(`aiPhotoBase64_${idx}`).value = finalJpg;
+      previewEl.src = finalJpg;
       previewEl.classList.remove("hidden");
-      if (statusEl) statusEl.textContent = "✅ تم استخراج الصورة الشخصية";
+      if (statusEl) statusEl.textContent = "✅ تم قص صورة الوجه بنجاح مع الحفاظ على الخلفية الأصلية";
     };
     img.src = rawBase64;
   };
@@ -590,11 +563,11 @@ async function executePermitQuery() {
             <div class="text-xs font-bold mt-1">رقم التصريح: ${p.gatePassNo || "قيد الاعتماد"}</div>
           </div>
           <div class="p-6 space-y-4 bg-white text-center">
-            ${photoSrc ? `<img src="${photoSrc}" class="w-32 h-36 object-contain mx-auto rounded-2xl bg-slate-50 border border-slate-200 p-1" alt="صورة الزائر" />` : ""}
+            ${photoSrc ? `<img src="${photoSrc}" class="w-32 h-36 object-cover mx-auto rounded-2xl bg-slate-50 border border-slate-200 p-1" alt="صورة الزائر" />` : ""}
             <div class="space-y-1">
               <div class="text-xl font-black text-slate-900">${p.visitor?.fullName || id}</div>
               <div class="text-sm font-bold text-slate-600">${p.visitor?.civilId || p.visitor?.passportNo || id}</div>
-              <div class="text-xs font-bold text-slate-500">${p.visitor?.jobTitle || ""} — ${p.companyName || p.entityDetail}</div>
+              <div class="text-xs font-bold text-slate-500">${p.visitor?.jobTitle || ""} — ${p.entityType === "وزارة" ? `وزارة الكهرباء والماء (${p.companyName || p.entityDetail})` : (p.companyName || p.entityDetail)}</div>
               ${p.visitor?.carPlate ? `<div class="text-xs font-bold text-indigo-700">سيارة: ${p.visitor.carPlate}</div>` : ""}
               <div class="text-xs font-extrabold ${isActiveValid ? "text-[#2f8f8b]" : "text-rose-700"} pt-1">📅 من ${dFrom} إلى ${dTo}</div>
             </div>
@@ -756,7 +729,7 @@ function renderDashboardRows(list) {
           <td class="p-3 font-black">${passDisplay}</td>
           <td class="p-3 font-extrabold">${v.fullName || "-"}</td>
           <td class="p-3">${visitBadge}</td>
-          <td class="p-3 text-xs font-bold">${r.companyName || r.entityDetail}</td>
+          <td class="p-3 text-xs font-bold">${r.entityType === "وزارة" ? `وزارة الكهرباء والماء (${r.companyName || r.entityDetail})` : (r.companyName || r.entityDetail)}</td>
           <td class="p-3 text-xs font-bold">من ${formatCleanDate(r.dateFrom)} إلى ${formatCleanDate(r.dateTo)}</td>
           <td class="p-3">${statusBadge}</td>
           <td class="p-3">${sigCell}</td>
@@ -778,7 +751,7 @@ function renderDashboardRows(list) {
           <td class="p-3 font-black">${passDisplay}</td>
           <td class="p-3 font-extrabold">${v.fullName || "-"}<br><span class="text-[11px] text-slate-500">${r.visitorKey}</span></td>
           <td class="p-3">${visitBadge}</td>
-          <td class="p-3 text-xs font-bold">${r.department}<br><span class="text-slate-500">${r.companyName || r.entityDetail}</span></td>
+          <td class="p-3 text-xs font-bold">${r.department}<br><span class="text-slate-500">${r.entityType === "وزارة" ? `وزارة الكهرباء والماء (${r.companyName || r.entityDetail})` : (r.companyName || r.entityDetail)}</span></td>
           <td class="p-3 text-xs font-bold">من ${formatCleanDate(r.dateFrom)} إلى ${formatCleanDate(r.dateTo)}</td>
           <td class="p-3">${safetySigCell}</td>
           <td class="p-3">${qrCell}</td>
@@ -802,6 +775,7 @@ function renderDashboardRows(list) {
 function openPreviewModal(idx) {
   const r = cachedRequests[idx];
   const v = r.visitor || {};
+  const entityDisplay = r.entityType === "وزارة" ? `وزارة الكهرباء والماء (${r.companyName || r.entityDetail})` : (r.companyName || r.entityDetail);
   document.getElementById("previewModalContent").innerHTML = `
     <div class="grid grid-cols-2 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
       <div><span class="text-slate-500 font-bold">رقم التصريح:</span> <div class="font-black text-[#2a6b68]">${r.gatePassNo || "قيد الاعتماد"}</div></div>
@@ -809,13 +783,13 @@ function openPreviewModal(idx) {
       <div><span class="text-slate-500 font-bold">الاسم:</span> <div class="font-black">${v.fullName || "-"}</div></div>
       <div><span class="text-slate-500 font-bold">الرقم المدني / الجواز:</span> <div class="font-black">${r.visitorKey}</div></div>
       <div><span class="text-slate-500 font-bold">المراقبة:</span> <div class="font-bold">${r.department}</div></div>
-      <div><span class="text-slate-500 font-bold">الجهة التابعة (اسم الإدارة / الشركة):</span> <div class="font-bold">${r.companyName || r.entityDetail}</div></div>
+      <div><span class="text-slate-500 font-bold">الجهة التابعة:</span> <div class="font-bold">${entityDisplay}</div></div>
       <div class="col-span-2"><span class="text-slate-500 font-bold">المدة:</span> <span class="font-bold">من ${formatCleanDate(r.dateFrom)} إلى ${formatCleanDate(r.dateTo)}</span></div>
       <div class="col-span-2"><span class="text-slate-500 font-bold">سبب الزيارة:</span> <span class="font-bold">${r.purpose || "-"}</span></div>
     </div>
     <div class="flex flex-wrap gap-2">
       ${v.idCardUrl ? `<a href="${v.idCardUrl}" target="_blank" class="bg-teal-50 border border-teal-200 text-teal-800 px-3 py-1.5 rounded-xl text-xs font-bold">📎 عرض البطاقة المدنية / المرفق</a>` : ""}
-      ${v.photoUrl ? `<a href="${v.photoUrl}" target="_blank" class="bg-sky-50 border border-sky-200 text-sky-800 px-3 py-1.5 rounded-xl text-xs font-bold">🖼️ الصورة الشخصية (AI)</a>` : ""}
+      ${v.photoUrl ? `<a href="${v.photoUrl}" target="_blank" class="bg-sky-50 border border-sky-200 text-sky-800 px-3 py-1.5 rounded-xl text-xs font-bold">🖼️ الصورة الشخصية</a>` : ""}
       ${v.passportUrl ? `<a href="${v.passportUrl}" target="_blank" class="bg-amber-50 border border-amber-200 text-amber-800 px-3 py-1.5 rounded-xl text-xs font-bold">📎 عرض الجواز</a>` : ""}
     </div>
     <div>
@@ -850,7 +824,7 @@ async function changeVisitorAttendance(sheetName, rowIndex, attendance) {
 function exportRequestsToExcel() {
   if (!cachedRequests.length) return alert("لا توجد بيانات للتصدير");
   const headers = ["رقم التصريح", "نوع التصريح", "الاسم", "الرقم المدني / الجواز", "جديد/تجديد", "الجهة التابعة", "المراقبة", "رقم التواصل", "من تاريخ", "إلى تاريخ", "الحالة"];
-  const rows = cachedRequests.map(r => [r.gatePassNo || "قيد الاعتماد", r.permitType, r.visitor?.fullName || "", r.visitorKey, r.visitType, r.companyName || r.entityDetail, r.department, r.phone, formatCleanDate(r.dateFrom), formatCleanDate(r.dateTo), r.status]);
+  const rows = cachedRequests.map(r => [r.gatePassNo || "قيد الاعتماد", r.permitType, r.visitor?.fullName || "", r.visitorKey, r.visitType, r.entityType === "وزارة" ? `وزارة الكهرباء والماء (${r.companyName || r.entityDetail})` : (r.companyName || r.entityDetail), r.department, r.phone, formatCleanDate(r.dateFrom), formatCleanDate(r.dateTo), r.status]);
   const csv = "\uFEFF" + [headers, ...rows].map(e => e.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
@@ -858,7 +832,7 @@ function exportRequestsToExcel() {
   a.click();
 }
 
-// 3. الفورما الرسمية A4 مع ترتيب التوقيع الجديد (العنوان ثم اسم المراقبة ثم صورة التوقيع والختم)
+// 1 & 2. الفورما الرسمية A4: الجهة التابعة = وزارة الكهرباء والماء (اسم الإدارة)، وتوقيع الأمن بدون نص المراقبة تحته
 function printOfficialPermitWindow(p) {
   const v = p.visitor || {};
   const dFrom = formatCleanDate(p.dateFrom), dTo = formatCleanDate(p.dateTo);
@@ -869,12 +843,17 @@ function printOfficialPermitWindow(p) {
   const isSafetyApproved = p.status === "معتمد من الأمن والسلامة";
   const deptSigBase = SIGNATURE_BASES[p.department] || "sign_electrical";
   const safetySigBase = SIGNATURE_BASES["مراقبة الأمن والسلامة"];
-  const entityLabel = p.entityType === "وزارة" ? "الجهة التابعة (اسم الإدارة):" : "اسم الشركة / الجهة :";
-  const entityVal = p.companyName || p.entityDetail || "-";
+
+  const isMinistry = p.entityType === "وزارة";
+  const entityLabel = isMinistry ? "الجهة التابعة (اسم الإدارة):" : "اسم الشركة / الجهة :";
+  const entityVal = isMinistry
+    ? `وزارة الكهرباء والماء (${p.companyName || p.entityDetail || "-"})`
+    : (p.companyName || p.entityDetail || "-");
 
   let mats = [];
   try { if (p.materialsDesc?.startsWith("[")) mats = JSON.parse(p.materialsDesc); } catch (e) {}
 
+  // الأمن والسلامة بدون نص المراقبة تحتها (فقط الختم والتوقيع)
   const sigFooter = `
     <div class="footer">
       <div class="sig-block">
@@ -884,8 +863,7 @@ function printOfficialPermitWindow(p) {
       </div>
       <div class="sig-block">
         <div class="sig-title-underline">رئيس قسم الأمن والسلامة</div>
-        <div class="sig-dept-name">مراقبة الأمن والسلامة</div>
-        <div class="sig-holder">${isSafetyApproved ? `<img src="${safetySigBase}.png" class="sig-img" onerror="tryNextImg(this,'${safetySigBase}',1)" />` : ""}</div>
+        <div class="sig-holder" style="margin-top: 10px;">${isSafetyApproved ? `<img src="${safetySigBase}.png" class="sig-img" onerror="tryNextImg(this,'${safetySigBase}',1)" />` : ""}</div>
       </div>
     </div>`;
 
