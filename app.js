@@ -39,11 +39,11 @@ function tryNextImgInline(el, base, idx) {
   el.src = `${base}.${IMAGE_EXTENSIONS[idx]}`;
 }
 
-// تفعيل الترجمة الفورية (عربي / EN)
+// 1. تغيير النص فقط مع إبقاء اتجاه وأماكن العناصر ثابتة 100%
 function toggleLanguage() {
   currentLang = currentLang === "ar" ? "en" : "ar";
   document.documentElement.lang = currentLang;
-  document.documentElement.dir = currentLang === "ar" ? "rtl" : "ltr";
+  // تم إزالة تغيير dir ليبقى تصميم وأماكن العناصر ثابتة كما هي
   const isEn = currentLang === "en";
 
   const mainTitle = document.getElementById("headerMainTitle");
@@ -72,7 +72,7 @@ function toggleLanguage() {
 
   const homeBtns = document.querySelectorAll("#homeSection button");
   if (homeBtns.length >= 2) {
-    homeBtns[0].textContent = isEn ? "Submit New Request →" : "تقديم طلب تصريح جديد ←";
+    homeBtns[0].textContent = isEn ? "Submit New Request ←" : "تقديم طلب تصريح جديد ←";
     homeBtns[1].textContent = isEn ? "🔍 Search Permit" : "🔍 بحث واستعلام";
   }
 
@@ -91,6 +91,9 @@ function toggleLanguage() {
 
   const loginSubmit = document.getElementById("loginSubmitBtn");
   if (loginSubmit) loginSubmit.textContent = isEn ? "Sign In" : "تسجيل الدخول";
+
+  const submitPermitBtn = document.getElementById("submitPermitBtn");
+  if (submitPermitBtn) submitPermitBtn.textContent = isEn ? "Submit Request for Approval" : "إرسال الطلب للمراجعة والاعتماد";
 }
 
 function showSection(sectionId) {
@@ -118,8 +121,16 @@ function toggleEntityFields() {
 
 function togglePermitTypeFields() {
   const permitType = document.getElementById("permitTypeSelect").value;
-  document.getElementById("visitorsSectionWrapper").classList.toggle("hidden", permitType === "مواد");
-  document.getElementById("materialsSectionWrapper").classList.toggle("hidden", permitType === "أفراد");
+  const hideVisitors = permitType === "مواد";
+  const hideMaterials = permitType === "أفراد";
+
+  document.getElementById("visitorsSectionWrapper").classList.toggle("hidden", hideVisitors);
+  document.getElementById("materialsSectionWrapper").classList.toggle("hidden", hideMaterials);
+
+  // ضبط إلزامية صور المواد
+  document.querySelectorAll("[id^='matPhotoFile_']").forEach(el => {
+    el.required = !hideMaterials;
+  });
 }
 
 function addVisitorCard() {
@@ -148,6 +159,7 @@ function addVisitorCard() {
         <div class="flex-grow">
           <label class="block text-xs font-bold text-[#2a6b68] mb-1">صورة البطاقة المدنية *</label>
           <input type="file" id="idCardFile_${idx}" accept="image/*" onchange="extractCleanPersonPhoto(event, ${idx})" class="text-xs w-full" />
+          <div id="aiStatus_${idx}" class="text-[11px] font-bold text-teal-700 mt-1"></div>
         </div>
         <img id="aiPhotoPreview_${idx}" class="hidden w-14 h-16 object-contain rounded-lg border-2 border-[#5aa8a3] bg-white" alt="صورة مقصوصة" />
       </div>
@@ -165,9 +177,12 @@ function addVisitorCard() {
   document.getElementById("visitorsContainer").insertAdjacentHTML("beforeend", html);
 }
 
+// 3. بطاقة المواد: صورة المواد إلزامية (رفع أو تصوير مباشر من الكاميرا)
 function addMaterialCard() {
   materialCounter++;
   const idx = materialCounter;
+  const permitType = document.getElementById("permitTypeSelect").value;
+  const isReq = permitType !== "أفراد" ? "required" : "";
   const html = `
     <div id="materialCard_${idx}" class="border border-[#c5dedd] rounded-2xl p-5 bg-white space-y-4">
       <div class="flex items-center justify-between border-b border-slate-100 pb-2">
@@ -187,7 +202,10 @@ function addMaterialCard() {
       <div class="grid md:grid-cols-3 gap-4">
         <div><label class="block text-xs font-bold text-slate-700 mb-1">الرقم المدني للمرافق *</label><input type="text" id="matEscortId_${idx}" maxlength="12" oninput="this.value=this.value.replace(/[^0-9]/g,'')" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
         <div><label class="block text-xs font-bold text-slate-700 mb-1">رقم سيارة المرافق</label><input type="text" id="matEscortCar_${idx}" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
-        <div><label class="block text-xs font-bold text-slate-700 mb-1">صورة المواد</label><input type="file" id="matPhotoFile_${idx}" accept="image/*" class="text-xs w-full" /></div>
+        <div>
+          <label class="block text-xs font-bold text-rose-700 mb-1">صورة المواد (رفع أو تصوير) *</label>
+          <input type="file" id="matPhotoFile_${idx}" accept="image/*" capture="environment" ${isReq} class="text-xs w-full" />
+        </div>
       </div>
     </div>
   `;
@@ -237,41 +255,72 @@ async function handleVisitorLookup(idx, source) {
   } catch (e) { badge.classList.add("hidden"); }
 }
 
+// 4. تصغير الصور الكبيرة ذكياً ثم قص الوجه والجسد وعزل الخلفية بدقة
 async function extractCleanPersonPhoto(event, idx) {
   const file = event.target.files[0];
   if (!file) return;
   const previewEl = document.getElementById(`aiPhotoPreview_${idx}`);
+  const statusEl = document.getElementById(`aiStatus_${idx}`);
+  if (statusEl) statusEl.textContent = "⏳ جاري قص الوجه وعزل الخلفية...";
+
   const reader = new FileReader();
   reader.onload = async function (e) {
-    const fullBase64 = e.target.result;
-    document.getElementById(`idCardBase64_${idx}`).value = fullBase64;
+    const rawBase64 = e.target.result;
+    document.getElementById(`idCardBase64_${idx}`).value = rawBase64;
+
     const img = new Image();
     img.onload = async function () {
-      let cropX = img.width * 0.05, cropY = img.height * 0.19, cropW = img.width * 0.28, cropH = img.height * 0.56;
+      // خطوة مهمة: تصغير الصورة الكبيرة أولاً لضمان دقة عمل الـ AI وعدم فشله
+      const maxDim = 1024;
+      let workW = img.width;
+      let workH = img.height;
+      if (workW > maxDim || workH > maxDim) {
+        const scale = Math.min(maxDim / workW, maxDim / workH);
+        workW = Math.round(workW * scale);
+        workH = Math.round(workH * scale);
+      }
+
+      const workCanvas = document.createElement("canvas");
+      workCanvas.width = workW;
+      workCanvas.height = workH;
+      workCanvas.getContext("2d").drawImage(img, 0, 0, workW, workH);
+
+      // قص افتراضي متزن لصورة البطاقة المدنية الكويتية
+      let cropX = workW * 0.04;
+      let cropY = workH * 0.18;
+      let cropW = workW * 0.30;
+      let cropH = workH * 0.58;
+
       if ("FaceDetector" in window) {
         try {
-          const faces = await new FaceDetector({ fastMode: false, maxDetectedFaces: 1 }).detect(img);
+          const faces = await new FaceDetector({ fastMode: false, maxDetectedFaces: 1 }).detect(workCanvas);
           if (faces.length > 0) {
             const box = faces[0].boundingBox;
-            const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
-            const targetW = box.width * 2.0, targetH = targetW * 1.25;
+            const cx = box.x + box.width / 2;
+            const cy = box.y + box.height / 2;
+            const targetW = box.width * 2.1;
+            const targetH = targetW * 1.25;
             cropX = Math.max(0, cx - targetW / 2);
-            cropY = Math.max(0, cy - targetH * 0.45);
-            cropW = Math.min(img.width - cropX, targetW);
-            cropH = Math.min(img.height - cropY, targetH);
+            cropY = Math.max(0, cy - targetH * 0.44);
+            cropW = Math.min(workW - cropX, targetW);
+            cropH = Math.min(workH - cropY, targetH);
           }
         } catch (err) {}
       }
-      const cropCanvas = document.createElement("canvas");
-      cropCanvas.width = 300; cropCanvas.height = 375;
-      cropCanvas.getContext("2d").drawImage(img, cropX, cropY, cropW, cropH, 0, 0, 300, 375);
 
+      const cropCanvas = document.createElement("canvas");
+      cropCanvas.width = 300;
+      cropCanvas.height = 375;
+      cropCanvas.getContext("2d").drawImage(workCanvas, cropX, cropY, cropW, cropH, 0, 0, 300, 375);
+
+      // عزل الخلفية بالكامل وإبقاء الوجه والجسد فقط
       if (selfieSegmenter) {
         try {
           await new Promise((resolve) => {
             selfieSegmenter.onResults((results) => {
               const outCanvas = document.createElement("canvas");
-              outCanvas.width = 300; outCanvas.height = 375;
+              outCanvas.width = 300;
+              outCanvas.height = 375;
               const outCtx = outCanvas.getContext("2d");
               outCtx.clearRect(0, 0, 300, 375);
               outCtx.drawImage(results.segmentationMask, 0, 0, 300, 375);
@@ -281,6 +330,7 @@ async function extractCleanPersonPhoto(event, idx) {
               document.getElementById(`aiPhotoBase64_${idx}`).value = cleanPng;
               previewEl.src = cleanPng;
               previewEl.classList.remove("hidden");
+              if (statusEl) statusEl.textContent = "✅ تم استخراج الصورة الشخصية بدون خلفية";
               resolve();
             });
             selfieSegmenter.send({ image: cropCanvas });
@@ -288,12 +338,14 @@ async function extractCleanPersonPhoto(event, idx) {
           return;
         } catch (err) {}
       }
+
       const fallbackBase64 = cropCanvas.toDataURL("image/png");
       document.getElementById(`aiPhotoBase64_${idx}`).value = fallbackBase64;
       previewEl.src = fallbackBase64;
       previewEl.classList.remove("hidden");
+      if (statusEl) statusEl.textContent = "✅ تم قص الصورة الشخصية";
     };
-    img.src = fullBase64;
+    img.src = rawBase64;
   };
   reader.readAsDataURL(file);
 }
@@ -313,11 +365,35 @@ async function handlePermitSubmit(event) {
   const phoneVal = document.getElementById("phone").value.trim();
   if (!/^[0-9]{8}$/.test(phoneVal)) return alert("⚠️ رقم الهاتف يجب أن يكون 8 أرقام فقط.");
 
+  const permitType = document.getElementById("permitTypeSelect").value;
+  const visitors = [], materialsList = [];
+
+  if (permitType !== "أفراد") {
+    for (const mc of document.querySelectorAll("[id^='materialCard_']")) {
+      const idx = mc.id.split("_")[1];
+      const name = document.getElementById(`matName_${idx}`).value.trim();
+      const matFile = document.getElementById(`matPhotoFile_${idx}`);
+      if (!name) continue;
+      if (!matFile?.files?.length) {
+        return alert(`⚠️ يرجى إرفاق أو تصوير صورة المادة (${name}) أولاً.`);
+      }
+      materialsList.push({
+        name,
+        serial: document.getElementById(`matSerial_${idx}`).value.trim(),
+        qty: document.getElementById(`matQty_${idx}`).value,
+        owner: document.getElementById(`matOwner_${idx}`).value,
+        move: document.getElementById(`matMove_${idx}`).value,
+        escortName: document.getElementById(`matEscortName_${idx}`).value.trim(),
+        escortId: document.getElementById(`matEscortId_${idx}`).value.trim(),
+        escortCar: document.getElementById(`matEscortCar_${idx}`).value.trim(),
+        imageBase64: await fileToBase64(matFile)
+      });
+    }
+  }
+
   const btn = document.getElementById("submitPermitBtn");
   btn.disabled = true; btn.textContent = "⏳ جاري الإرسال...";
   try {
-    const permitType = document.getElementById("permitTypeSelect").value;
-    const visitors = [], materialsList = [];
     if (permitType !== "مواد") {
       for (const card of document.querySelectorAll("[id^='visitorCard_']")) {
         const idx = card.id.split("_")[1];
@@ -339,22 +415,21 @@ async function handlePermitSubmit(event) {
         });
       }
     }
-    if (permitType !== "أفراد") {
-      for (const mc of document.querySelectorAll("[id^='materialCard_']")) {
-        const idx = mc.id.split("_")[1];
-        const name = document.getElementById(`matName_${idx}`).value.trim();
-        if (!name) continue;
-        materialsList.push({
-          name, serial: document.getElementById(`matSerial_${idx}`).value.trim(),
-          qty: document.getElementById(`matQty_${idx}`).value, owner: document.getElementById(`matOwner_${idx}`).value,
-          move: document.getElementById(`matMove_${idx}`).value, escortName: document.getElementById(`matEscortName_${idx}`).value.trim(),
-          escortId: document.getElementById(`matEscortId_${idx}`).value.trim(), escortCar: document.getElementById(`matEscortCar_${idx}`).value.trim()
-        });
-      }
-    }
+
     if (permitType === "مواد" && visitors.length === 0 && materialsList.length > 0) {
-      visitors.push({ civilId: materialsList[0].escortId, fullName: materialsList[0].escortName, jobTitle: "مرافق مواد", nationality: "-", carPlate: materialsList[0].escortCar });
+      visitors.push({
+        civilId: materialsList[0].escortId,
+        fullName: materialsList[0].escortName,
+        jobTitle: "مرافق مواد",
+        nationality: "-",
+        carPlate: materialsList[0].escortCar,
+        idCardBase64: materialsList[0].imageBase64 || ""
+      });
     }
+
+    // حذف الـ base64 الكبير من وصف المواد النصي قبل تخزينه في الخلية حتى لا تتجاوز حد الشيت
+    const matsForSheet = materialsList.map(({ imageBase64, ...rest }) => rest);
+
     const res = await GatePassAPI.submitRequest({
       entityType: document.getElementById("entityTypeSelect").value,
       permitType, department: document.getElementById("departmentSelect").value,
@@ -365,8 +440,9 @@ async function handlePermitSubmit(event) {
       engineerName: document.getElementById("engineerName").value.trim(),
       phone: phoneVal, dateFrom: document.getElementById("dateFrom").value,
       dateTo: document.getElementById("dateTo").value, purpose: document.getElementById("purpose").value.trim(),
-      materialsDesc: JSON.stringify(materialsList), visitors
+      materialsDesc: JSON.stringify(matsForSheet), visitors
     });
+
     if (res.status === "success") {
       alert("✅ تم إرسال الطلب بنجاح للمراجعة والاعتماد.");
       document.getElementById("permitForm").reset();
@@ -665,7 +741,7 @@ function openPreviewModal(idx) {
       <div class="col-span-2"><span class="text-slate-500 font-bold">سبب الزيارة:</span> <span class="font-bold">${r.purpose || "-"}</span></div>
     </div>
     <div class="flex flex-wrap gap-2">
-      ${v.idCardUrl ? `<a href="${v.idCardUrl}" target="_blank" class="bg-teal-50 border border-teal-200 text-teal-800 px-3 py-1.5 rounded-xl text-xs font-bold">📎 عرض البطاقة المدنية</a>` : ""}
+      ${v.idCardUrl ? `<a href="${v.idCardUrl}" target="_blank" class="bg-teal-50 border border-teal-200 text-teal-800 px-3 py-1.5 rounded-xl text-xs font-bold">📎 عرض البطاقة المدنية / المرفق</a>` : ""}
       ${v.photoUrl ? `<a href="${v.photoUrl}" target="_blank" class="bg-sky-50 border border-sky-200 text-sky-800 px-3 py-1.5 rounded-xl text-xs font-bold">🖼️ الصورة الشخصية (AI)</a>` : ""}
       ${v.passportUrl ? `<a href="${v.passportUrl}" target="_blank" class="bg-amber-50 border border-amber-200 text-amber-800 px-3 py-1.5 rounded-xl text-xs font-bold">📎 عرض الجواز</a>` : ""}
     </div>
@@ -709,9 +785,12 @@ function exportRequestsToExcel() {
   a.click();
 }
 
+// 2. الفورما الرسمية A4 المطابقة للأصل (الأفراد + المواد منفصلة + المرفقات منفصلة)
 function printOfficialPermitWindow(p) {
   const v = p.visitor || {};
   const dFrom = formatCleanDate(p.dateFrom), dTo = formatCleanDate(p.dateTo);
+  const cEnd = formatCleanDate(p.contractEnd);
+  const createdDate = formatCleanDate(p.createdAt) || new Date().toISOString().split("T")[0];
   const passNoText = p.gatePassNo || "قيد الاعتماد";
   const isDeptApproved = p.status === "معتمد من المراقبة" || p.status === "معتمد من الأمن والسلامة";
   const isSafetyApproved = p.status === "معتمد من الأمن والسلامة";
@@ -721,59 +800,155 @@ function printOfficialPermitWindow(p) {
   let mats = [];
   try { if (p.materialsDesc?.startsWith("[")) mats = JSON.parse(p.materialsDesc); } catch (e) {}
 
-  const materialsPage = mats.length ? `
-    <div style="page-break-before: always;"></div>
-    <div class="frame">
-      <div class="header-clean"><h2>محطة الشويخ لتوليد القوى الكهربائية وتقطير المياه</h2><div class="form-title">قائمة المواد والمعدات / MATERIALS LIST (${passNoText})</div></div>
-      <table><thead><tr style="background:#e2e8f0;"><th>ت</th><th>اسم المادة</th><th>الرقم التسلسلي</th><th>الكمية</th><th>الصفة</th><th>الحركة</th><th>المرافق</th><th>الرقم المدني</th><th>السيارة</th></tr></thead>
-      <tbody>${mats.map((m, i) => `<tr><td>${i + 1}</td><td>${m.name || "-"}</td><td>${m.serial || "-"}</td><td>${m.qty || 1}</td><td>${m.owner || "-"}</td><td>${m.move || "-"}</td><td>${m.escortName || "-"}</td><td>${m.escortId || "-"}</td><td>${m.escortCar || "-"}</td></tr>`).join("")}</tbody></table>
-    </div>` : "";
+  const sigFooter = `
+    <div class="footer">
+      <div class="sig-block">
+        <div class="sig-title">مراقب القسم المختص</div>
+        <div class="sig-sub">${p.department || ""}</div>
+        <div class="sig-holder">${isDeptApproved ? `<img src="${deptSigBase}.png" class="sig-img" onerror="tryNextImg(this,'${deptSigBase}',1)" />` : ""}</div>
+        <div class="sig-line">التوقيع والختم: ..............................</div>
+      </div>
+      <div class="sig-block">
+        <div class="sig-title">رئيس قسم الأمن والسلامة</div>
+        <div class="sig-sub">قسم الأمن والسلامة</div>
+        <div class="sig-holder">${isSafetyApproved ? `<img src="${safetySigBase}.png" class="sig-img" onerror="tryNextImg(this,'${safetySigBase}',1)" />` : ""}</div>
+        <div class="sig-line">التوقيع والختم: ..............................</div>
+      </div>
+    </div>`;
+
+  let pagesHtml = "";
+  const showPersonnel = p.permitType !== "مواد";
+  const showMaterials = mats.length > 0 || p.permitType === "مواد" || p.permitType === "مواد وأفراد";
+
+  if (showPersonnel) {
+    pagesHtml += `
+      <div class="a4-page">
+        <div>
+          <div class="header">
+            <img src="logo.png" class="logo" onerror="tryNextImg(this,'logo',1)" />
+            <h2>محطة الشويخ لتوليد القوى الكهربائية وتقطير المياه</h2>
+            <p class="en">SHUWAIKH POWER GENERATION & WATER DESALINATION STATION</p>
+            <p class="sec">قسم الأمن والسلامة - SECURITY & SAFETY SECTION</p>
+            <p class="title">طلب تصريح أفراد / PERSONNEL GATEPASS REQUEST</p>
+          </div>
+          <table>
+            <tr><td class="lbl-ar">رقم التصريح :</td><td class="val">${passNoText}</td><td class="lbl-en">:Gate Pass. NO</td></tr>
+            <tr><td class="lbl-ar">اسم الشركة / الجهة :</td><td class="val">${p.companyName || p.entityDetail || "-"}</td><td class="lbl-en">:Company's name</td></tr>
+            <tr><td class="lbl-ar">اسم ورقم العقد :</td><td class="val">${p.contractNo || "-"}</td><td class="lbl-en">:Cont. NO</td></tr>
+            <tr><td class="lbl-ar">تاريخ انتهاء العقد :</td><td class="val">${cEnd}</td><td class="lbl-en">:Cont. start & End</td></tr>
+            <tr><td class="lbl-ar">المراقبة / القسم :</td><td class="val">${p.department || "-"}</td><td class="lbl-en">:Superintendent</td></tr>
+            <tr><td class="lbl-ar">التاريخ :</td><td class="val">${createdDate}</td><td class="lbl-en">:Date</td></tr>
+            <tr><td class="lbl-ar">توقيع مهندس الموقع للشركة :</td><td class="val">${p.engineerName || "-"}</td><td class="lbl-en">:Site engineer signature</td></tr>
+            <tr><td class="lbl-ar">مدة التصريح :</td><td class="val">من ${dFrom} إلى ${dTo}</td><td class="lbl-en">:Gate Pass Validity</td></tr>
+            <tr><td class="lbl-ar">سبب الزيارة :</td><td class="val">${p.purpose || "-"}</td><td class="lbl-en">:Reason for the visit</td></tr>
+          </table>
+          <div class="sub-title">أسماء الأفراد / PERSONNEL NAMES</div>
+          <table class="center">
+            <thead>
+              <tr><th>ت</th><th>الاسم</th><th>المسمى الوظيفي</th><th>الرقم المدني</th><th>الجنسية</th><th>رقم السيارة</th><th>الحالة</th><th>تاريخ الانتهاء</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td><td>${v.fullName || "-"}</td><td>${v.jobTitle || "-"}</td><td>${v.civilId || v.passportNo || "-"}</td><td>${v.nationality || "-"}</td><td>${v.carPlate || "-"}</td><td>${isSafetyApproved ? "Approved" : (isDeptApproved ? "Dept Approved" : "Pending")}</td><td dir="ltr">${dTo}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        ${sigFooter}
+      </div>`;
+  }
+
+  if (showMaterials) {
+    const hasIn = mats.some(m => String(m.move).includes("IN"));
+    const hasOut = mats.some(m => String(m.move).includes("OUT"));
+    const natureText = mats[0]?.owner || "مواد خاصة بالشركة";
+    pagesHtml += `
+      <div class="a4-page ${showPersonnel ? 'page-break' : ''}">
+        <div>
+          <div class="header">
+            <img src="logo.png" class="logo" onerror="tryNextImg(this,'logo',1)" />
+            <h2>محطة الشويخ لتوليد القوى الكهربائية وتقطير المياه</h2>
+            <p class="en">SHUWAIKH POWER GENERATION & WATER DESALINATION STATION</p>
+            <p class="sec">قسم الأمن والسلامة - SECURITY & SAFETY SECTION</p>
+            <p class="title">طلب تصريح مواد / MATERIALS GATEPASS REQUEST</p>
+          </div>
+          <table>
+            <tr><td class="lbl-ar">رقم التصريح :</td><td class="val">${passNoText}</td><td class="lbl-en">:Gate Pass. NO</td></tr>
+            <tr><td class="lbl-ar">اسم الشركة :</td><td class="val">${p.companyName || p.entityDetail || "-"}</td><td class="lbl-en">:Company's name</td></tr>
+            <tr><td class="lbl-ar">اسم ورقم العقد :</td><td class="val">${p.contractNo || "-"}</td><td class="lbl-en">:Cont. NO</td></tr>
+            <tr><td class="lbl-ar">تاريخ انتهاء العقد :</td><td class="val">${cEnd}</td><td class="lbl-en">:Cont. start & End</td></tr>
+            <tr><td class="lbl-ar">المراقبة / القسم :</td><td class="val">${p.department || "-"}</td><td class="lbl-en">:Superintendent</td></tr>
+            <tr><td class="lbl-ar">التاريخ :</td><td class="val">${createdDate}</td><td class="lbl-en">:Date</td></tr>
+            <tr><td class="lbl-ar">توقيع مهندس الموقع للشركة :</td><td class="val">${p.engineerName || "-"}</td><td class="lbl-en">:Site engineer signature</td></tr>
+            <tr><td class="lbl-ar">مدة التصريح :</td><td class="val">من ${dFrom} إلى ${dTo}</td><td class="lbl-en">:Gate Pass Validity</td></tr>
+            <tr><td class="lbl-ar">الغرض من الدخول :</td><td class="val">${p.purpose || "-"}</td><td class="lbl-en">:Purpose of entry</td></tr>
+          </table>
+          <div class="sub-title">قائمة المواد / MATERIALS LIST</div>
+          <table class="center" style="margin-bottom:8px;">
+            <tr><td style="width:50%;font-weight:bold;">صفة المواد (${natureText})</td><td style="width:25%;font-weight:bold;">${hasIn ? "✓" : ""}</td><td style="width:25%;font-weight:bold;">دخول - IN</td></tr>
+            <tr><td></td><td style="font-weight:bold;">${hasOut ? "✓" : ""}</td><td style="font-weight:bold;">خروج - OUT</td></tr>
+          </table>
+          <table class="center">
+            <thead>
+              <tr><th rowspan="2">رقم</th><th rowspan="2">اسم المادة والرقم التسلسلي</th><th rowspan="2">الكمية</th><th colspan="3">بيانات المرافقين</th></tr>
+              <tr><th>الاسم</th><th>الرقم المدني</th><th>رقم السيارة</th></tr>
+            </thead>
+            <tbody>
+              ${mats.length ? mats.map((m, i) => `<tr><td>${i + 1}</td><td>${m.name || "-"} ${m.serial ? `(S/N: ${m.serial})` : ""}</td><td>${m.qty || 1}</td><td>${m.escortName || "-"}</td><td>${m.escortId || "-"}</td><td>${m.escortCar || "-"}</td></tr>`).join("") : `<tr><td colspan="6">لا توجد مواد مسجلة</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+        ${sigFooter}
+      </div>`;
+  }
 
   const attachSrc = getDirectDriveImage(v.idCardUrl || v.passportUrl);
-  const attachPage = attachSrc ? `
-    <div style="page-break-before: always;"></div>
-    <div class="frame" style="text-align:center;"><div class="header-clean"><h3>مرفقات التصريح رقم: ${passNoText}</h3><p>${v.fullName || ""} — ${v.civilId || v.passportNo || ""}</p></div>
-    <img src="${attachSrc}" style="max-width:95%; max-height:780px; border:1px solid #94a3b8; border-radius:8px;" /></div>` : "";
+  if (attachSrc) {
+    pagesHtml += `
+      <div class="a4-page page-break image-only-page">
+        <img src="${attachSrc}" alt="المرفقات" />
+      </div>`;
+  }
 
   const w = window.open("", "_blank", "width=950,height=950");
   w.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>تصريح ${passNoText}</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <style>
-      body{font-family:'Cairo',sans-serif;padding:18px;color:#0f172a;margin:0}
-      .frame{border:2px solid #334155;padding:20px;max-width:820px;margin:auto;background:#fff}
-      .header-clean{text-align:center;border-bottom:2px solid #334155;padding-bottom:10px;margin-bottom:14px}
-      .header-clean img.logo{height:60px;mix-blend-mode:multiply}
-      .form-title{display:inline-block;border-bottom:2px solid #000;font-size:14px;font-weight:900;margin-top:6px}
-      table{width:100%;border-collapse:collapse;margin-bottom:14px;font-size:12px}
-      th,td{border:1.5px solid #334155;padding:6px 8px;text-align:center}
-      .ar-lbl{background:#e2e8f0;font-weight:800;text-align:right;width:26%}.en-lbl{background:#e2e8f0;font-weight:700;text-align:left;direction:ltr;width:26%}
-      .sigs{display:flex;justify-content:space-between;margin-top:35px;text-align:center}.sig-box{width:46%}
-      .sig-img{max-height:75px;max-width:170px;margin:0 auto -10px;display:block;object-fit:contain;mix-blend-mode:multiply}
-      @media print{body{padding:0}.no-print{display:none}}
+      @page { size: A4 portrait; margin: 10mm; }
+      * { box-sizing: border-box; }
+      body { font-family: 'Cairo', sans-serif; margin: 0; padding: 15px 0; color: #000; background: #f1f5f9; }
+      .a4-page { width: 190mm; min-height: 274mm; margin: 0 auto 12mm auto; border: 2px solid #000; padding: 12mm; display: flex; flex-direction: column; justify-content: space-between; background: #fff; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
+      .header { text-align: center; margin-bottom: 10px; }
+      .header img.logo { height: 60px; margin: 0 auto 6px auto; display: block; object-fit: contain; mix-blend-mode: multiply; }
+      .header h2 { margin: 0; font-size: 17px; }
+      .header p { margin: 2px 0; font-weight: bold; }
+      .header .en { font-size: 10.5px; }
+      .header .sec { font-size: 12.5px; }
+      .header .title { font-size: 14px; text-decoration: underline; margin-top: 6px; }
+      table { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
+      td, th { border: 1px solid #000; padding: 5px 7px; font-size: 11.5px; }
+      th { background: #f1f5f9; }
+      .lbl-ar { font-weight: bold; text-align: right; width: 28%; background: #f8fafc; }
+      .val { font-weight: bold; text-align: center; width: 44%; }
+      .lbl-en { font-weight: bold; text-align: left; width: 28%; direction: ltr; background: #f8fafc; }
+      .sub-title { text-align: center; font-weight: bold; font-size: 12.5px; margin-bottom: 5px; }
+      .center td, .center th { text-align: center; }
+      .footer { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; margin-top: auto; padding-top: 18px; }
+      .sig-block { flex: 1; text-align: center; color: #000; }
+      .sig-title { font-weight: 800; font-size: 13px; }
+      .sig-sub { font-weight: 700; font-size: 12px; margin-top: 2px; }
+      .sig-holder { min-height: 55px; display: flex; align-items: flex-end; justify-content: center; }
+      .sig-img { max-height: 70px; max-width: 170px; object-fit: contain; mix-blend-mode: multiply; margin-bottom: -10px; }
+      .sig-line { font-weight: 700; font-size: 12px; margin-top: 8px; }
+      .image-only-page { justify-content: center; align-items: center; }
+      .image-only-page img { max-width: 100%; max-height: 245mm; object-fit: contain; display: block; margin: 0 auto; }
+      .page-break { page-break-before: always; }
+      .no-print { text-align: center; margin-bottom: 12px; }
+      @media print { body { margin: 0; padding: 0; background: #fff; } .a4-page { margin: 0 auto; box-shadow: none; page-break-inside: avoid; } .no-print { display: none; } }
     </style></head><body>
-    <div class="no-print" style="text-align:center;margin-bottom:12px;"><button onclick="window.print()" style="background:#5aa8a3;color:#fff;border:none;padding:10px 24px;border-radius:10px;font-family:'Cairo';font-weight:800;cursor:pointer;">🖨️ طباعة / حفظ PDF</button></div>
-    <div class="frame">
-      <div class="header-clean">
-        <img src="logo.png" class="logo" onerror="tryNextImg(this,'logo',1)" />
-        <p style="margin:2px;font-size:11px;font-weight:700">دولة الكويت - وزارة الكهرباء والماء والطاقة المتجددة</p>
-        <h2 style="margin:4px;font-size:18px;font-weight:900">محطة الشويخ لتوليد القوى الكهربائية وتقطير المياه</h2>
-        <div class="form-title">${p.permitType === "مواد" ? "طلب تصريح مواد / MATERIALS GATEPASS" : "طلب تصريح دخول / GATEPASS REQUEST"}</div>
-      </div>
-      <table>
-        <tr><td class="ar-lbl">رقم التصريح :</td><td style="font-size:15px;font-weight:900">${passNoText}</td><td class="en-lbl">Gate Pass. NO :</td></tr>
-        <tr><td class="ar-lbl">اسم الشركة / الجهة :</td><td>${p.companyName || p.entityDetail || "-"}</td><td class="en-lbl">Company's name :</td></tr>
-        <tr><td class="ar-lbl">المراقبة / القسم :</td><td>${p.department}</td><td class="en-lbl">Superintendent :</td></tr>
-        <tr><td class="ar-lbl">مدة التصريح :</td><td>من ${dFrom} إلى ${dTo}</td><td class="en-lbl">Validity :</td></tr>
-        <tr><td class="ar-lbl">سبب الزيارة :</td><td>${p.purpose || "-"}</td><td class="en-lbl">Purpose :</td></tr>
-      </table>
-      <table><thead><tr style="background:#e2e8f0"><th>ت</th><th>الاسم</th><th>الوظيفة</th><th>المدني / الجواز</th><th>الجنسية</th><th>السيارة</th><th>الحالة</th><th>الانتهاء</th></tr></thead>
-      <tbody><tr><td>1</td><td>${v.fullName || "-"}</td><td>${v.jobTitle || "-"}</td><td>${v.civilId || v.passportNo || "-"}</td><td>${v.nationality || "-"}</td><td>${v.carPlate || "-"}</td><td>${isSafetyApproved ? "Approved" : (isDeptApproved ? "Dept Approved" : "Pending")}</td><td>${dTo}</td></tr></tbody></table>
-      <div class="sigs">
-        <div class="sig-box"><div style="font-weight:900;font-size:13px">مراقب القسم المختص (${p.department})</div><div style="min-height:60px;display:flex;align-items:flex-end;justify-content:center">${isDeptApproved ? `<img src="${deptSigBase}.png" class="sig-img" onerror="tryNextImg(this,'${deptSigBase}',1)" />` : ""}</div><div style="font-size:12px">التوقيع والختم : ................................</div></div>
-        <div class="sig-box"><div style="font-weight:900;font-size:13px">رئيس قسم الأمن والسلامة</div><div style="min-height:60px;display:flex;align-items:flex-end;justify-content:center">${isSafetyApproved ? `<img src="${safetySigBase}.png" class="sig-img" onerror="tryNextImg(this,'${safetySigBase}',1)" />` : ""}</div><div style="font-size:12px">التوقيع والختم : ................................</div></div>
-      </div>
-    </div>${materialsPage}${attachPage}
-    <script>const exts=["png","jpg","jpeg","webp"];function tryNextImg(el,base,idx){if(idx>=exts.length){el.style.display="none";return;}el.onerror=function(){tryNextImg(el,base,idx+1);};el.src=base+"."+exts[idx];}window.onload=function(){setTimeout(function(){window.print();},800);};<\/script>
+    <div class="no-print"><button onclick="window.print()" style="background:#5aa8a3;color:#fff;border:none;padding:10px 26px;border-radius:999px;font-family:'Cairo';font-weight:bold;cursor:pointer;">🖨️ طباعة / حفظ PDF</button></div>
+    ${pagesHtml}
+    <script>const exts=["png","jpg","jpeg","webp"];function tryNextImg(el,base,idx){if(idx>=exts.length){el.style.display="none";return;}el.onerror=function(){tryNextImg(el,base,idx+1);};el.src=base+"."+exts[idx];}window.onload=function(){setTimeout(function(){window.print();},900);};<\/script>
     </body></html>`);
   w.document.close();
 }
