@@ -17,13 +17,9 @@ let visitorCounter = 0;
 let materialCounter = 0;
 let cachedRequests = [];
 
-// ضبط قيود التواريخ (لا يقبل تاريخاً قديماً ولا تاريخ "إلى" قبل "من")
 function getTodayISO() {
   const d = new Date();
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
 function setupDateConstraints() {
@@ -43,9 +39,7 @@ function setupDateConstraints() {
     }
     const minEnd = dateFrom.value && dateFrom.value >= t ? dateFrom.value : t;
     dateTo.setAttribute("min", minEnd);
-    if (dateTo.value && dateTo.value < minEnd) {
-      dateTo.value = minEnd;
-    }
+    if (dateTo.value && dateTo.value < minEnd) dateTo.value = minEnd;
   };
 
   const validateTo = () => {
@@ -76,48 +70,31 @@ function tryNextImgInline(el, base, idx) {
   el.src = `${base}.${IMAGE_EXTENSIONS[idx]}`;
 }
 
-// 4. تثبيت الشعار وكلام وزارة الكهرباء والماء على اليمين وتغيير النص فقط
 function toggleLanguage() {
   currentLang = currentLang === "ar" ? "en" : "ar";
   document.documentElement.lang = currentLang;
   document.documentElement.dir = "rtl";
-  const headerEl = document.querySelector("header");
-  if (headerEl) headerEl.dir = "rtl";
   const isEn = currentLang === "en";
 
   const setTxt = (id, en, ar) => { const el = document.getElementById(id); if (el) el.textContent = isEn ? en : ar; };
   const setPh = (id, en, ar) => { const el = document.getElementById(id); if (el) el.placeholder = isEn ? en : ar; };
 
-  // الهيدر والشريط الفرعي
-  setTxt("headerMainTitle", "Ministry of Electricity & Water & Renewable Energy", "وزارة الكهرباء والماء والطاقة المتجددة");
-  setTxt("headerSubTitle", "Shuwaikh Power Generation & Water Desalination Station | State of Kuwait", "محطة الشويخ لتوليد القوى الكهربائية وتقطير المياه | دولة الكويت");
   setTxt("navHomeBtn", "Home", "الرئيسية");
   setTxt("navLogoutBtn", "Logout 🚪", "تسجيل الخروج 🚪");
-
   const loginBtn = document.getElementById("navLoginBtn");
-  if (loginBtn) loginBtn.innerHTML = isEn
-    ? `<span>🔒</span><span>Admin & Departments</span>`
-    : `<span>🔒</span><span>دخول الإدارة والمراقبات</span>`;
+  if (loginBtn) loginBtn.innerHTML = isEn ? `<span>🔒</span><span>Admin & Departments</span>` : `<span>🔒</span><span>دخول الإدارة والمراقبات</span>`;
 
-  const subBanner = document.querySelector(".sub-banner p");
-  if (subBanner) subBanner.textContent = isEn
-    ? "Personnel & Materials Gate Pass System - Shuwaikh Power Generation & Water Desalination Station"
-    : "نظام تصاريح دخول الأفراد والمواد - محطة الشويخ لتوليد القوى الكهربائية وتقطير المياه";
+  const banner = document.getElementById("subBannerText");
+  if (banner && !currentUser) {
+    banner.textContent = isEn
+      ? "Personnel & Materials Gate Pass System - Shuwaikh Power Generation & Water Desalination Station"
+      : "نظام تصاريح دخول الأفراد والمواد - محطة الشويخ لتوليد القوى الكهربائية وتقطير المياه";
+  }
 
-  // الصفحة الرئيسية
   const homeH2 = document.querySelectorAll("#homeSection h2");
   if (homeH2.length >= 2) {
     homeH2[0].textContent = isEn ? "New Gate Pass Request" : "طلب تصريح دخول جديد";
     homeH2[1].textContent = isEn ? "Check Permit Status" : "الاستعلام عن تصريح";
-  }
-  const homeP = document.querySelectorAll("#homeSection p");
-  if (homeP.length >= 2) {
-    homeP[0].textContent = isEn
-      ? "Submit a personnel or materials gate pass request for companies, contractors, or ministry departments with electronic attachments."
-      : "تقديم طلب تصريح دخول أفراد أو مواد للشركات والمقاولين أو إدارات الوزارة مع إرفاق المستندات المطلوبة إلكترونياً";
-    homeP[1].textContent = isEn
-      ? "Track your request status and view your smart gate pass card once approved by the department and safety section."
-      : "متابعة حالة طلبك وعرض بطاقة التصريح الذكية فور اعتماده من المراقبة والأمن والسلامة";
   }
   const homeBtns = document.querySelectorAll("#homeSection button");
   if (homeBtns.length >= 2) {
@@ -125,38 +102,26 @@ function toggleLanguage() {
     homeBtns[1].textContent = isEn ? "🔍 Search Permit" : "🔍 بحث واستعلام";
   }
   setPh("homeQuickQueryInput", "Enter Civil ID (12 digits) or Passport No...", "أدخل الرقم المدني (12 رقم) أو رقم الجواز...");
-
-  // نموذج الطلب
-  const reqTitle = document.querySelector("#requestSection h2");
-  if (reqTitle) reqTitle.textContent = isEn ? "Submit Gate Pass / Materials Request" : "تقديم طلب تصريح دخول / مواد";
-  setTxt("submitPermitBtn", "Submit Request for Approval", "إرسال الطلب للمراجعة والاعتماد");
-  setPh("phone", "99999999", "99999999");
-
-  // صفحة الاستعلام
-  const qTitle = document.querySelector("#querySection h2");
-  if (qTitle) qTitle.textContent = isEn ? "Check Permit Status" : "الاستعلام عن حالة التصريح";
   setPh("querySearchInput", "Enter Civil ID or Passport No...", "أدخل الرقم المدني أو رقم الجواز...");
-  const qBtn = document.querySelector("#querySection .btn-mint");
-  if (qBtn) qBtn.textContent = isEn ? "Search" : "بحث";
-
-  // صفحة تسجيل الدخول
-  const loginH2 = document.querySelector("#loginSection h2");
-  if (loginH2) loginH2.textContent = isEn ? "Admin & Departments Login" : "دخول الإدارة والمراقبات";
+  setTxt("submitPermitBtn", "Submit Request for Approval", "إرسال الطلب للمراجعة والاعتماد");
   setTxt("loginSubmitBtn", "Sign In", "تسجيل الدخول");
-  setPh("loginUsername", "electrical / safety / lab ...", "electrical / safety / lab ...");
-
-  // أزرار العودة
-  document.querySelectorAll("#requestSection button, #querySection button").forEach(btn => {
-    if (btn.textContent.trim() === "عودة للرئيسية" || btn.textContent.trim() === "Back to Home") {
-      btn.textContent = isEn ? "Back to Home" : "عودة للرئيسية";
-    }
-  });
 }
 
 function showSection(sectionId) {
   ["homeSection", "requestSection", "querySection", "loginSection", "deptDashboardSection", "safetyDashboardSection"]
     .forEach(id => document.getElementById(id)?.classList.add("hidden"));
   document.getElementById(sectionId)?.classList.remove("hidden");
+
+  const banner = document.getElementById("subBannerText");
+  if (sectionId === "safetyDashboardSection" && currentUser) {
+    banner.textContent = "لوحة اعتماد الطلبات - الأمن والسلامة | نظام تصاريح دخول الأفراد والمواد";
+  } else if (sectionId === "deptDashboardSection" && currentUser) {
+    banner.textContent = `لوحة اعتماد الطلبات - ${currentUser.department} | نظام تصاريح دخول الأفراد والمواد`;
+  } else if (banner) {
+    banner.textContent = currentLang === "en"
+      ? "Personnel & Materials Gate Pass System - Shuwaikh Power Generation & Water Desalination Station"
+      : "نظام تصاريح دخول الأفراد والمواد - محطة الشويخ لتوليد القوى الكهربائية وتقطير المياه";
+  }
 
   if (sectionId === "requestSection") {
     setupDateConstraints();
@@ -180,13 +145,9 @@ function togglePermitTypeFields() {
   const permitType = document.getElementById("permitTypeSelect").value;
   const hideVisitors = permitType === "مواد";
   const hideMaterials = permitType === "أفراد";
-
   document.getElementById("visitorsSectionWrapper").classList.toggle("hidden", hideVisitors);
   document.getElementById("materialsSectionWrapper").classList.toggle("hidden", hideMaterials);
-
-  document.querySelectorAll("[id^='matPhotoFile_']").forEach(el => {
-    el.required = !hideMaterials;
-  });
+  document.querySelectorAll("[id^='matPhotoFile_']").forEach(el => { el.required = !hideMaterials; });
 }
 
 function addVisitorCard() {
@@ -196,7 +157,7 @@ function addVisitorCard() {
     <div id="visitorCard_${idx}" class="border border-[#c5dedd] rounded-2xl p-5 bg-white space-y-4">
       <div class="flex items-center justify-between border-b border-slate-100 pb-2">
         <div class="flex items-center gap-3">
-          <span class="font-extrabold text-[#2a6b68] text-sm">فرد #${idx}</span>
+          <span class="font-extrabold text-[#094e52] text-sm">فرد #${idx}</span>
           <span id="visitBadge_${idx}" class="hidden text-xs font-bold px-3 py-1 rounded-full"></span>
         </div>
         ${idx > 1 ? `<button type="button" onclick="document.getElementById('visitorCard_${idx}').remove()" class="text-rose-600 text-xs font-bold">✕ حذف</button>` : ""}
@@ -211,13 +172,13 @@ function addVisitorCard() {
         <div><label class="block text-xs font-bold text-slate-700 mb-1">الجنسية *</label><input type="text" id="nationality_${idx}" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
         <div><label class="block text-xs font-bold text-slate-700 mb-1">رقم السيارة</label><input type="text" id="carPlate_${idx}" oninput="toggleSmartAttachments(${idx})" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
       </div>
-      <div id="civilAttachBox_${idx}" class="hidden bg-[#f4fafa] p-3 rounded-xl border border-[#96d7d3] flex items-center justify-between gap-4">
+      <div id="civilAttachBox_${idx}" class="hidden bg-[#f4fafa] p-3 rounded-xl border border-[#18b4ba] flex items-center justify-between gap-4">
         <div class="flex-grow">
-          <label class="block text-xs font-bold text-[#2a6b68] mb-1">صورة البطاقة المدنية (أو لقطة شاشة من هويتي) *</label>
-          <input type="file" id="idCardFile_${idx}" accept="image/*" onchange="extractCleanPersonPhoto(event, ${idx})" class="text-xs w-full" />
+          <label class="block text-xs font-bold text-[#094e52] mb-1">صورة البطاقة المدنية (أو لقطة شاشة من هويتي) *</label>
+          <input type="file" id="idCardFile_${idx}" accept="image/*" onchange="handleIdCardUpload(event, ${idx})" class="text-xs w-full" />
           <div id="aiStatus_${idx}" class="text-[11px] font-bold text-teal-700 mt-1"></div>
         </div>
-        <img id="aiPhotoPreview_${idx}" class="hidden w-14 h-16 object-cover rounded-lg border-2 border-[#5aa8a3] bg-white" alt="صورة مقصوصة" />
+        <img id="aiPhotoPreview_${idx}" class="hidden w-14 h-16 object-contain rounded-lg border-2 border-[#0d8a92] bg-white" alt="صورة البطاقة" />
       </div>
       <div id="passportAttachBox_${idx}" class="hidden grid md:grid-cols-2 gap-4 bg-amber-50/70 p-3 rounded-xl border border-amber-200">
         <div><label class="block text-xs font-bold text-amber-800 mb-1">صورة الجواز *</label><input type="file" id="passportFile_${idx}" accept="image/*,.pdf" class="text-xs w-full" /></div>
@@ -241,7 +202,7 @@ function addMaterialCard() {
   const html = `
     <div id="materialCard_${idx}" class="border border-[#c5dedd] rounded-2xl p-5 bg-white space-y-4">
       <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-        <span class="font-extrabold text-[#2a6b68] text-sm">مادة / معدة #${idx}</span>
+        <span class="font-extrabold text-[#094e52] text-sm">مادة / معدة #${idx}</span>
         ${idx > 1 ? `<button type="button" onclick="document.getElementById('materialCard_${idx}').remove()" class="text-rose-600 text-xs font-bold">✕ حذف</button>` : ""}
       </div>
       <div class="grid md:grid-cols-3 gap-4">
@@ -280,6 +241,22 @@ function toggleSmartAttachments(idx) {
   if (document.getElementById(`passportFile_${idx}`)) document.getElementById(`passportFile_${idx}`).required = hasPassport && !isRenewal;
 }
 
+function handleIdCardUpload(event, idx) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const previewEl = document.getElementById(`aiPhotoPreview_${idx}`);
+  const statusEl = document.getElementById(`aiStatus_${idx}`);
+  const reader = new FileReader();
+  reader.onload = function (e) {
+    const rawBase64 = e.target.result;
+    document.getElementById(`idCardBase64_${idx}`).value = rawBase64;
+    document.getElementById(`aiPhotoBase64_${idx}`).value = rawBase64;
+    if (previewEl) { previewEl.src = rawBase64; previewEl.classList.remove("hidden"); }
+    if (statusEl) statusEl.textContent = "✅ تم إرفاق الصورة بوضوحها الكامل";
+  };
+  reader.readAsDataURL(file);
+}
+
 async function handleVisitorLookup(idx, source) {
   const idVal = source === "civil" ? document.getElementById(`civilId_${idx}`).value.trim() : document.getElementById(`passportNo_${idx}`).value.trim();
   if (!idVal) return;
@@ -287,7 +264,6 @@ async function handleVisitorLookup(idx, source) {
   badge.classList.remove("hidden");
   badge.className = "text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-600";
   badge.textContent = "جاري الفحص...";
-
   try {
     const res = await GatePassAPI.checkVisitor(idVal);
     if (res.status === "found" && res.visitor) {
@@ -308,28 +284,6 @@ async function handleVisitorLookup(idx, source) {
     }
     toggleSmartAttachments(idx);
   } catch (e) { badge.classList.add("hidden"); }
-}
-
-// 3. قص الوجه بدقة مع الحفاظ على الخلفية الأصلية كما هي (يدعم لقطة الشاشة الكاملة، الوجه+الظهر، والوجه فقط)
-async function extractCleanPersonPhoto(event, idx) {
-  const file = event.target.files[0];
-  if (!file) return;
-  const previewEl = document.getElementById(`aiPhotoPreview_${idx}`);
-  const statusEl = document.getElementById(`aiStatus_${idx}`);
-
-  const reader = new FileReader();
-  reader.onload = function (e) {
-    const rawBase64 = e.target.result;
-    // حفظ الصورة الأصلية بوضوحها الكامل بدون قص أو تعديل
-    document.getElementById(`idCardBase64_${idx}`).value = rawBase64;
-    document.getElementById(`aiPhotoBase64_${idx}`).value = rawBase64;
-    if (previewEl) {
-      previewEl.src = rawBase64;
-      previewEl.classList.remove("hidden");
-    }
-    if (statusEl) statusEl.textContent = "✅ تم إرفاق الصورة بنجاح";
-  };
-  reader.readAsDataURL(file);
 }
 
 function fileToBase64(input) {
@@ -366,18 +320,12 @@ async function handlePermitSubmit(event) {
       const name = document.getElementById(`matName_${idx}`).value.trim();
       const matFile = document.getElementById(`matPhotoFile_${idx}`);
       if (!name) continue;
-      if (!matFile?.files?.length) {
-        return alert(`⚠️ يرجى إرفاق أو تصوير صورة المادة (${name}) أولاً.`);
-      }
+      if (!matFile?.files?.length) return alert(`⚠️ يرجى إرفاق أو تصوير صورة المادة (${name}) أولاً.`);
       materialsList.push({
-        name,
-        serial: document.getElementById(`matSerial_${idx}`).value.trim(),
-        qty: document.getElementById(`matQty_${idx}`).value,
-        owner: document.getElementById(`matOwner_${idx}`).value,
-        move: document.getElementById(`matMove_${idx}`).value,
-        escortName: document.getElementById(`matEscortName_${idx}`).value.trim(),
-        escortId: document.getElementById(`matEscortId_${idx}`).value.trim(),
-        escortCar: document.getElementById(`matEscortCar_${idx}`).value.trim(),
+        name, serial: document.getElementById(`matSerial_${idx}`).value.trim(),
+        qty: document.getElementById(`matQty_${idx}`).value, owner: document.getElementById(`matOwner_${idx}`).value,
+        move: document.getElementById(`matMove_${idx}`).value, escortName: document.getElementById(`matEscortName_${idx}`).value.trim(),
+        escortId: document.getElementById(`matEscortId_${idx}`).value.trim(), escortCar: document.getElementById(`matEscortCar_${idx}`).value.trim(),
         imageBase64: await fileToBase64(matFile)
       });
     }
@@ -410,32 +358,22 @@ async function handlePermitSubmit(event) {
 
     if (permitType === "مواد" && visitors.length === 0 && materialsList.length > 0) {
       visitors.push({
-        civilId: materialsList[0].escortId,
-        fullName: materialsList[0].escortName,
-        jobTitle: "مرافق مواد",
-        nationality: "-",
-        carPlate: materialsList[0].escortCar,
+        civilId: materialsList[0].escortId, fullName: materialsList[0].escortName,
+        jobTitle: "مرافق مواد", nationality: "-", carPlate: materialsList[0].escortCar,
         idCardBase64: materialsList[0].imageBase64 || ""
       });
     }
 
     const matsForSheet = materialsList.map(({ imageBase64, ...rest }) => rest);
-
     const res = await GatePassAPI.submitRequest({
-      entityType,
-      permitType,
-      department: document.getElementById("departmentSelect").value,
+      entityType, permitType, department: document.getElementById("departmentSelect").value,
       companyName: entityType === "company" ? companyNameVal : ministryEntityVal,
       contractNo: document.getElementById("contractNo").value.trim(),
       contractEnd: document.getElementById("contractEnd").value,
-      ministryEntity: ministryEntityVal,
-      engineerName: document.getElementById("engineerName").value.trim(),
-      phone: phoneVal,
-      dateFrom: dateFromVal,
-      dateTo: dateToVal,
+      ministryEntity: ministryEntityVal, engineerName: document.getElementById("engineerName").value.trim(),
+      phone: phoneVal, dateFrom: dateFromVal, dateTo: dateToVal,
       purpose: document.getElementById("purpose").value.trim(),
-      materialsDesc: JSON.stringify(matsForSheet),
-      visitors
+      materialsDesc: JSON.stringify(matsForSheet), visitors
     });
 
     if (res.status === "success") {
@@ -482,9 +420,6 @@ async function executePermitQuery() {
   container.innerHTML = `<div class="soft-card p-6 text-center font-bold text-slate-500">⏳ جاري التحقق من حالة التصريح...</div>`;
 
   try {
-    if (typeof API_URL === "undefined" || API_URL.includes("YOUR_NEW_WEB_APP_URL")) {
-      throw new Error("لم يتم وضع رابط Google Apps Script في ملف api.js");
-    }
     const res = await GatePassAPI.queryPermit(id);
     if (res.status !== "success" || !res.permits?.length) {
       container.innerHTML = `<div class="soft-card p-6 text-center font-bold text-rose-600">❌ لا توجد تصاريح مسجلة لهذا الرقم.</div>`;
@@ -498,33 +433,34 @@ async function executePermitQuery() {
       const isExpired = dTo !== "-" && dTo < getTodayISO();
       const isSafetyApproved = p.status === "معتمد من الأمن والسلامة";
       const isActiveValid = isSafetyApproved && !isExpired;
-      const bannerBg = isActiveValid ? "bg-[#2f8f8b]" : "bg-rose-600";
+      const bannerBg = isActiveValid ? "bg-[#0d8a92]" : "bg-rose-600";
       const bannerTitle = isActiveValid
         ? "✓ تصريح ساري ومعتمد من الأمن والسلامة"
         : (isExpired ? "✕ هذا التصريح غير ساري - منتهي الصلاحية" : `الحالة: ${p.status}`);
       const photoSrc = getDirectDriveImage(p.visitor?.photoUrl || p.visitor?.idCardUrl);
       const qrSrc = getQrImageUrl(`${baseUrl}?query=${encodeURIComponent(id)}`, 120);
+      const entityText = p.entityType === "وزارة" ? `وزارة الكهرباء والماء (${p.companyName || p.entityDetail})` : (p.companyName || p.entityDetail);
 
       container.insertAdjacentHTML("beforeend", `
-        <div class="max-w-md mx-auto soft-card overflow-hidden border-2 ${isActiveValid ? "border-[#2f8f8b]" : "border-rose-600"}">
+        <div class="max-w-md mx-auto soft-card overflow-hidden border-2 ${isActiveValid ? "border-[#0d8a92]" : "border-rose-600"}">
           <div class="${bannerBg} text-white text-center py-4 px-5">
             <div class="text-base font-black">${bannerTitle}</div>
             <div class="text-xs font-bold mt-1">رقم التصريح: ${p.gatePassNo || "قيد الاعتماد"}</div>
           </div>
           <div class="p-6 space-y-4 bg-white text-center">
-            ${photoSrc ? `<img src="${photoSrc}" class="w-32 h-36 object-cover mx-auto rounded-2xl bg-slate-50 border border-slate-200 p-1" alt="صورة الزائر" />` : ""}
+            ${photoSrc ? `<img src="${photoSrc}" class="w-40 h-28 object-contain mx-auto rounded-2xl bg-slate-50 border border-slate-200 p-1" alt="صورة المرفق" />` : ""}
             <div class="space-y-1">
               <div class="text-xl font-black text-slate-900">${p.visitor?.fullName || id}</div>
               <div class="text-sm font-bold text-slate-600">${p.visitor?.civilId || p.visitor?.passportNo || id}</div>
-              <div class="text-xs font-bold text-slate-500">${p.visitor?.jobTitle || ""} — ${p.entityType === "وزارة" ? `وزارة الكهرباء والماء (${p.companyName || p.entityDetail})` : (p.companyName || p.entityDetail)}</div>
+              <div class="text-xs font-bold text-slate-500">${p.visitor?.jobTitle || ""} — ${entityText}</div>
               ${p.visitor?.carPlate ? `<div class="text-xs font-bold text-indigo-700">سيارة: ${p.visitor.carPlate}</div>` : ""}
-              <div class="text-xs font-extrabold ${isActiveValid ? "text-[#2f8f8b]" : "text-rose-700"} pt-1">📅 من ${dFrom} إلى ${dTo}</div>
+              <div class="text-xs font-extrabold ${isActiveValid ? "text-[#094e52]" : "text-rose-700"} pt-1">📅 من ${dFrom} إلى ${dTo}</div>
             </div>
             ${isSafetyApproved
               ? `<img src="${qrSrc}" class="w-28 h-28 mx-auto p-1 border border-slate-200 rounded-xl bg-white" alt="QR" />`
               : `<div class="text-xs font-bold text-slate-400 p-3 border border-dashed rounded-xl">الباركود يصدر بعد اعتماد الأمن والسلامة فقط</div>`}
             <div class="grid ${isSafetyApproved ? "grid-cols-2" : "grid-cols-1"} gap-2 pt-2">
-              ${isSafetyApproved ? `<button onclick="sharePermitLink('${id}')" class="btn-mint py-2.5 rounded-full text-xs">🔗 مشاركة</button>` : ""}
+              ${isSafetyApproved ? `<button onclick="sharePermitLink('${id}')" class="btn-teal py-2.5 rounded-full text-xs">🔗 مشاركة</button>` : ""}
               <button onclick='printOfficialPermitWindow(${JSON.stringify(p).replace(/'/g, "&#39;")})' class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold py-2.5 rounded-full text-xs">عرض الاستمارة الرسمية (A4)</button>
             </div>
           </div>
@@ -543,9 +479,6 @@ async function handleAdminLogin(event) {
   errBox.classList.add("hidden");
   btn.disabled = true; btn.textContent = "⏳ جاري التحقق...";
   try {
-    if (typeof API_URL === "undefined" || API_URL.includes("YOUR_NEW_WEB_APP_URL")) {
-      throw new Error("يرجى وضع رابط Google Apps Script (/exec) داخل ملف api.js.");
-    }
     const res = await GatePassAPI.login(
       document.getElementById("loginUsername").value.trim(),
       document.getElementById("loginPassword").value.trim()
@@ -554,14 +487,10 @@ async function handleAdminLogin(event) {
       currentUser = res.user;
       document.getElementById("navLoginBtn").classList.add("hidden");
       document.getElementById("navLogoutBtn").classList.remove("hidden");
-      if (currentUser.role === "SAFETY") {
-        document.getElementById("safetyCurrentUsername").textContent = currentUser.username;
-        showSection("safetyDashboardSection");
-      } else {
-        document.getElementById("deptDashboardTitle").textContent = currentUser.department;
-        document.getElementById("deptCurrentUsername").textContent = currentUser.username;
-        showSection("deptDashboardSection");
-      }
+      const badge = document.getElementById("navUserBadge");
+      badge.classList.remove("hidden");
+      badge.textContent = `👤 مستخدم: ${currentUser.department}`;
+      showSection(currentUser.role === "SAFETY" ? "safetyDashboardSection" : "deptDashboardSection");
       loadDashboardRequests();
     } else {
       errBox.textContent = "❌ " + (res?.message || "بيانات الدخول غير صحيحة");
@@ -579,6 +508,7 @@ function logoutUser() {
   currentUser = null; cachedRequests = [];
   document.getElementById("navLoginBtn").classList.remove("hidden");
   document.getElementById("navLogoutBtn").classList.add("hidden");
+  document.getElementById("navUserBadge").classList.add("hidden");
   showSection("homeSection");
 }
 
@@ -593,14 +523,14 @@ async function loadDashboardRequests() {
   if (!currentUser) return;
   const isSafety = currentUser.role === "SAFETY";
   const tbody = document.getElementById(isSafety ? "safetyTableBody" : "deptTableBody");
-  tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center font-bold text-slate-500">⏳ جاري التحميل...</td></tr>`;
+  tbody.innerHTML = `<tr><td colspan="9" class="p-6 text-center font-bold text-slate-500">⏳ جاري التحميل...</td></tr>`;
   try {
     const res = await GatePassAPI.getRequests(currentUser.role, currentUser.department);
     cachedRequests = res.requests || [];
     updateDashboardStats();
     filterDashboardTable();
   } catch (e) {
-    tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center font-bold text-rose-600">⚠️ تعذر جلب البيانات: ${e.message}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="9" class="p-6 text-center font-bold text-rose-600">⚠️ تعذر جلب البيانات: ${e.message}</td></tr>`;
   }
 }
 
@@ -608,14 +538,16 @@ function updateDashboardStats() {
   const isSafety = currentUser.role === "SAFETY";
   if (!isSafety) {
     document.getElementById("deptStatTotal").textContent = cachedRequests.length;
-    document.getElementById("deptStatPending").textContent = cachedRequests.filter(r => r.status === "قيد المراجعة").length;
     document.getElementById("deptStatApproved").textContent = cachedRequests.filter(r => r.status.includes("معتمد")).length;
+    document.getElementById("deptStatPending").textContent = cachedRequests.filter(r => r.status === "قيد المراجعة").length;
     document.getElementById("deptStatRejected").textContent = cachedRequests.filter(r => r.status.includes("مرفوض")).length;
   } else {
+    const approvedCount = cachedRequests.filter(r => r.status === "معتمد من الأمن والسلامة").length;
+    const attendedCount = cachedRequests.filter(r => r.attendance === "حضر").length;
     document.getElementById("safetyStatTotal").textContent = cachedRequests.length;
+    document.getElementById("safetyStatApproved").textContent = approvedCount;
     document.getElementById("safetyStatPending").textContent = cachedRequests.filter(r => r.status !== "معتمد من الأمن والسلامة").length;
-    document.getElementById("safetyStatApproved").textContent = cachedRequests.filter(r => r.status === "معتمد من الأمن والسلامة").length;
-    document.getElementById("safetyStatAttended").textContent = cachedRequests.filter(r => r.attendance === "حضر").length;
+    document.getElementById("safetyStatAttended").textContent = `${attendedCount} / ${approvedCount}`;
   }
 }
 
@@ -647,7 +579,7 @@ function renderDashboardRows(list) {
   const isSafety = currentUser.role === "SAFETY";
   const tbody = document.getElementById(isSafety ? "safetyTableBody" : "deptTableBody");
   if (!list.length) {
-    tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center font-bold text-slate-400">لا توجد طلبات مطابقة</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="9" class="p-6 text-center font-bold text-slate-400">لا توجد طلبات مطابقة</td></tr>`;
     return;
   }
   tbody.innerHTML = "";
@@ -662,58 +594,59 @@ function renderDashboardRows(list) {
     const visitBadge = r.visitType === "تجديد"
       ? `<span class="bg-sky-100 text-sky-800 px-2.5 py-0.5 rounded-full text-xs font-bold">🔄 تجديد (${v.totalVisits || 2})</span>`
       : `<span class="bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full text-xs font-bold">🆕 جديد</span>`;
-
-    const deptSigBase = SIGNATURE_BASES[r.department] || "sign_electrical";
+    const entityText = r.entityType === "وزارة" ? `وزارة الكهرباء والماء (${r.companyName || r.entityDetail})` : (r.companyName || r.entityDetail);
     const safetySigBase = SIGNATURE_BASES["مراقبة الأمن والسلامة"];
 
     if (!isSafety) {
       const sigCell = isDeptApproved
-        ? `<img src="${deptSigBase}.png" class="h-10 mx-auto object-contain mix-blend-multiply" onerror="tryNextImgInline(this,'${deptSigBase}',1)" />`
-        : `<button onclick="openPreviewModal(${idx})" class="btn-mint px-3 py-1 rounded-full text-[11px]">اعتماد وإصدار الرقم</button>`;
+        ? `<span class="inline-flex items-center gap-1 bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1 rounded-full text-xs font-extrabold">✓ تم اعتماده من المراقب</span>`
+        : `<button onclick="openPreviewModal(${idx})" class="btn-teal px-3 py-1 rounded-full text-[11px]">اعتماد وإصدار الرقم</button>`;
       const statusBadge = isDeptApproved
-        ? `<span class="bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full text-xs font-extrabold">معتمد</span>`
+        ? `<span class="bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full text-xs font-extrabold">معتمد من المراقبة</span>`
         : `<span class="bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full text-xs font-extrabold">${r.status}</span>`;
+
       tbody.insertAdjacentHTML("beforeend", `
         <tr class="hover:bg-slate-50">
           <td class="p-3 font-black">${passDisplay}</td>
           <td class="p-3 font-extrabold">${v.fullName || "-"}</td>
           <td class="p-3">${visitBadge}</td>
-          <td class="p-3 text-xs font-bold">${r.entityType === "وزارة" ? `وزارة الكهرباء والماء (${r.companyName || r.entityDetail})` : (r.companyName || r.entityDetail)}</td>
+          <td class="p-3 text-xs font-bold">${entityText}</td>
           <td class="p-3 text-xs font-bold">من ${formatCleanDate(r.dateFrom)} إلى ${formatCleanDate(r.dateTo)}</td>
           <td class="p-3">${statusBadge}</td>
           <td class="p-3">${sigCell}</td>
           <td class="p-3 space-x-1 space-x-reverse">
-            <button onclick="openPreviewModal(${idx})" class="btn-mint px-3 py-1 rounded-full text-xs">معاينة</button>
-            <button onclick='printOfficialPermitWindow(${JSON.stringify(r).replace(/'/g, "&#39;")})' class="bg-slate-200 px-3 py-1 rounded-full text-xs font-bold">PDF</button>
+            <button onclick="openPreviewModal(${idx})" class="btn-teal px-3 py-1 rounded-full text-xs">معاينة</button>
+            <button onclick='printOfficialPermitWindow(${JSON.stringify(r).replace(/'/g, "&#39;")})' class="bg-slate-100 hover:bg-slate-200 border border-slate-300 px-3 py-1 rounded-full text-xs font-bold">PDF</button>
           </td>
         </tr>
       `);
     } else {
       const safetySigCell = isSafetyApproved
-        ? `<img src="${safetySigBase}.png" class="h-10 mx-auto object-contain mix-blend-multiply" onerror="tryNextImgInline(this,'${safetySigBase}',1)" />`
-        : `<button onclick="openPreviewModal(${idx})" class="btn-mint px-3 py-1 rounded-full text-[11px]">تم اعتماده من الأمن</button>`;
+        ? `<img src="${safetySigBase}.png" class="h-10 mx-auto object-contain mix-blend-multiply" onerror="tryNextImgInline(this,'${safetySigBase}',1)" /><div class="text-[10px] font-bold text-slate-500 mt-0.5">معتمد - رئيس قسم الأمن</div>`
+        : `<button onclick="openPreviewModal(${idx})" class="btn-teal px-3 py-1.5 rounded-full text-[11px]">تم اعتماده من الأمن والسلامة</button>`;
       const qrCell = isSafetyApproved
-        ? `<div class="flex flex-col items-center gap-1"><img src="${getQrImageUrl(`${baseUrl}?query=${encodeURIComponent(r.visitorKey)}`, 56)}" class="w-11 h-11 border rounded" /><button onclick="sharePermitLink('${r.visitorKey}')" class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full text-[10px] font-bold">🔗 مشاركة</button></div>`
-        : `<span class="text-[10px] font-bold text-slate-400">يصدر بعد اعتماد الأمن</span>`;
+        ? `<div class="flex flex-col items-center gap-1"><img src="${getQrImageUrl(`${baseUrl}?query=${encodeURIComponent(r.visitorKey)}`, 56)}" class="w-11 h-11 border rounded" /><button onclick="sharePermitLink('${r.visitorKey}')" class="bg-emerald-50 border border-emerald-200 text-emerald-800 px-2 py-0.5 rounded-full text-[10px] font-bold">🔗 مشاركة</button></div>`
+        : `<span class="text-[10px] font-bold text-slate-400">يصدر بعد الاعتماد</span>`;
+
       tbody.insertAdjacentHTML("beforeend", `
         <tr class="hover:bg-slate-50">
           <td class="p-3 font-black">${passDisplay}</td>
           <td class="p-3 font-extrabold">${v.fullName || "-"}<br><span class="text-[11px] text-slate-500">${r.visitorKey}</span></td>
           <td class="p-3">${visitBadge}</td>
-          <td class="p-3 text-xs font-bold">${r.department}<br><span class="text-slate-500">${r.entityType === "وزارة" ? `وزارة الكهرباء والماء (${r.companyName || r.entityDetail})` : (r.companyName || r.entityDetail)}</span></td>
+          <td class="p-3 text-xs font-bold">${entityText}<br><span class="text-slate-500">${r.department}</span></td>
           <td class="p-3 text-xs font-bold">من ${formatCleanDate(r.dateFrom)} إلى ${formatCleanDate(r.dateTo)}</td>
           <td class="p-3">${safetySigCell}</td>
           <td class="p-3">${qrCell}</td>
-          <td class="p-3 space-y-1">
-            <div class="flex justify-center gap-1">
-              <button onclick="openPreviewModal(${idx})" class="btn-mint px-2.5 py-1 rounded-full text-xs">معاينة</button>
-              <button onclick='printOfficialPermitWindow(${JSON.stringify(r).replace(/'/g, "&#39;")})' class="bg-slate-200 px-2.5 py-1 rounded-full text-xs font-bold">A4</button>
-            </div>
-            <select onchange="changeVisitorAttendance('${r.sheetName}', ${r.rowIndex}, this.value)" class="border border-slate-300 rounded-full px-2 py-0.5 text-[11px] font-bold bg-white">
+          <td class="p-3">
+            <select onchange="changeVisitorAttendance('${r.sheetName}', ${r.rowIndex}, this.value)" class="border border-slate-300 rounded-full px-2 py-1 text-[11px] font-bold bg-white">
               <option value="قيد الانتظار" ${r.attendance === "قيد الانتظار" ? "selected" : ""}>قيد الانتظار</option>
               <option value="حضر" ${r.attendance === "حضر" ? "selected" : ""}>✅ حضر</option>
               <option value="لم يحضر" ${r.attendance === "لم يحضر" ? "selected" : ""}>❌ لم يحضر</option>
             </select>
+          </td>
+          <td class="p-3 space-x-1 space-x-reverse">
+            <button onclick="openPreviewModal(${idx})" class="bg-white hover:bg-slate-100 border border-slate-300 px-2.5 py-1 rounded-full text-xs font-bold">معاينة</button>
+            <button onclick='printOfficialPermitWindow(${JSON.stringify(r).replace(/'/g, "&#39;")})' class="bg-white hover:bg-slate-100 border border-slate-300 px-2.5 py-1 rounded-full text-xs font-bold">طباعة A4</button>
           </td>
         </tr>
       `);
@@ -727,7 +660,7 @@ function openPreviewModal(idx) {
   const entityDisplay = r.entityType === "وزارة" ? `وزارة الكهرباء والماء (${r.companyName || r.entityDetail})` : (r.companyName || r.entityDetail);
   document.getElementById("previewModalContent").innerHTML = `
     <div class="grid grid-cols-2 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
-      <div><span class="text-slate-500 font-bold">رقم التصريح:</span> <div class="font-black text-[#2a6b68]">${r.gatePassNo || "قيد الاعتماد"}</div></div>
+      <div><span class="text-slate-500 font-bold">رقم التصريح:</span> <div class="font-black text-[#094e52]">${r.gatePassNo || "قيد الاعتماد"}</div></div>
       <div><span class="text-slate-500 font-bold">حالة الزائر:</span> <div class="font-black">${r.visitType}</div></div>
       <div><span class="text-slate-500 font-bold">الاسم:</span> <div class="font-black">${v.fullName || "-"}</div></div>
       <div><span class="text-slate-500 font-bold">الرقم المدني / الجواز:</span> <div class="font-black">${r.visitorKey}</div></div>
@@ -738,7 +671,6 @@ function openPreviewModal(idx) {
     </div>
     <div class="flex flex-wrap gap-2">
       ${v.idCardUrl ? `<a href="${v.idCardUrl}" target="_blank" class="bg-teal-50 border border-teal-200 text-teal-800 px-3 py-1.5 rounded-xl text-xs font-bold">📎 عرض البطاقة المدنية / المرفق</a>` : ""}
-      ${v.photoUrl ? `<a href="${v.photoUrl}" target="_blank" class="bg-sky-50 border border-sky-200 text-sky-800 px-3 py-1.5 rounded-xl text-xs font-bold">🖼️ الصورة الشخصية</a>` : ""}
       ${v.passportUrl ? `<a href="${v.passportUrl}" target="_blank" class="bg-amber-50 border border-amber-200 text-amber-800 px-3 py-1.5 rounded-xl text-xs font-bold">📎 عرض الجواز</a>` : ""}
     </div>
     <div>
@@ -748,7 +680,7 @@ function openPreviewModal(idx) {
   `;
   const isSafety = currentUser.role === "SAFETY";
   document.getElementById("previewModalFooter").innerHTML = `
-    <button onclick="submitDecision('${r.sheetName}', ${r.rowIndex}, '${isSafety ? "معتمد من الأمن والسلامة" : "معتمد من المراقبة"}', false)" class="bg-emerald-600 text-white px-4 py-2 rounded-full text-xs font-bold">✓ ${isSafety ? "تم اعتماده من الأمن والسلامة (تفعيل الباركود)" : "اعتماد المراقبة وإصدار الرقم"}</button>
+    <button onclick="submitDecision('${r.sheetName}', ${r.rowIndex}, '${isSafety ? "معتمد من الأمن والسلامة" : "معتمد من المراقبة"}', false)" class="btn-teal px-4 py-2 rounded-full text-xs">✓ ${isSafety ? "تم اعتماده من الأمن والسلامة (تفعيل الباركود)" : "تم اعتماده من المراقب وإصدار الرقم"}</button>
     <button onclick="submitDecision('${r.sheetName}', ${r.rowIndex}, 'مطلوب استكمال', true)" class="bg-sky-600 text-white px-4 py-2 rounded-full text-xs font-bold">↩ طلب استكمال</button>
     <button onclick="submitDecision('${r.sheetName}', ${r.rowIndex}, 'مرفوض', true)" class="bg-rose-600 text-white px-4 py-2 rounded-full text-xs font-bold">✕ رفض الطلب</button>
     <button onclick='printOfficialPermitWindow(${JSON.stringify(r).replace(/'/g, "&#39;")})' class="bg-slate-200 text-slate-800 px-4 py-2 rounded-full text-xs font-bold">🖨️ طباعة A4</button>
@@ -781,7 +713,6 @@ function exportRequestsToExcel() {
   a.click();
 }
 
-// 1 & 2. الفورما الرسمية A4: الجهة التابعة = وزارة الكهرباء والماء (اسم الإدارة)، وتوقيع الأمن بدون نص المراقبة تحته
 function printOfficialPermitWindow(p) {
   const v = p.visitor || {};
   const dFrom = formatCleanDate(p.dateFrom), dTo = formatCleanDate(p.dateTo);
@@ -802,7 +733,6 @@ function printOfficialPermitWindow(p) {
   let mats = [];
   try { if (p.materialsDesc?.startsWith("[")) mats = JSON.parse(p.materialsDesc); } catch (e) {}
 
-  // الأمن والسلامة بدون نص المراقبة تحتها (فقط الختم والتوقيع)
   const sigFooter = `
     <div class="footer">
       <div class="sig-block">
@@ -887,16 +817,8 @@ function printOfficialPermitWindow(p) {
           </table>
           <div class="sub-title">قائمة المواد<br>MATERIALS LIST</div>
           <table class="data-table" style="margin-bottom:6px;">
-            <tr>
-              <td style="width:55%; font-weight:bold;">صفة المواد (${natureText})</td>
-              <td style="width:20%; font-weight:bold;">${hasIn ? "✓" : ""}</td>
-              <td style="width:25%; font-weight:bold;">دخول - IN</td>
-            </tr>
-            <tr>
-              <td></td>
-              <td style="font-weight:bold;">${hasOut ? "✓" : ""}</td>
-              <td style="font-weight:bold;">خروج - OUT</td>
-            </tr>
+            <tr><td style="width:55%; font-weight:bold;">صفة المواد (${natureText})</td><td style="width:20%; font-weight:bold;">${hasIn ? "✓" : ""}</td><td style="width:25%; font-weight:bold;">دخول - IN</td></tr>
+            <tr><td></td><td style="font-weight:bold;">${hasOut ? "✓" : ""}</td><td style="font-weight:bold;">خروج - OUT</td></tr>
           </table>
           <table class="data-table">
             <thead>
@@ -914,10 +836,7 @@ function printOfficialPermitWindow(p) {
 
   const attachSrc = getDirectDriveImage(v.idCardUrl || v.passportUrl);
   if (attachSrc) {
-    pagesHtml += `
-      <div class="a4-page page-break image-only-page">
-        <img src="${attachSrc}" alt="المرفقات" />
-      </div>`;
+    pagesHtml += `<div class="a4-page page-break image-only-page"><img src="${attachSrc}" alt="المرفقات" /></div>`;
   }
 
   const w = window.open("", "_blank", "width=950,height=950");
@@ -955,7 +874,7 @@ function printOfficialPermitWindow(p) {
       .no-print { text-align: center; margin-bottom: 12px; }
       @media print { body { margin: 0; padding: 0; background: #fff; } .a4-page { margin: 0 auto; page-break-inside: avoid; } .no-print { display: none; } }
     </style></head><body>
-    <div class="no-print"><button onclick="window.print()" style="background:#5aa8a3;color:#fff;border:none;padding:10px 26px;border-radius:999px;font-family:'Cairo';font-weight:bold;cursor:pointer;">🖨️ طباعة / حفظ PDF</button></div>
+    <div class="no-print"><button onclick="window.print()" style="background:linear-gradient(135deg,#18b4ba,#094e52);color:#fff;border:none;padding:10px 26px;border-radius:999px;font-family:'Cairo';font-weight:bold;cursor:pointer;">🖨️ طباعة / حفظ PDF</button></div>
     ${pagesHtml}
     <script>const exts=["png","jpg","jpeg","webp"];function tryNextImg(el,base,idx){if(idx>=exts.length){el.style.display="none";return;}el.onerror=function(){tryNextImg(el,base,idx+1);};el.src=base+"."+exts[idx];}window.onload=function(){setTimeout(function(){window.print();},900);};<\/script>
     </body></html>`);
