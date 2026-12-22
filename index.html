@@ -18,13 +18,8 @@
       color: #1e293b;
       min-height: 100vh;
     }
-    .clean-header {
-      background: transparent;
-    }
-    .sub-banner {
-      background: var(--teal-gradient);
-      color: #ffffff;
-    }
+    .clean-header { background: transparent; }
+    .sub-banner { background: var(--teal-gradient); color: #ffffff; }
     .soft-card {
       background: #ffffff;
       border-radius: 1.5rem;
@@ -44,38 +39,25 @@
       font-weight: 800;
       transition: all 0.2s ease;
     }
-    .btn-teal:hover {
-      color: #000000 !important;
-      filter: brightness(1.06);
-    }
-    .table-teal-head {
-      background: var(--teal-gradient);
-      color: #ffffff;
-    }
+    .btn-teal:hover { color: #000000 !important; filter: brightness(1.06); }
+    .table-teal-head { background: var(--teal-gradient); color: #ffffff; }
     .dept-tab {
-      padding: 6px 16px;
-      border-radius: 9999px;
-      font-size: 12px;
-      font-weight: 800;
-      border: 1px solid #cbd5e1;
-      background: #ffffff;
-      color: #334155;
-      cursor: pointer;
-      transition: all 0.2s;
+      padding: 6px 16px; border-radius: 9999px; font-size: 12px; font-weight: 800;
+      border: 1px solid #cbd5e1; background: #ffffff; color: #334155; cursor: pointer; transition: all 0.2s;
     }
-    .dept-tab.active {
-      background: var(--teal-gradient);
-      color: #ffffff;
-      border-color: transparent;
+    .dept-tab.active { background: var(--teal-gradient); color: #ffffff; border-color: transparent; }
+    .dept-tab:hover { color: #000000; }
+    .attach-btn {
+      display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px;
+      border-radius: 9999px; font-size: 11px; font-weight: 800; cursor: pointer;
+      border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; transition: all 0.15s;
     }
-    .dept-tab:hover {
-      color: #000000;
-    }
+    .attach-btn:hover { background: #f1f5f9; }
   </style>
 </head>
 <body class="flex flex-col">
 
-  <!-- الهيدر الثابت بدون خلفية لونية: الشعار والكلام الرسمي يمين، والأزرار يسار -->
+  <!-- الهيدر الثابت بدون خلفية لونية -->
   <header dir="rtl" class="clean-header">
     <div class="max-w-[1380px] mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
       <div class="flex items-center gap-3">
@@ -99,7 +81,7 @@
     </div>
   </header>
 
-  <!-- الشريط الفرعي المتغير حسب الصفحة -->
+  <!-- الشريط الفرعي -->
   <div class="sub-banner py-2.5 text-center shadow-sm">
     <p id="subBannerText" class="text-sm md:text-base font-black">نظام تصاريح دخول الأفراد والمواد - محطة الشويخ لتوليد القوى الكهربائية وتقطير المياه</p>
   </div>
@@ -210,7 +192,7 @@
       </form>
     </section>
 
-    <!-- 3. صفحة الاستعلام وعرض البطاقة الذكية (بدون ختم) -->
+    <!-- 3. صفحة الاستعلام -->
     <section id="querySection" class="hidden space-y-6 max-w-4xl mx-auto">
       <div class="flex items-center justify-between">
         <h2 class="text-2xl font-black text-slate-800">الاستعلام عن حالة التصريح</h2>
@@ -237,7 +219,7 @@
       </div>
     </section>
 
-    <!-- 5. لوحة اعتماد المراقبات (مستخدم خاص لكل مراقبة) -->
+    <!-- 5. لوحة اعتماد المراقبات -->
     <section id="deptDashboardSection" class="hidden space-y-5">
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div class="stat-card p-5 flex justify-between items-center"><div class="text-right"><div class="text-xs font-bold text-slate-500">إجمالي الطلبات</div><div id="deptStatTotal" class="text-2xl font-black text-slate-900">0</div></div><div class="w-11 h-11 rounded-xl bg-teal-50 text-teal-800 flex items-center justify-center text-xl">📋</div></div>
@@ -292,12 +274,12 @@
         <button class="dept-tab" onclick="selectSafetyDeptTab(this, 'مراقبة الأمن والسلامة')">الأمن والسلامة</button>
       </div>
 
-      <!-- الترتيب المعتمد: إجمالي / تم اعتمادها وإصدار الباركود / بانتظار اعتماد الأمن / حضور البوابة اليوم -->
+      <!-- تبديل الألوان: تم اعتمادها وإصدار الباركود = أزرق، حضور البوابة اليوم = أخضر -->
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div class="stat-card p-5 flex justify-between items-center"><div class="text-right"><div class="text-xs font-bold text-slate-500">إجمالي الطلبات</div><div id="safetyStatTotal" class="text-2xl font-black text-slate-900">0</div></div><div class="w-11 h-11 rounded-xl bg-teal-50 text-teal-800 flex items-center justify-center text-xl">📋</div></div>
-        <div class="stat-card p-5 flex justify-between items-center"><div class="text-right"><div class="text-xs font-bold text-slate-500">تم اعتمادها وإصدار الباركود</div><div id="safetyStatApproved" class="text-2xl font-black text-emerald-600">0</div></div><div class="w-11 h-11 rounded-xl bg-teal-50 text-teal-800 flex items-center justify-center"><svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5h4v4H4V5zm12 0h4v4h-4V5zM4 15h4v4H4v-4zm10 0h2v2h-2v-2zm4 0h2v4h-4v-2m-2-4h4"/></svg></div></div>
+        <div class="stat-card p-5 flex justify-between items-center"><div class="text-right"><div class="text-xs font-bold text-slate-500">تم اعتمادها وإصدار الباركود</div><div id="safetyStatApproved" class="text-2xl font-black text-blue-600">0</div></div><div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-700 border border-blue-200 flex items-center justify-center"><svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5h4v4H4V5zm12 0h4v4h-4V5zM4 15h4v4H4v-4zm10 0h2v2h-2v-2zm4 0h2v4h-4v-2m-2-4h4"/></svg></div></div>
         <div class="stat-card p-5 flex justify-between items-center"><div class="text-right"><div class="text-xs font-bold text-slate-500">بانتظار اعتماد الأمن</div><div id="safetyStatPending" class="text-2xl font-black text-amber-500">0</div></div><div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl">⏳</div></div>
-        <div class="stat-card p-5 flex justify-between items-center"><div class="text-right"><div class="text-xs font-bold text-slate-500">حضور البوابة اليوم</div><div id="safetyStatAttended" class="text-2xl font-black text-sky-600">0</div></div><div class="w-11 h-11 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center text-xl">🪪</div></div>
+        <div class="stat-card p-5 flex justify-between items-center"><div class="text-right"><div class="text-xs font-bold text-slate-500">حضور البوابة اليوم</div><div id="safetyStatAttended" class="text-2xl font-black text-emerald-600">0</div></div><div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center text-xl">🪪</div></div>
       </div>
 
       <div class="soft-card p-4 flex flex-col md:flex-row gap-3 items-center justify-between">
@@ -334,7 +316,7 @@
 
   </main>
 
-  <!-- الفوتر الثابت في جميع الصفحات -->
+  <!-- الفوتر الثابت -->
   <footer class="mt-auto border-t border-slate-200 bg-white/70 py-5 text-center text-xs font-bold text-slate-600 space-y-1">
     <div>وزارة الكهرباء والماء والطاقة المتجددة © 2026</div>
     <div>قطاع محطات القوى الكهربائية وتقطير المياه - محطة الشويخ</div>
@@ -349,6 +331,27 @@
       </div>
       <div id="previewModalContent" class="space-y-4 text-sm"></div>
       <div class="flex flex-wrap justify-end gap-2 pt-4 border-t border-slate-100" id="previewModalFooter"></div>
+    </div>
+  </div>
+
+  <!-- نافذة تأكيد الإرسال للجوال والكمبيوتر -->
+  <div id="successModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-8 text-center shadow-2xl space-y-4">
+      <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-3xl mx-auto">✓</div>
+      <h3 class="text-xl font-black text-slate-900">تم الإرسال بنجاح</h3>
+      <p id="successModalMsg" class="text-sm font-bold text-slate-600 leading-relaxed">تم إرسال طلب التصريح بنجاح، وسوف يقوم القسم المختص بالمراجعة والاعتماد.</p>
+      <button onclick="closeSuccessModal()" class="btn-teal w-full py-3 rounded-full text-sm">حسناً</button>
+    </div>
+  </div>
+
+  <!-- نافذة عرض التصاريح السابقة (عند الضغط على تجديد) -->
+  <div id="historyModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 md:p-8 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 id="historyModalTitle" class="text-lg font-black text-slate-800">التصاريح السابقة</h3>
+        <button onclick="closeHistoryModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600">✕</button>
+      </div>
+      <div id="historyModalContent" class="space-y-3 text-sm"></div>
     </div>
   </div>
 
