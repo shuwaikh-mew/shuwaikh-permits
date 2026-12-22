@@ -1,1 +1,1093 @@
-<!doctype html><html lang="en-gb" data-cw-private-path-prefix data-cw-private-build-number="2646Build26" data-cw-private-mastering-number="2646Build26"><head><meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; script-src blob: 'self' idmsauth-uat.corp.apple.com idmsauth-stable.corp.apple.com appleid-ut.corp.apple.com idms.apple.com *.cdn-apple.com 'sha256-Whh9EuH14WuH6UjhkI0GOaUcA1Oty38TU8yXwR2K/bA=' 'sha256-lCH/KPnVG/r1lcey72XpbLlXTnfkGTh84Ecn0+qCqko=' 'sha256-c+1McHBD6ieOeojiZ5+Sjgs78CUWmI8HYX/QbnEby0k=' 'sha256-oHi4cVyVqEH+3dCytcC6K2+a1sEEbquyGWq3qvGSSdM=' 'sha256-nDVhb1ePX/pLG9xKT/I9pqR5hUxqfpQuQGhArhki8AU=' 'sha256-5ui4MW2jY8bob0nfFNcfnOdkBdxVw5qsYr83W0luIF8=' 'sha256-+LsIIDs7KmGHLioXlvp0M1Lzo7SISx5RzLP3AWMGTrA=' 'sha256-7eraKnxjb4TWcZW5rdma8yuf7g4dE3LgB5XHz68Qlqw='; style-src 'self' data: *.apple.com 'unsafe-inline'; default-src 'none'; child-src blob: 'self'; connect-src blob: 'self' data: *.icloud.com *.icloud.com.cn *.apple.com *.cdn-apple.com *.icloud-content.com *.icloud-content.com.cn *.apple-mapkit.com wss://*.push.apple.com; form-action 'self' *.apple.com *.icloud.com *.icloud.com.cn; frame-src blob: 'self' mailto: sms: tel: *.icloud.com *.icloud.com.cn *.apple.com *.icloud-content.com *.icloud-content.com.cn *.icloud-sandbox.com; font-src blob: 'self' data: *.icloud.com *.icloud.com.cn *.apple.com *.cdn-apple.com; img-src blob: 'self' data: *.icloud.com *.icloud.com.cn *.apple.com *.cdn-apple.com *.icloud-content.com *.icloud-content.com.cn *.apple-mapkit.com; media-src blob: 'self' data: *.icloud.com *.icloud.com.cn *.apple.com *.cdn-apple.com *.icloud-content.com *.icloud-content.com.cn"><base href="/system/icloud.com/2646Build26/en-gb/"><link rel="preload" as="script" href="/system/icloud.com/2646Build26/en-gb/main.js"><script>!function(){var t=document.documentElement;window._BUILD_INFO_FOR_GLOBAL_ERROR_HANDLERS={buildNumber:t.getAttribute("data-cw-private-build-number"),masteringNumber:t.getAttribute("data-cw-private-mastering-number"),locale:t.getAttribute("lang")},window._BUILD_INFO_FOR_GLOBAL_ERROR_HANDLERS.jsFiles=[]}()</script><script>window._BUILD_INFO_FOR_GLOBAL_ERROR_HANDLERS.jsFiles.push("/system/icloud.com/2646Build26/en-gb/main.js")</script><script>"use strict";var _CW_BUILD_INFO=window._BUILD_INFO_FOR_GLOBAL_ERROR_HANDLERS,filterIndexHtml=".*\\/index\\.html",filterMainJs=".*("+_CW_BUILD_INFO.jsFiles.join("|")+")",regexIndexHtml=new RegExp(filterIndexHtml),regexMainJs=new RegExp(filterMainJs);function logMessageToParent(e,r){if(!(window&&window.parent&&window===window.parent||!window.parent.postMessage)){var a=window.location.pathname,n=_CW_BUILD_INFO.buildNumber,t=_CW_BUILD_INFO.masteringNumber;window.parent.postMessage(JSON.stringify({appName:a,buildNumber:n,masteringNumber:t,args:[e,r],isCloudOSMessage:!0,methodName:"recordApplicationMessage"}),"*")}}function buildMessageFromErrorEvent(e){var r=e.detail,a=r.error;return{error:a&&a.message?a.message:r.message,url:r.filename,lineNumber:r.lineno,columnNumber:r.colno,stack:a?a.stack:"not available"}}function defaultErrorFilter(e){var r=e.filename;if(!r||regexIndexHtml.test(r)){var a=e.error&&e.error.stack;if(a){var n=a.split("\n");if(r=n[1]||n[0],/^@user-script/.test(a))return!1}}return regexMainJs.test(r)}function defaultFatalErrorHandler(e){var r=buildMessageFromErrorEvent(e);r.isFatal=!0,logMessageToParent("OnFatalError",r)}function defaultNonFatalErrorHandler(e){var r=buildMessageFromErrorEvent(e);r.isFatal=!1,logMessageToParent("OnNonFatalError",r)}function buildMessageFromRejectionEvent(e){var r=e.detail.nativeEvent.reason;if(!(r instanceof Error))return{error:"unknown"};var a=r.stack||{};if("string"!=typeof a)return{error:"unknown"};var n=r.message||r.name||(a.match(/^.{0,80}/)||[""])[0],t=a.match(/(?:at |@)(.+?):([0-9]+):([0-9]+)/);return t?{error:n,url:t[1],lineNumber:t[2],columnNumber:t[3],stack:a}:{error:n,stack:a}}function defaultUnhandledRejectionFilter(e){var r=e.reason;if(r){var a,n=r.stack,t=r.sourceURL;if(t)a=t;else if(n){var l=n.split("\n");if(a=l[1]||l[0],/^@user-script/.test(n))return!1}return regexMainJs.test(a)}return!1}function defaultFatalUnhandledRejectionHandler(e){var r=buildMessageFromRejectionEvent(e);r.isFatal=!0,logMessageToParent("OnFatalUnhandledRejection",r)}function defaultNonFatalUnhandledRejectionHandler(e){var r=buildMessageFromRejectionEvent(e);r.isFatal=!1,logMessageToParent("OnNonFatalUnhandledRejection",r)}window.__globalErrorCatcherDefaults={defaultErrorFilter:defaultErrorFilter,defaultFatalErrorHandler:defaultFatalErrorHandler,defaultNonFatalErrorHandler:defaultNonFatalErrorHandler,defaultUnhandledRejectionFilter:defaultUnhandledRejectionFilter,defaultFatalUnhandledRejectionHandler:defaultFatalUnhandledRejectionHandler,defaultNonFatalUnhandledRejectionHandler:defaultNonFatalUnhandledRejectionHandler}</script><script>"use strict";try{var event=new window.CustomEvent("test",{cancelable:!0});event.preventDefault()}catch(e){var PolyFillCustomEvent=function(e,n){var t;return n=n||{bubbles:!1,cancelable:!1,detail:void 0},(t=document.createEvent("CustomEvent")).initCustomEvent(e,n.bubbles,n.cancelable,n.detail),t};PolyFillCustomEvent.prototype=window.Event.prototype,window.CustomEvent=PolyFillCustomEvent}var globalDefaults=window.__globalErrorCatcherDefaults,defaultErrorFilter=globalDefaults.defaultErrorFilter,defaultFatalErrorHandler=globalDefaults.defaultFatalErrorHandler,defaultNonFatalErrorHandler=globalDefaults.defaultNonFatalErrorHandler,defaultUnhandledRejectionFilter=globalDefaults.defaultUnhandledRejectionFilter,defaultFatalUnhandledRejectionHandler=globalDefaults.defaultFatalUnhandledRejectionHandler,defaultNonFatalUnhandledRejectionHandler=globalDefaults.defaultNonFatalUnhandledRejectionHandler;(function(){var e=defaultErrorFilter;window.addEventListener("FatalError",defaultFatalErrorHandler),window.addEventListener("NonFatalError",defaultNonFatalErrorHandler),window.addEventListener("error",(function(n){var t,a;a=e(n)?"FatalError":"NonFatalError",t=new CustomEvent(a,{detail:{error:n.error,message:n.message,filename:n.filename,lineno:n.lineno,colno:n.colno}}),window.dispatchEvent(t)})),window.__startFilteringErrors=function(n,t,a){e=n,window.removeEventListener("FatalError",defaultFatalErrorHandler),window.removeEventListener("NonFatalError",defaultNonFatalErrorHandler),t&&a&&(window.addEventListener("FatalError",t),window.addEventListener("NonFatalError",a)),window.__startFilteringErrors=function(){throw new Error("__startFilteringErrors can currently only be invoked once")}}})(),function(){var e=defaultUnhandledRejectionFilter;window.addEventListener("FatalUnhandledRejection",defaultFatalUnhandledRejectionHandler),window.addEventListener("NonFatalUnhandledRejection",defaultNonFatalUnhandledRejectionHandler),window.addEventListener("unhandledrejection",(function(n){var t,a;a=e(n)?"FatalUnhandledRejection":"NonFatalUnhandledRejection",t=new CustomEvent(a,{detail:{nativeEvent:n}}),window.dispatchEvent(t)})),window.__startFilteringUnhandledRejections=function(n,t,a){e=n,window.removeEventListener("FatalUnhandledRejection",defaultFatalUnhandledRejectionHandler),window.removeEventListener("NonFatalUnhandledRejection",defaultNonFatalUnhandledRejectionHandler),t&&a&&(window.addEventListener("FatalUnhandledRejection",t),window.addEventListener("NonFatalUnhandledRejection",a)),window.__startFilteringUnhandledRejections=function(){throw new Error("__startFilteringUnhandledRejections can currently only be invoked once")}}}()</script><meta charset="utf-8"><meta name="viewport" content="initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no"><meta name="google" content="notranslate"><meta name="description" content="View, edit, create and share your notes with Notes on the web. Changes will sync across your devices with iCloud."><meta name="keywords" content="icloud, free, apple"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" sizes="180x180" href="../favicons/default-favicon-light-180x180.png"><link rel="icon" type="image/png" sizes="32x32" href="../favicons/default-favicon-light-32x32.png"><meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><title>Shared Note</title><style id="cw-bootstrap-css">:root{--init-background-color:rgb(255, 255, 255);--init-label-color:rgba(0, 0, 0, 0.88)}html{background-color:var(--init-background-color)}@media (prefers-color-scheme:dark){:root{--init-background-color:rgb(28, 28, 30);--init-label-color:rgba(255, 255, 255, 0.98)}}#apple-logo,#gcbd-logo{margin-left:-2px}html[dir=rtl] #apple-logo,html[dir=rtl] #gcbd-logo{margin-left:0;margin-right:-2px}#gcbd-logo{position:absolute;inset-block-start:7px}#early-child.unclaimed{visibility:hidden}#early-child{border:0;visibility:hidden}</style><link rel="icon" href="/favicon.ico"><script>!function(){var t=document.documentElement;window.__CW_PATH_PREFIX=t.getAttribute("data-cw-private-path-prefix"),window.__CW_BUILD_INFO={buildNumber:t.getAttribute("data-cw-private-build-number"),masteringNumber:t.getAttribute("data-cw-private-mastering-number"),locale:t.getAttribute("lang")},t.removeAttribute("data-cw-private-path-prefix"),t.removeAttribute("data-cw-private-build-number"),t.removeAttribute("data-cw-private-mastering-number")}()</script><script class="cw-head-scripts">(function(o,e,t){var r=navigator&&navigator.userAgent;if(r){var a,n,i,s=r.toLowerCase(),l="PointerEvent"in window,w="createTouch"in document||"Touch"in window,f=l?navigator.maxTouchPoints>0:w,d=!!/mac/.test(s)&&!/like mac/.test(s),c=d&&!(d&&f),p=!!s.match(/\b(iPad|iPhone|iPod)\b.*\bOS (\d+)_(\d+)/i);if(c&&(a=s.match(/mac os x (\d+)[ _.](\d+)/)),p&&(a=s.match(/\b(iPad|iPhone|iPod)\b.*\bOS (\d+)_(\d+)/i)),a&&(n=a[1]?parseInt(a[1],10):null,i=a[2]?parseInt(a[2],10):null),null===n)return!1;if(c){if(n>10)return!0;if(10===n&&i>=15)return!0}return!!(p&&n>=13)}})()||(function(){var o=window.navigator.language.toLocaleLowerCase(),[e]=o.split("-"),t={"zh-cn":"|SF+Pro+SC,v1","zh-hk":"|SF+Pro+HK,v1","zh-mo":"|SF+Pro+HK,v1","zh-tw":"|SF+Pro+TC,v1",ar:"|SF+Pro+AR,v3",ja:"|SF+Pro+JP,v1",ko:"|SF+Pro+KR,v2",th:"|SF+Pro+TH,v2"},r=t[o]||t[e]||"",a=document.createElement("link");a.rel="stylesheet",a.media="all",a.href="//www.apple.com/wss/fonts/?families=SF+Pro,v3"+r,a.type="text/css",document.head.appendChild(a)}(),function(o,e){for(var t=0,r=o.length;t<r;t++){var a=o[t],n=document.createElement("link");n.rel="preload",n.as="font",n.href=a,n.type="font/woff2",n.crossOrigin=!0,document.head.appendChild(n)}}(["//www.apple.com/wss/fonts/SF-Pro-Display/v3/sf-pro-display_regular.woff2","//www.apple.com/wss/fonts/SF-Pro-Text/v3/sf-pro-text_regular.woff2","//www.apple.com/wss/fonts/SF-Pro-Display/v3/sf-pro-display_semibold.woff2","//www.apple.com/wss/fonts/SF-Pro-Text/v3/sf-pro-text_semibold.woff2"]))</script><link rel="canonical" href="https://www.icloud.com/en-gb/notes"><link rel="alternate" hreflang="ar-sa" href="https://www.icloud.com/ar-sa/notes"><link rel="alternate" hreflang="ca-es" href="https://www.icloud.com/ca-es/notes"><link rel="alternate" hreflang="cs-cz" href="https://www.icloud.com/cs-cz/notes"><link rel="alternate" hreflang="da-dk" href="https://www.icloud.com/da-dk/notes"><link rel="alternate" hreflang="de-de" href="https://www.icloud.com/de-de/notes"><link rel="alternate" hreflang="el-gr" href="https://www.icloud.com/el-gr/notes"><link rel="alternate" hreflang="en-au" href="https://www.icloud.com/en-au/notes"><link rel="alternate" hreflang="en-ca" href="https://www.icloud.com/en-ca/notes"><link rel="alternate" hreflang="en-gb" href="https://www.icloud.com/en-gb/notes"><link rel="alternate" hreflang="en-us" href="https://www.icloud.com/notes"><link rel="alternate" hreflang="es-es" href="https://www.icloud.com/es-es/notes"><link rel="alternate" hreflang="es-mx" href="https://www.icloud.com/es-mx/notes"><link rel="alternate" hreflang="fi-fi" href="https://www.icloud.com/fi-fi/notes"><link rel="alternate" hreflang="fr-ca" href="https://www.icloud.com/fr-ca/notes"><link rel="alternate" hreflang="fr-fr" href="https://www.icloud.com/fr-fr/notes"><link rel="alternate" hreflang="hi-in" href="https://www.icloud.com/hi-in/notes"><link rel="alternate" hreflang="hr-hr" href="https://www.icloud.com/hr-hr/notes"><link rel="alternate" hreflang="hu-hu" href="https://www.icloud.com/hu-hu/notes"><link rel="alternate" hreflang="id-id" href="https://www.icloud.com/id-id/notes"><link rel="alternate" hreflang="it-it" href="https://www.icloud.com/it-it/notes"><link rel="alternate" hreflang="iw-il" href="https://www.icloud.com/iw-il/notes"><link rel="alternate" hreflang="ja-jp" href="https://www.icloud.com/ja-jp/notes"><link rel="alternate" hreflang="ko-kr" href="https://www.icloud.com/ko-kr/notes"><link rel="alternate" hreflang="ms-my" href="https://www.icloud.com/ms-my/notes"><link rel="alternate" hreflang="nl-nl" href="https://www.icloud.com/nl-nl/notes"><link rel="alternate" hreflang="no-no" href="https://www.icloud.com/no-no/notes"><link rel="alternate" hreflang="pl-pl" href="https://www.icloud.com/pl-pl/notes"><link rel="alternate" hreflang="pt-br" href="https://www.icloud.com/pt-br/notes"><link rel="alternate" hreflang="pt-pt" href="https://www.icloud.com/pt-pt/notes"><link rel="alternate" hreflang="ro-ro" href="https://www.icloud.com/ro-ro/notes"><link rel="alternate" hreflang="ru-ru" href="https://www.icloud.com/ru-ru/notes"><link rel="alternate" hreflang="sk-sk" href="https://www.icloud.com/sk-sk/notes"><link rel="alternate" hreflang="sl-si" href="https://www.icloud.com/sl-si/notes"><link rel="alternate" hreflang="sv-se" href="https://www.icloud.com/sv-se/notes"><link rel="alternate" hreflang="th-th" href="https://www.icloud.com/th-th/notes"><link rel="alternate" hreflang="tr-tr" href="https://www.icloud.com/tr-tr/notes"><link rel="alternate" hreflang="uk-ua" href="https://www.icloud.com/uk-ua/notes"><link rel="alternate" hreflang="vi-vi" href="https://www.icloud.com/vi-vi/notes"><link rel="alternate" hreflang="zh-cn" href="https://www.icloud.com.cn/notes"><link rel="alternate" hreflang="zh-hk" href="https://www.icloud.com/zh-hk/notes"><link rel="alternate" hreflang="zh-tw" href="https://www.icloud.com/zh-tw/notes"><link rel="alternate" hreflang="x-default" href="https://www.icloud.com/notes"><script type="application/ld+json">{"@context":"https://schema.org","@id":"https://www.icloud.com/#organization","@type":"Organization","name":"iCloud","url":"https://www.icloud.com/","logo":"https://www.icloud.com/og_images/icloud.png","parentOrganization":{"@type":"Organization","name":"Apple","@id":"https://www.apple.com/#organization","url":"https://www.apple.com/"}}</script><meta property="og:url" content="https://www.icloud.com/notes/0f9t0joJBbOrHLbYqysRStE3w"><meta property="og:type" content="website"><meta property="og:description" content="Shared with iCloud"><meta property="og:site_name" content="iCloud Notes"><meta name="twitter:site" content="@apple"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:description" content="Shared with iCloud"><meta property="og:title" content="Shared Note"><meta name="twitter:title" content="Shared Note"><meta property="og:image" content="https://www.icloud.com/og_images/notes.png"><meta property="og:image:secure_url" content="https://www.icloud.com/og_images/notes.png"><meta property="og:image:type" content="image/png"><meta name="twitter:image" content="https://www.icloud.com/og_images/notes.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"></head><body><div class="init-content" aria-hidden="true" style="position:absolute;top:0;left:0;width:100%;box-sizing:border-box;padding:0 16px;height:44px;display:flex;align-items:center"><svg xmlns="http://www.w3.org/2000/svg" width="82" height="31" aria-hidden="true" id="apple-logo"><path d="M16.907 16.5h2.55V5.423h-2.55V16.5Zm1.28-12.832c.412 0 .763-.144 1.05-.43a1.41 1.41 0 0 0 .432-1.033c0-.407-.144-.753-.432-1.038a1.445 1.445 0 0 0-1.05-.426c-.407 0-.756.142-1.046.426-.291.285-.437.63-.437 1.038 0 .401.146.745.437 1.032.29.287.64.43 1.046.43v.001Zm9.915 13.156c1.14 0 2.157-.21 3.052-.631.864-.395 1.616-1 2.188-1.758.563-.752.908-1.624 1.037-2.619l.007-.091h-2.594l-.021.076a3.58 3.58 0 0 1-.713 1.465 3.35 3.35 0 0 1-1.258.943c-.5.219-1.065.328-1.695.328-.847 0-1.582-.22-2.204-.663-.623-.442-1.103-1.07-1.441-1.884-.338-.813-.507-1.776-.507-2.886v-.016c0-1.115.17-2.076.507-2.886.338-.81.817-1.434 1.439-1.875.62-.44 1.354-.66 2.199-.66.634 0 1.201.117 1.702.351.501.235.92.565 1.257.99.338.425.572.926.705 1.505l.026.105h2.59l-.004-.093c-.118-1.006-.46-1.895-1.028-2.668a5.886 5.886 0 0 0-2.204-1.819c-.901-.439-1.916-.658-3.044-.658-1.405 0-2.619.311-3.642.935-1.022.624-1.812 1.511-2.368 2.663-.556 1.152-.834 2.523-.834 4.113v.016c0 1.588.278 2.958.834 4.11.555 1.154 1.346 2.043 2.372 2.669 1.026.625 2.24.938 3.642.938Zm8.034-.324h2.55V1.24h-2.55V16.5Zm9.534.222c1.1 0 2.049-.231 2.846-.693.797-.461 1.413-1.122 1.846-1.982.434-.86.65-1.886.65-3.08v-.02c0-1.191-.218-2.216-.655-3.074a4.68 4.68 0 0 0-1.852-1.98c-.798-.46-1.744-.691-2.838-.691-1.086 0-2.03.23-2.829.694a4.69 4.69 0 0 0-1.855 1.981c-.438.859-.656 1.882-.656 3.07v.02c0 1.191.216 2.217.65 3.078.434.86 1.05 1.522 1.85 1.984.8.462 1.747.693 2.843.693Zm.004-2.066c-.572 0-1.063-.146-1.472-.436-.408-.291-.722-.711-.941-1.261-.219-.55-.329-1.213-.329-1.99v-.02c0-.776.11-1.438.33-1.985.22-.548.535-.967.944-1.259.408-.291.896-.437 1.461-.437.571 0 1.06.145 1.469.436.408.29.721.71.941 1.258.22.549.33 1.21.33 1.987v.02c0 .776-.11 1.438-.328 1.988-.218.55-.53.97-.936 1.262-.406.29-.896.437-1.469.437Zm10.596 2.066c.497.008.991-.071 1.46-.233.43-.156.798-.378 1.106-.668.309-.29.557-.639.73-1.026h.13V16.5h2.55V5.423h-2.55v6.444c0 .41-.055.782-.165 1.114a2.33 2.33 0 0 1-.485.853 2.153 2.153 0 0 1-.783.546 2.744 2.744 0 0 1-1.054.191c-.754 0-1.307-.216-1.657-.647-.35-.431-.526-1.063-.526-1.894V5.423h-2.55v7.166c0 .867.144 1.61.433 2.228.289.618.716 1.09 1.281 1.416.566.326 1.259.489 2.08.489Zm12.084-.024c.525 0 1.005-.08 1.441-.24a3.453 3.453 0 0 0 1.955-1.747h.13V16.5h2.55V1.24h-2.55v5.997h-.13a3.292 3.292 0 0 0-.802-1.073c-.338-.3-.727-.53-1.167-.694a4.093 4.093 0 0 0-1.433-.244c-.932 0-1.739.23-2.42.693-.681.463-1.207 1.122-1.579 1.978-.371.855-.557 1.873-.557 3.055v.016c0 1.175.186 2.19.559 3.049.372.858.9 1.52 1.585 1.984.684.464 1.49.697 2.418.697Zm.783-2.15c-.566 0-1.054-.145-1.466-.432-.412-.287-.728-.699-.95-1.235-.22-.536-.33-1.174-.33-1.913v-.016c0-.742.11-1.38.331-1.912.222-.533.539-.944.95-1.232.412-.288.9-.432 1.465-.432.56 0 1.046.146 1.46.436.413.29.735.703.964 1.237.228.534.343 1.169.343 1.906v.016c0 .732-.114 1.366-.34 1.902-.227.536-.548.95-.963 1.24-.415.29-.903.434-1.464.434v.001ZM8.856 3.158C9.35 2.56 9.7 1.745 9.7.92c0-.114-.01-.227-.03-.32-.805.03-1.774.536-2.351 1.217-.454.516-.877 1.341-.877 2.167 0 .123.02.247.031.288.052.01.134.021.217.021.721 0 1.629-.485 2.165-1.135h.001Zm.567 1.31c-1.207 0-2.186.733-2.815.733-.67 0-1.546-.691-2.598-.691C2.02 4.51 0 6.16 0 9.265c0 1.94.742 3.982 1.67 5.303.794 1.114 1.485 2.032 2.485 2.032.99 0 1.422-.66 2.65-.66 1.247 0 1.525.64 2.618.64 1.082 0 1.804-.991 2.484-1.971.763-1.124 1.083-2.218 1.093-2.27-.062-.02-2.134-.866-2.134-3.239 0-2.053 1.629-2.97 1.722-3.043-1.073-1.547-2.712-1.589-3.165-1.589Z" fill="var(--init-label-color)" transform="translate(2.5 6.5)"/></svg> <svg xmlns="http://www.w3.org/2000/svg" width="164" height="44" aria-hidden="true" id="gcbd-logo" fill="var(--init-label-color)" style="display:none"><path d="M1.396 18h2.308V7.891H1.396V18Zm1.16-11.783c.378 0 .7-.132.967-.397.266-.265.4-.583.4-.954 0-.377-.134-.697-.4-.96a1.327 1.327 0 0 0-.968-.394c-.372 0-.693.131-.962.394a1.29 1.29 0 0 0-.404.96c0 .37.134.689.404.954s.59.397.962.397ZM11.666 18.324c1.032 0 1.952-.188 2.76-.564a5.142 5.142 0 0 0 1.971-1.57c.507-.672.82-1.454.936-2.347l.004-.076H14.99l-.018.06a3.035 3.035 0 0 1-.628 1.29 3.037 3.037 0 0 1-1.139.842 3.821 3.821 0 0 1-1.537.296c-.763 0-1.422-.201-1.979-.603-.556-.402-.985-.972-1.286-1.712-.302-.74-.452-1.616-.452-2.627v-.018c0-1.015.15-1.891.452-2.629.3-.737.73-1.306 1.286-1.707.556-.4 1.213-.6 1.97-.6.568 0 1.08.107 1.535.324.455.217.837.52 1.146.912.308.39.52.85.634 1.379l.013.057h2.341l.002-.081a4.96 4.96 0 0 0-.926-2.415 5.317 5.317 0 0 0-1.994-1.649c-.816-.398-1.733-.597-2.75-.597-1.267 0-2.36.284-3.278.85-.919.568-1.627 1.375-2.126 2.422-.498 1.046-.747 2.292-.747 3.737v.018c0 1.441.249 2.685.747 3.732.498 1.047 1.208 1.855 2.13 2.423.922.568 2.015.853 3.28.853ZM19.122 18h2.308V3.996h-2.308zM27.983 18.202c1.01 0 1.879-.21 2.605-.632a4.213 4.213 0 0 0 1.677-1.809c.392-.784.588-1.72.588-2.81v-.018c0-1.087-.198-2.022-.593-2.805A4.24 4.24 0 0 0 30.58 8.32c-.727-.421-1.592-.632-2.597-.632-.998 0-1.861.211-2.59.633a4.251 4.251 0 0 0-1.686 1.809c-.395.783-.593 1.717-.593 2.802v.019c0 1.088.196 2.024.589 2.809a4.215 4.215 0 0 0 1.681 1.81c.729.42 1.595.631 2.6.631Zm0-1.87c-.53 0-.982-.133-1.356-.4-.373-.267-.659-.653-.856-1.156-.198-.504-.297-1.111-.297-1.822v-.018c0-.711.1-1.318.298-1.82.199-.502.485-.888.858-1.156.374-.268.824-.402 1.352-.402.53 0 .982.134 1.355.402.372.268.658.653.857 1.156.198.502.297 1.109.297 1.82v.018c0 .709-.098 1.315-.296 1.82-.197.503-.482.889-.854 1.157s-.825.402-1.357.402ZM37.808 18.202c.734 0 1.352-.155 1.856-.465a2.77 2.77 0 0 0 1.111-1.28h.15V18h2.308V7.891h-2.308v5.891c0 .5-.087.936-.262 1.308a1.942 1.942 0 0 1-.773.862c-.34.203-.756.304-1.248.304-.695 0-1.198-.197-1.51-.593-.312-.395-.468-.981-.468-1.759V7.891h-2.307v6.54c0 .797.13 1.478.389 2.042.26.564.646.993 1.16 1.287.513.295 1.147.442 1.902.442ZM48.98 18.17c.715 0 1.337-.155 1.867-.466a3.06 3.06 0 0 0 1.211-1.299h.15V18h2.308V3.996h-2.308V9.51h-.15a2.995 2.995 0 0 0-1.215-1.308c-.546-.32-1.167-.481-1.863-.481-.854 0-1.591.21-2.212.633-.62.421-1.1 1.022-1.437 1.801-.337.78-.505 1.707-.505 2.781v.018c0 1.067.17 1.991.51 2.773.339.781.82 1.384 1.444 1.808.623.423 1.357.635 2.2.635Zm.719-1.946c-.521 0-.97-.13-1.348-.393-.378-.262-.668-.638-.87-1.127-.204-.49-.305-1.073-.305-1.75v-.018c0-.679.101-1.262.304-1.75.203-.487.494-.862.872-1.125s.827-.394 1.347-.394.969.132 1.349.396c.38.265.672.64.88 1.128.206.488.31 1.07.31 1.748v.018c0 .672-.103 1.253-.31 1.742-.205.49-.497.867-.877 1.13-.38.264-.831.395-1.352.395Z"/><g><path d="M6.206 22.303H3.861v-1.036h-.742v1.036H.774V27.7h.728v-.406h3.976v.406h.728v-5.397Zm-4.704 4.284v-1.554h1.617v1.554H1.502Zm2.359 0v-1.554h1.617v1.554H3.861Zm-2.359-2.226v-1.365h1.617v1.365H1.502Zm2.359-1.365h1.617v1.365H3.861v-1.365ZM7.865 21.589v.707h5.04v-.707h-5.04Zm-.679 1.925v.728h2.226c-.672 1.351-1.218 2.177-1.638 2.485a.853.853 0 0 1-.175.077l.189.742a68.23 68.23 0 0 0 4.557-.469c.126.238.238.469.343.707l.658-.462c-.35-.693-.84-1.512-1.47-2.45l-.588.364c.252.399.483.791.7 1.176a47.161 47.161 0 0 1-3.304.35c.448-.518.959-1.358 1.54-2.52h3.311v-.728H7.186ZM16.503 21.253v5.523h-2.429v.714h6.293v-.714h-3.108v-2.737h2.59v-.707h-2.59v-2.079zM20.927 23.507v.616h6.286v-.616h-2.779v-.294h2.037v-1.526h-2.037v-.413h-.728v.413h-2.023v1.526h2.023v.294h-2.779Zm4.844-.854h-1.337v-.406h1.337v.406Zm-2.065 0h-1.323v-.406h1.323v.406Zm2.695 1.743h-4.592v2.191h.707v-1.561h3.171v1.477h.714v-2.107Zm-2.611.875c-.049.637-.238 1.085-.56 1.337-.364.266-1.127.42-2.275.462l.294.665c1.386-.105 2.247-.336 2.597-.693.336-.273.56-.84.658-1.701l-.714-.07Zm.854 1.127-.371.553c.868.203 1.708.483 2.52.847l.392-.616a17.271 17.271 0 0 0-2.541-.784ZM28.298 22.947a8.19 8.19 0 0 1-.511 2.016l.658.224a9.797 9.797 0 0 0 .476-2.072l-.623-.168Zm2.877-1.435v5.985h.7v-3.906c.21.427.399.91.574 1.449l.588-.301c-.21-.623-.455-1.19-.735-1.708l-.427.196v-1.715h-.7Zm1.932-.224v6.447h.693v-6.447h-.693Zm-2.751 1.806-.455.203v-1.953h-.693v2.163c-.014 1.722-.399 2.975-1.155 3.759l.546.483c.84-.882 1.274-2.268 1.302-4.158.224.448.427.959.609 1.526l.588-.301a11.478 11.478 0 0 0-.742-1.722ZM35.27 21.302l-.511.483c.504.406.889.784 1.162 1.134l.525-.518a9.032 9.032 0 0 0-1.176-1.099Zm3.983 6.314h1.603l.182-.721c-.196.014-.469.028-.826.042-.364 0-.714.007-1.064.007-.532 0-1.001-.007-1.4-.014-.406-.014-.707-.07-.91-.175a1.812 1.812 0 0 1-.476-.413l-.07-.07v-2.667h-1.603v.672h.924v1.918c-.28.154-.588.511-.938 1.071l.539.504c.35-.63.588-.945.721-.945.084 0 .168.056.259.175.203.238.441.399.721.483.294.07.658.112 1.106.119.441.007.854.014 1.232.014Zm-2.121-6.041v.672h3.304v-.672h-3.304Zm-.448 1.575v.693h1.393c-.518 1.218-.917 1.869-1.197 1.953l.182.637c1.211-.126 2.191-.287 2.947-.483.07.189.133.385.203.595l.651-.161a12.805 12.805 0 0 0-.966-2.198l-.595.196c.161.301.315.616.455.945-.518.133-1.141.245-1.876.343.308-.448.616-1.057.924-1.827h2.142v-.693h-4.263ZM42.823 23.78v1.533h3.696V23.78h-3.696Zm3.024.994h-2.352v-.448h2.352v.448Zm1.323.868h-4.977v2.093h.714v-.259h3.556v.259h.707v-2.093Zm-4.263 1.218v-.616h3.556v.616h-3.556Zm-1.295-5.194v.637h1.491v.336h.728v-.336h1.638v.336h.728v-.336h1.491v-.637h-1.491v-.406h-.728v.406h-1.638v-.406h-.728v.406h-1.491Zm5.957 1.155h-5.838v1.47h.7v-.854h4.438v.819h.7v-1.435Z"/></g>/></svg><div style="flex:1"></div><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="var(--init-label-color)" id="ellipsis"><path d="M12.9321097,6.8055484 C12.9321097,3.30883872 10.0968839,0.505161291 6.53720646,0.505161291 C3.07198065,0.505161291 0.236774194,3.30883872 0.236774194,6.8055484 C0.236774194,10.3022581 3.07198065,13.1059355 6.53720646,13.1059355 C10.0968839,13.1059355 12.9321097,10.3022581 12.9321097,6.8055484 Z M36.2435936,6.8055484 C36.2435936,3.30883872 33.4399162,0.505161291 29.9432065,0.505161291 C26.4779807,0.505161291 23.6743033,3.30883872 23.6743033,6.8055484 C23.6743033,10.3022581 26.4779807,13.1059355 29.9432065,13.1059355 C33.4399162,13.1059355 36.2435936,10.3022581 36.2435936,6.8055484 Z M59.6495291,6.8055484 C59.6495291,3.30883872 56.8459162,0.505161291 53.3492065,0.505161291 C49.7894646,0.505161291 46.9857872,3.30883872 46.9857872,6.8055484 C46.9857872,10.3022581 49.7894646,13.1059355 53.3492065,13.1059355 C56.8459162,13.1059355 59.6495291,10.3022581 59.6495291,6.8055484 Z" transform="translate(2 25.226)"/></svg></div><div id="root"><ui-main-pane><span class="screenreader-only-content" role="presentation"><div aria-live="polite" aria-relevant="additions" role="log"></div></span><div class="root-viewport"><div class="notification-presenter"></div><div class="init-spinner-container"></div><div class="root-component"></div></div></ui-main-pane></div><script id="cw-bootstrap-js">"use strict";function _typeof(e){return(_typeof="function"==typeof Symbol&&"symbol"==typeof Symbol.iterator?function(e){return typeof e}:function(e){return e&&"function"==typeof Symbol&&e.constructor===Symbol&&e!==Symbol.prototype?"symbol":typeof e})(e)}!function(){var e=window,t=e.location,n=e.document,o=n.documentElement,a=navigator.userAgent;performance.mark("chunk-main-dom-creation"),t.host.endsWith(".com.cn")&&(n.getElementById("apple-logo").style.display="none",n.getElementById("gcbd-logo").style.display="block");var i=!1;try{n.cookie="tc=1",i=n.cookie.includes("tc=1"),n.cookie="tc=;max-age=0"}catch(e){}if(i||t.replace("/enable_cookies/"),/ Chrom(e|ium)\//.test(a)&&!e.MathMLElement||!"".replaceAll||!Promise.any&&!a.includes("AppleWebKit/")){var r=/ipad|ipod|iphone/i.test(a)||/mac/i.test(a)&&!/like mac/i.test(a)&&("ontouchstart"in e||"createTouch"in n),c=/android/i.test(a),s=r||c;t.replace("/unsupported_".concat(s?"mobile":"browser","/"))}var d=t.hostname,l=o.getAttribute("lang")||"en-us",u=/^(ar|iw|he|ur|fa|sd)/i.test(l),m=u?"rtl":"ltr";o.setAttribute("dir",m);var p=/^[0-9a-fA-F]{8}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{12}$/;function f(e){try{var t=n.cookie.match(new RegExp("(?:^|;\\s*)"+e+"=([^;]*)"));if(!t)return{outcome:"missing"};var o=d.endsWith(".com.cn")?"icloud.com.cn":"icloud.com";return n.cookie=e+"=;domain=."+o+";path=/;expires=Thu, 01 Jan 1970 00:00:00 GMT;secure",p.test(t[1])?{outcome:"adopted",value:t[1]}:{outcome:"invalid"}}catch(e){return{outcome:"missing"}}}var h=f("X-APPLE-CLIENT-ID"),v=f("X-APPLE-SESSION-ID"),y=h.value,g=v.value;if("missing"===h.outcome&&"missing"===v.outcome||(e.__earlyHandoff={sidHandoff:v.outcome,cidHandoff:h.outcome}),g)try{sessionStorage.setItem("sid",g)}catch(e){}function _(){if(crypto.randomUUID)return crypto.randomUUID();var e=crypto.getRandomValues(new Uint8Array(16));e[6]=15&e[6]|64,e[8]=63&e[8]|128;for(var t="",n=0;n<16;++n)t+=e[n].toString(16).padStart(2,"0"),3!==n&&5!==n&&7!==n&&9!==n||(t+="-");return t}e.__earlyClientId=y||function(){try{var e,t=null!==(e=sessionStorage.getItem("cid"))&&void 0!==e?e:"",n=p.test(t);return sessionStorage.removeItem("cid"),n?t:void 0}catch(e){return}}()||_(),e.__earlyRequestId=_(),e.__earlyValidationPromise=function(){if(["www.icloud.com","www.icloud.com.cn","beta.icloud.com","future.icloud.com","carry.icloud.com","sprinkles.icloud.com"].includes(d)){var n=t.pathname;if(!["/ssoRedirect"].includes(n)){var o="www.icloud.com.cn"===d?"icloud.com.cn":"icloud.com",a=function(t){return fetch("https://setup.".concat(o,"/setup/ws/1/").concat(t,"?clientBuildNumber=").concat(e.__CW_BUILD_INFO.buildNumber,"&clientMasteringNumber=").concat(e.__CW_BUILD_INFO.masteringNumber,"&clientId=").concat(e.__earlyClientId,"&requestId=").concat(e.__earlyRequestId),{method:"POST",credentials:"include"}).then((function(e){return e.json().then((function(n){return performance.measure("Early ".concat(/oon/.test(t)?"OON ":"","Validation")),[e,n]}),(function(){return performance.measure("Failed ".concat(/oon/.test(t)?"OON ":"","Validation")),[e,null]}))}),(function(){return null}))},i=/^\/invites\/(.{25}$)?/.exec(n);return i&&(i[1]||26===t.hash.length)&&(e.__oonValidationPromise=a("oon/validate")),a("validate")}}}();var b=["www.icloud.com","www.icloud.com.cn","beta.icloud.com","future.icloud.com","carry.icloud.com","sprinkles.icloud.com"];if(b.includes(d)){["gateway","ckdatabasews","cvws.icloud-content"].forEach((function(e){var t,o=n.createElement("link"),a=n.createElement("link");if(e.includes(".")){var i=d.slice(d.indexOf(".com")+1);t="https://".concat(e,".").concat(i)}else{var r=d.slice(d.indexOf(".")+1);t="https://".concat(e,".").concat(r)}o.href=t,o.rel="preconnect",o.setAttribute("crossorigin",""),a.href=t,a.rel="dns-prefetch",n.head.appendChild(o),n.head.appendChild(a)}));var w=n.createElement("canvas");w.getContext("2d")&&w.toDataURL("image/webp").startsWith("data:image/webp")&&o.setAttribute("data-supports-webp","");var E=[],I=n.getElementsByClassName("root-component")[0],S=t.pathname,A=t.pathname.match(/^\/([a-z]{2}-[a-z]{2})(?:\/|$)/);A&&A[1]&&(S=t.pathname.slice(6));var N=["calendar","invites","iclouddrive","keynote","mail2","notes3","numbers","pages","photos3","reminders2"].find((function(e){return new RegExp("^/"+e.replace(/\d$/,"")+"(?:/|$)").test(S)}));if(N){var k=!u||"calendar"!==N&&"contacts"!==N&&"mail2"!==N?l:"en-us",L=n.createElement("iframe");L.id="early-child";var C=t.origin+S+t.search+t.hash,O="https://"+d+"/applications/"+N+"/current/"+k+"/index.html?rootDomain="+d.substring(0,d.indexOf("."))+"#launchRoute="+encodeURIComponent(C);L.src=O;var R,x,T,F=navigator.userAgent;!F.includes("Safari")||F.includes("Chrome")||F.includes("Chromium")||setTimeout((function(){L.src=O})),L.classList.add("child-application","unclaimed"),L.setAttribute("data-name",N),L.__data=T={loaded:!1,ready:!1,claimed:!1,onHydrate:function(){L.removeEventListener("load",R),removeEventListener("message",x),T.onHydrate=function(){}}},R=function(){L.__data.loaded=!0},L.addEventListener("load",R),I.append(L),E.push(L),x=function(e){if(null!==L.contentWindow){if(e.isTrusted&&e.source===L.contentWindow&&"string"==typeof e.data){var t=JSON.parse(e.data);t&&"object"===_typeof(t)&&"2.0"===t.jsonrpc&&"string"==typeof t.id&&"MessagingFromChildProtocol-isReadyToReceiveMessages"===t.method&&(L.__data.ready=!0,removeEventListener("message",x),e.source.postMessage(JSON.stringify({jsonrpc:"2.0",id:t.id,result:{status:"OK"}}),"https://"+d))}}else removeEventListener("message",x)},addEventListener("message",x)}var P=[],U=function(e){var t;e.isTrusted&&(t=e.data)&&"object"===_typeof(t)&&"__serviceNode"in t&&"string"==typeof t.__serviceNode&&P.push(e)};addEventListener("message",U),e.__SK_INIT={allowedRemoteOrigins:t.hostname.endsWith(".cn")?void 0:b.map((function(e){return"https://"+e})),earlyMessages:P,earlyListener:U,earlyNeighboringContexts:E}}}()</script><script src="/system/icloud.com/2646Build26/en-gb/main.js" defer="defer"></script><link rel="stylesheet" href="/system/icloud.com/2646Build26/en-gb/main.css"></body></html>
+const IMAGE_EXTENSIONS = ["png", "jpg", "jpeg", "webp"];
+const SIGNATURE_BASES = {
+  "مراقبة الأجهزة الدقيقة": "sign_instruments",
+  "مراقبة الكهرباء": "sign_electrical",
+  "مراقبة التخطيط": "sign_planning",
+  "مراقبة الميكانيك": "sign_mechanical",
+  "مراقبة التشغيل": "sign_operation",
+  "مراقبة الخدمات والتدريب": "sign_services",
+  "مراقبة المختبر": "sign_lab",
+  "مراقبة الأمن والسلامة": "sign_safety"
+};
+
+let currentLang = "ar";
+let currentUser = null;
+let selectedSafetyDept = "ALL";
+let visitorCounter = 0;
+let materialCounter = 0;
+let cachedRequests = [];
+let escortValidityMap = {};
+
+function getTodayISO() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function setupDateConstraints() {
+  const today = getTodayISO();
+  const dateFrom = document.getElementById("dateFrom");
+  const dateTo = document.getElementById("dateTo");
+  if (!dateFrom || !dateTo) return;
+
+  dateFrom.setAttribute("min", today);
+  dateTo.setAttribute("min", dateFrom.value && dateFrom.value >= today ? dateFrom.value : today);
+
+  const validateFrom = () => {
+    const t = getTodayISO();
+    if (dateFrom.value && dateFrom.value < t) {
+      alert(currentLang === "en" ? "⚠️ Cannot select a past date before today." : "⚠️ لا يمكن اختيار تاريخ قديم قبل تاريخ اليوم.");
+      dateFrom.value = t;
+    }
+    const minEnd = dateFrom.value && dateFrom.value >= t ? dateFrom.value : t;
+    dateTo.setAttribute("min", minEnd);
+    if (dateTo.value && dateTo.value < minEnd) dateTo.value = minEnd;
+  };
+
+  const validateTo = () => {
+    const t = getTodayISO();
+    const minAllowed = dateFrom.value && dateFrom.value >= t ? dateFrom.value : t;
+    if (dateTo.value && dateTo.value < minAllowed) {
+      alert(currentLang === "en" ? "⚠️ End date must be on or after start date." : "⚠️ تاريخ (إلى) يجب أن يكون بعد أو مساوياً لتاريخ (من).");
+      dateTo.value = minAllowed;
+    }
+  };
+
+  dateFrom.addEventListener("change", validateFrom);
+  dateFrom.addEventListener("input", validateFrom);
+  dateTo.addEventListener("change", validateTo);
+  dateTo.addEventListener("input", validateTo);
+}
+
+function tryNextLogoExt(imgEl) {
+  const current = parseInt(imgEl.dataset.extIdx || "0", 10) + 1;
+  imgEl.dataset.extIdx = current;
+  if (current >= IMAGE_EXTENSIONS.length) { imgEl.style.display = "none"; return; }
+  imgEl.src = `logo.${IMAGE_EXTENSIONS[current]}`;
+}
+
+function tryNextImgInline(el, base, idx) {
+  if (idx >= IMAGE_EXTENSIONS.length) { el.style.display = "none"; return; }
+  el.onerror = function() { tryNextImgInline(el, base, idx + 1); };
+  el.src = `${base}.${IMAGE_EXTENSIONS[idx]}`;
+}
+
+// زر موحد "اختيار الملف" يفتح القائمة الأصلية في الآيفون والأندرويد (مكتبة الصور / التقاط صورة / اختيار ملف)
+function createDualAttachHTML(idPrefix, labelText, acceptStr, onchangeFn, isReq = false) {
+  const chooseTxt = currentLang === "en" ? "Choose File" : "اختيار الملف";
+  const nativeAccept = acceptStr.includes(".pdf") ? "image/*,.pdf" : "image/*";
+  return `
+    <div class="space-y-1.5">
+      <label class="block text-xs font-bold text-slate-700">${labelText}</label>
+      <div class="flex flex-wrap items-center gap-2">
+        <label class="attach-btn cursor-pointer">
+          <span>📎</span><span>${chooseTxt}</span>
+          <input type="file" id="${idPrefix}" accept="${nativeAccept}" ${isReq ? "required" : ""} onchange="${onchangeFn}" class="hidden" />
+        </label>
+        <span id="${idPrefix}_name" class="text-[11px] font-bold text-emerald-700"></span>
+      </div>
+    </div>
+  `;
+}
+
+function markFileSelected(inputId) {
+  const inp = document.getElementById(inputId);
+  const lbl = document.getElementById(`${inputId}_name`);
+  if (inp?.files?.length && lbl) {
+    lbl.textContent = currentLang === "en"
+      ? `✓ Selected: ${inp.files[0].name}`
+      : `✓ تم اختيار: ${inp.files[0].name}`;
+  }
+}
+
+// ترجمة شاملة لكل نصوص الصفحة عند التبديل بين العربي والإنجليزي
+function toggleLanguage() {
+  currentLang = currentLang === "ar" ? "en" : "ar";
+  document.documentElement.lang = currentLang;
+  document.documentElement.dir = "rtl";
+  const isEn = currentLang === "en";
+
+  const setTxt = (id, en, ar) => { const el = document.getElementById(id); if (el) el.textContent = isEn ? en : ar; };
+  const setPh = (id, en, ar) => { const el = document.getElementById(id); if (el) el.placeholder = isEn ? en : ar; };
+
+  setTxt("navHomeBtn", "Home", "الرئيسية");
+  setTxt("navLogoutBtn", "Logout 🚪", "تسجيل الخروج 🚪");
+  const loginBtn = document.getElementById("navLoginBtn");
+  if (loginBtn) loginBtn.innerHTML = isEn ? `<span>🔒</span><span>Admin & Departments</span>` : `<span>🔒</span><span>دخول الإدارة والمراقبات</span>`;
+  const userBadge = document.getElementById("navUserBadge");
+  if (userBadge && currentUser) {
+    userBadge.textContent = isEn ? `👤 User: ${currentUser.department}` : `👤 مستخدم: ${currentUser.department}`;
+  }
+
+  const banner = document.getElementById("subBannerText");
+  if (banner) {
+    if (currentUser?.role === "SAFETY" && !document.getElementById("safetyDashboardSection").classList.contains("hidden")) {
+      banner.textContent = isEn
+        ? "Approval Dashboard - Security & Safety | Gate Pass System"
+        : "لوحة اعتماد الطلبات - الأمن والسلامة | نظام تصاريح دخول الأفراد والمواد";
+    } else if (currentUser && !document.getElementById("deptDashboardSection").classList.contains("hidden")) {
+      banner.textContent = isEn
+        ? `Approval Dashboard - ${currentUser.department} | Gate Pass System`
+        : `لوحة اعتماد الطلبات - ${currentUser.department} | نظام تصاريح دخول الأفراد والمواد`;
+    } else {
+      banner.textContent = isEn
+        ? "Personnel & Materials Gate Pass System - Shuwaikh Power Generation & Water Desalination Station"
+        : "نظام تصاريح دخول الأفراد والمواد - محطة الشويخ لتوليد القوى الكهربائية وتقطير المياه";
+    }
+  }
+
+  const homeH2 = document.querySelectorAll("#homeSection h2");
+  if (homeH2.length >= 2) {
+    homeH2[0].textContent = isEn ? "New Gate Pass Request" : "طلب تصريح دخول جديد";
+    homeH2[1].textContent = isEn ? "Check Permit Status" : "الاستعلام عن تصريح";
+  }
+  const homeP = document.querySelectorAll("#homeSection p");
+  if (homeP.length >= 2) {
+    homeP[0].textContent = isEn
+      ? "Submit a personnel or materials gate pass request for companies, contractors, or ministry departments with electronic attachments."
+      : "تقديم طلب تصريح دخول أفراد أو مواد للشركات والمقاولين أو إدارات الوزارة مع إرفاق المستندات المطلوبة إلكترونياً";
+    homeP[1].textContent = isEn
+      ? "Track your request status and view your smart gate pass card once approved by the department and safety section."
+      : "متابعة حالة طلبك وعرض بطاقة التصريح الذكية فور اعتماده من المراقبة والأمن والسلامة";
+  }
+  const homeBtns = document.querySelectorAll("#homeSection button");
+  if (homeBtns.length >= 2) {
+    homeBtns[0].textContent = isEn ? "Submit New Request ←" : "تقديم طلب تصريح جديد ←";
+    homeBtns[1].textContent = isEn ? "🔍 Search Permit" : "🔍 بحث واستعلام";
+  }
+  setPh("homeQuickQueryInput", "Enter Civil ID (12 digits) or Passport No...", "أدخل الرقم المدني (12 رقم) أو رقم الجواز...");
+
+  const reqH2 = document.querySelector("#requestSection h2");
+  if (reqH2) reqH2.textContent = isEn ? "Submit Gate Pass / Materials Request" : "تقديم طلب تصريح دخول / مواد";
+  setTxt("submitPermitBtn", "Submit Request for Approval", "إرسال الطلب للمراجعة والاعتماد");
+  setPh("ministryEntity", "e.g. Networks", "مثال: الشبكات");
+
+  const qH2 = document.querySelector("#querySection h2");
+  if (qH2) qH2.textContent = isEn ? "Check Permit Status" : "الاستعلام عن حالة التصريح";
+  setPh("querySearchInput", "Enter Civil ID or Passport No...", "أدخل الرقم المدني أو رقم الجواز...");
+  const qBtn = document.querySelector("#querySection .btn-teal");
+  if (qBtn) qBtn.textContent = isEn ? "Search" : "بحث";
+
+  const loginH2 = document.querySelector("#loginSection h2");
+  if (loginH2) loginH2.textContent = isEn ? "Admin & Departments Login" : "دخول الإدارة والمراقبات";
+  setTxt("loginSubmitBtn", "Sign In", "تسجيل الدخول");
+
+  document.querySelectorAll("#requestSection button, #querySection button").forEach(btn => {
+    if (btn.textContent.trim() === "عودة للرئيسية" || btn.textContent.trim() === "Back to Home") {
+      btn.textContent = isEn ? "Back to Home" : "عودة للرئيسية";
+    }
+  });
+
+  const deptThs = document.querySelectorAll("#deptDashboardSection th");
+  const deptEn = ["Permit No", "Applicant Name", "Visit Type", "Entity / Company", "Validity", "Status", "Dept Stamp", "Actions"];
+  const deptAr = ["رقم التصريح", "اسم طالب التصريح", "نوع الزيارة", "الجهة / الشركة التابعة", "فترة التصريح", "الحالة", "اعتماد وتوقيع المراقبة", "الإجراءات"];
+  deptThs.forEach((th, i) => { if (deptEn[i]) th.textContent = isEn ? deptEn[i] : deptAr[i]; });
+
+  const safetyThs = document.querySelectorAll("#safetyDashboardSection th");
+  const safetyEn = ["Permit No", "Name / Escort", "Visit Type", "Entity & Dept", "Validity", "Safety Approval", "Smart QR", "Gate Attendance", "Actions"];
+  const safetyAr = ["رقم التصريح", "اسم الفرد / المرافق", "الحالة", "الجهة والمراقبة التابعة", "مدة التصريح", "اعتماد الأمن والسلامة", "الباركود الذكي (QR)", "حضور البوابة", "الإجراءات"];
+  safetyThs.forEach((th, i) => { if (safetyEn[i]) th.textContent = isEn ? safetyEn[i] : safetyAr[i]; });
+
+  setPh("deptSearchInput", "🔍 Search by name, Civil ID, company, or permit no...", "🔍 ابحث بالاسم، الرقم المدني، الشركة، أو رقم التصريح...");
+  setPh("safetySearchInput", "🔍 Search by permit no, Civil ID, name, or company...", "🔍 ابحث برقم التصريح، الرقم المدني، الاسم، أو الشركة...");
+
+  if (currentUser && cachedRequests.length) {
+    filterDashboardTable();
+  }
+}
+
+function showSection(sectionId) {
+  ["homeSection", "requestSection", "querySection", "loginSection", "deptDashboardSection", "safetyDashboardSection"]
+    .forEach(id => document.getElementById(id)?.classList.add("hidden"));
+  document.getElementById(sectionId)?.classList.remove("hidden");
+
+  const banner = document.getElementById("subBannerText");
+  if (sectionId === "safetyDashboardSection" && currentUser) {
+    banner.textContent = currentLang === "en"
+      ? "Approval Dashboard - Security & Safety | Gate Pass System"
+      : "لوحة اعتماد الطلبات - الأمن والسلامة | نظام تصاريح دخول الأفراد والمواد";
+  } else if (sectionId === "deptDashboardSection" && currentUser) {
+    banner.textContent = currentLang === "en"
+      ? `Approval Dashboard - ${currentUser.department} | Gate Pass System`
+      : `لوحة اعتماد الطلبات - ${currentUser.department} | نظام تصاريح دخول الأفراد والمواد`;
+  } else if (banner) {
+    banner.textContent = currentLang === "en"
+      ? "Personnel & Materials Gate Pass System - Shuwaikh Power Generation & Water Desalination Station"
+      : "نظام تصاريح دخول الأفراد والمواد - محطة الشويخ لتوليد القوى الكهربائية وتقطير المياه";
+  }
+
+  if (sectionId === "requestSection") {
+    setupDateConstraints();
+    togglePermitTypeFields();
+    if (document.getElementById("visitorsContainer").children.length === 0) addVisitorCard();
+    if (document.getElementById("materialsContainer").children.length === 0) addMaterialCard();
+  }
+}
+
+function toggleEntityFields() {
+  const isCompany = document.getElementById("entityTypeSelect").value === "company";
+  document.getElementById("companyFieldsGroup").classList.toggle("hidden", !isCompany);
+  document.getElementById("ministryFieldsGroup").classList.toggle("hidden", isCompany);
+  document.getElementById("companyName").required = isCompany;
+  document.getElementById("contractNo").required = isCompany;
+  document.getElementById("contractEnd").required = isCompany;
+  document.getElementById("ministryEntity").required = !isCompany;
+}
+
+function togglePermitTypeFields() {
+  const permitType = document.getElementById("permitTypeSelect").value;
+  const hideVisitors = permitType === "مواد";
+  const hideMaterials = permitType === "أفراد";
+  document.getElementById("visitorsSectionWrapper").classList.toggle("hidden", hideVisitors);
+  document.getElementById("materialsSectionWrapper").classList.toggle("hidden", hideMaterials);
+}
+
+function addVisitorCard() {
+  visitorCounter++;
+  const idx = visitorCounter;
+  const html = `
+    <div id="visitorCard_${idx}" class="border border-[#c5dedd] rounded-2xl p-5 bg-white space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+        <div class="flex items-center gap-3">
+          <span class="font-extrabold text-[#094e52] text-sm">فرد #${idx}</span>
+          <span id="visitBadge_${idx}" class="hidden text-xs font-bold px-3 py-1 rounded-full"></span>
+        </div>
+        ${idx > 1 ? `<button type="button" onclick="document.getElementById('visitorCard_${idx}').remove()" class="text-rose-600 text-xs font-bold">✕ حذف</button>` : ""}
+      </div>
+      <div class="grid md:grid-cols-3 gap-4">
+        <div><label class="block text-xs font-bold text-slate-700 mb-1">الاسم الكامل *</label><input type="text" id="fullName_${idx}" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
+        <div><label class="block text-xs font-bold text-slate-700 mb-1">الرقم المدني (12 رقم)</label><input type="text" id="civilId_${idx}" maxlength="12" oninput="this.value=this.value.replace(/[^0-9]/g,''); toggleSmartAttachments(${idx})" onblur="handleVisitorLookup(${idx},'civil')" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
+        <div><label class="block text-xs font-bold text-slate-700 mb-1">رقم الجواز (للزوار الأجانب)</label><input type="text" id="passportNo_${idx}" oninput="toggleSmartAttachments(${idx})" onblur="handleVisitorLookup(${idx},'passport')" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
+      </div>
+      <div class="grid md:grid-cols-3 gap-4">
+        <div><label class="block text-xs font-bold text-slate-700 mb-1">المسمى الوظيفي *</label><input type="text" id="jobTitle_${idx}" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
+        <div><label class="block text-xs font-bold text-slate-700 mb-1">الجنسية *</label><input type="text" id="nationality_${idx}" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
+        <div><label class="block text-xs font-bold text-slate-700 mb-1">رقم السيارة</label><input type="text" id="carPlate_${idx}" oninput="toggleSmartAttachments(${idx})" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
+      </div>
+      <div id="civilAttachBox_${idx}" class="hidden bg-[#f4fafa] p-3 rounded-xl border border-[#18b4ba] flex items-center justify-between gap-4">
+        <div class="flex-grow">
+          ${createDualAttachHTML(`idCardFile_${idx}`, "صورة البطاقة المدنية (أو لقطة شاشة من هويتي) *", "image/*", `handleIdCardUpload(event, ${idx})`)}
+          <div id="aiStatus_${idx}" class="text-[11px] font-bold text-teal-700 mt-1"></div>
+        </div>
+        <img id="aiPhotoPreview_${idx}" class="hidden w-14 h-16 object-contain rounded-lg border-2 border-[#0d8a92] bg-white" alt="صورة البطاقة" />
+      </div>
+      <div id="passportAttachBox_${idx}" class="hidden grid md:grid-cols-2 gap-4 bg-amber-50/70 p-3 rounded-xl border border-amber-200">
+        ${createDualAttachHTML(`passportFile_${idx}`, "صورة الجواز *", "image/*,.pdf", `markFileSelected('passportFile_${idx}')`)}
+        ${createDualAttachHTML(`visaFile_${idx}`, "صورة الفيزا / سمة الدخول", "image/*,.pdf", `markFileSelected('visaFile_${idx}')`)}
+      </div>
+      <div id="carAttachBox_${idx}" class="hidden grid md:grid-cols-2 gap-4 bg-indigo-50/60 p-3 rounded-xl border border-indigo-200">
+        ${createDualAttachHTML(`carRegFile_${idx}`, "دفتر السيارة *", "image/*,.pdf", `markFileSelected('carRegFile_${idx}')`)}
+        ${createDualAttachHTML(`licenseFile_${idx}`, "رخصة القيادة *", "image/*,.pdf", `markFileSelected('licenseFile_${idx}')`)}
+      </div>
+      <input type="hidden" id="idCardBase64_${idx}" /><input type="hidden" id="aiPhotoBase64_${idx}" /><input type="hidden" id="isRenewal_${idx}" value="false" />
+    </div>
+  `;
+  document.getElementById("visitorsContainer").insertAdjacentHTML("beforeend", html);
+}
+
+function addMaterialCard() {
+  materialCounter++;
+  const idx = materialCounter;
+  const html = `
+    <div id="materialCard_${idx}" class="border border-[#c5dedd] rounded-2xl p-5 bg-white space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+        <span class="font-extrabold text-[#094e52] text-sm">مادة / معدة #${idx}</span>
+        ${idx > 1 ? `<button type="button" onclick="document.getElementById('materialCard_${idx}').remove()" class="text-rose-600 text-xs font-bold">✕ حذف</button>` : ""}
+      </div>
+      <div class="grid md:grid-cols-3 gap-4">
+        <div><label class="block text-xs font-bold text-slate-700 mb-1">اسم المادة / المعدة *</label><input type="text" id="matName_${idx}" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
+        <div><label class="block text-xs font-bold text-slate-700 mb-1">الرقم التسلسلي *</label><input type="text" id="matSerial_${idx}" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
+        <div><label class="block text-xs font-bold text-slate-700 mb-1">الكمية *</label><input type="number" id="matQty_${idx}" min="1" value="1" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
+      </div>
+      <div class="grid md:grid-cols-3 gap-4">
+        <div><label class="block text-xs font-bold text-slate-700 mb-1">صفة المواد</label><select id="matOwner_${idx}" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white"><option value="مواد خاصة بالشركة">مواد خاصة بالشركة</option><option value="مواد خاصة بالوزارة">مواد خاصة بالوزارة</option></select></div>
+        <div><label class="block text-xs font-bold text-slate-700 mb-1">الحركة</label><select id="matMove_${idx}" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white"><option value="دخول - IN">دخول - IN</option><option value="خروج - OUT">خروج - OUT</option></select></div>
+        <div><label class="block text-xs font-bold text-slate-700 mb-1">اسم المرافق *</label><input type="text" id="matEscortName_${idx}" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
+      </div>
+      <div class="grid md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">الرقم المدني للمرافق *</label>
+          <input type="text" id="matEscortId_${idx}" maxlength="12" oninput="this.value=this.value.replace(/[^0-9]/g,'')" onblur="checkMaterialEscortPermit(${idx})" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+          <div id="escortStatus_${idx}" class="text-xs font-bold mt-1"></div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">رقم سيارة المرافق</label>
+          <input type="text" id="matEscortCar_${idx}" oninput="toggleMaterialCarAttach(${idx})" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+        </div>
+      </div>
+      <div id="matCarAttachBox_${idx}" class="hidden grid md:grid-cols-2 gap-4 bg-indigo-50/60 p-3 rounded-xl border border-indigo-200">
+        ${createDualAttachHTML(`matCarRegFile_${idx}`, "دفتر السيارة *", "image/*,.pdf", `markFileSelected('matCarRegFile_${idx}')`)}
+        ${createDualAttachHTML(`matLicenseFile_${idx}`, "رخصة القيادة *", "image/*,.pdf", `markFileSelected('matLicenseFile_${idx}')`)}
+      </div>
+      <div class="bg-[#f4fafa] p-3 rounded-xl border border-[#18b4ba]">
+        ${createDualAttachHTML(`matPhotoFile_${idx}`, "صورة المواد / المعدات *", "image/*", `markFileSelected('matPhotoFile_${idx}')`)}
+      </div>
+    </div>
+  `;
+  document.getElementById("materialsContainer").insertAdjacentHTML("beforeend", html);
+}
+
+function toggleSmartAttachments(idx) {
+  const hasCivil = document.getElementById(`civilId_${idx}`)?.value.trim().length > 0;
+  const hasPassport = document.getElementById(`passportNo_${idx}`)?.value.trim().length > 0;
+  const hasCar = document.getElementById(`carPlate_${idx}`)?.value.trim().length > 0;
+
+  document.getElementById(`civilAttachBox_${idx}`)?.classList.toggle("hidden", !hasCivil);
+  document.getElementById(`passportAttachBox_${idx}`)?.classList.toggle("hidden", !hasPassport);
+  document.getElementById(`carAttachBox_${idx}`)?.classList.toggle("hidden", !hasCar);
+}
+
+function toggleMaterialCarAttach(idx) {
+  const hasCar = document.getElementById(`matEscortCar_${idx}`)?.value.trim().length > 0;
+  document.getElementById(`matCarAttachBox_${idx}`)?.classList.toggle("hidden", !hasCar);
+}
+
+async function checkMaterialEscortPermit(idx) {
+  const permitType = document.getElementById("permitTypeSelect").value;
+  if (permitType !== "مواد") return;
+
+  const idVal = document.getElementById(`matEscortId_${idx}`).value.trim();
+  const statusEl = document.getElementById(`escortStatus_${idx}`);
+  if (!idVal) { statusEl.innerHTML = ""; return; }
+
+  statusEl.className = "text-xs font-bold mt-1 text-slate-500";
+  statusEl.textContent = "⏳ جاري التحقق من سريان تصريح الدخول...";
+
+  try {
+    const res = await GatePassAPI.queryPermit(idVal);
+    const today = getTodayISO();
+    const validPermit = (res.permits || []).find(p =>
+      p.status === "معتمد من الأمن والسلامة" &&
+      formatCleanDate(p.dateTo) >= today
+    );
+
+    if (validPermit) {
+      escortValidityMap[idx] = true;
+      statusEl.className = "text-xs font-bold mt-1 text-emerald-700";
+      statusEl.textContent = `✓ لديه تصريح دخول ساري (رقم: ${validPermit.gatePassNo || "-"} حتى ${formatCleanDate(validPermit.dateTo)})`;
+    } else {
+      escortValidityMap[idx] = false;
+      statusEl.className = "text-xs font-bold mt-1 text-rose-700";
+      statusEl.textContent = "⚠️ لا يوجد تصريح دخول ساري لهذا الرقم. يرجى اختيار (تصريح أفراد ومواد معاً).";
+    }
+  } catch (e) {
+    escortValidityMap[idx] = false;
+    statusEl.className = "text-xs font-bold mt-1 text-amber-700";
+    statusEl.textContent = "تعذر التحقق حالياً.";
+  }
+}
+
+function handleIdCardUpload(event, idx) {
+  const file = event.target?.files?.[0] || document.getElementById(`idCardFile_${idx}`)?.files?.[0];
+  if (!file) return;
+  markFileSelected(`idCardFile_${idx}`);
+  const previewEl = document.getElementById(`aiPhotoPreview_${idx}`);
+  const statusEl = document.getElementById(`aiStatus_${idx}`);
+  const reader = new FileReader();
+  reader.onload = function (e) {
+    const rawBase64 = e.target.result;
+    document.getElementById(`idCardBase64_${idx}`).value = rawBase64;
+    document.getElementById(`aiPhotoBase64_${idx}`).value = rawBase64;
+    if (previewEl) { previewEl.src = rawBase64; previewEl.classList.remove("hidden"); }
+    if (statusEl) statusEl.textContent = "✅ تم إرفاق الصورة بوضوحها الكامل";
+  };
+  reader.readAsDataURL(file);
+}
+
+async function handleVisitorLookup(idx, source) {
+  const idVal = source === "civil" ? document.getElementById(`civilId_${idx}`).value.trim() : document.getElementById(`passportNo_${idx}`).value.trim();
+  if (!idVal) return;
+  const badge = document.getElementById(`visitBadge_${idx}`);
+  badge.classList.remove("hidden");
+  badge.className = "text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-600";
+  badge.textContent = "جاري الفحص...";
+  try {
+    const res = await GatePassAPI.checkVisitor(idVal);
+    if (res.status === "found" && res.visitor) {
+      const v = res.visitor;
+      document.getElementById(`isRenewal_${idx}`).value = "true";
+      if (v.civilId) document.getElementById(`civilId_${idx}`).value = v.civilId;
+      if (v.passportNo) document.getElementById(`passportNo_${idx}`).value = v.passportNo;
+      document.getElementById(`fullName_${idx}`).value = v.fullName || "";
+      document.getElementById(`nationality_${idx}`).value = v.nationality || "";
+      document.getElementById(`jobTitle_${idx}`).value = v.jobTitle || "";
+      if (v.carPlate) document.getElementById(`carPlate_${idx}`).value = v.carPlate;
+      badge.className = "text-xs font-bold px-3 py-1 rounded-full bg-sky-100 text-sky-800";
+      badge.textContent = `🔄 تجديد (زيارة سابقة: ${v.totalVisits})`;
+    } else {
+      document.getElementById(`isRenewal_${idx}`).value = "false";
+      badge.className = "text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800";
+      badge.textContent = "🆕 جديد";
+    }
+    toggleSmartAttachments(idx);
+  } catch (e) { badge.classList.add("hidden"); }
+}
+
+function fileToBase64(input) {
+  return new Promise(resolve => {
+    const file = input?.files?.[0];
+    if (!file) return resolve("");
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.readAsDataURL(file);
+  });
+}
+
+function showSuccessModal(msg) {
+  document.getElementById("successModalMsg").textContent = msg;
+  document.getElementById("successModal").classList.remove("hidden");
+}
+function closeSuccessModal() {
+  document.getElementById("successModal").classList.add("hidden");
+  showSection("homeSection");
+}
+
+async function handlePermitSubmit(event) {
+  event.preventDefault();
+  const phoneVal = document.getElementById("phone").value.trim();
+  if (!/^[0-9]{8}$/.test(phoneVal)) return alert("⚠️ رقم الهاتف يجب أن يكون 8 أرقام فقط.");
+
+  const today = getTodayISO();
+  const dateFromVal = document.getElementById("dateFrom").value;
+  const dateToVal = document.getElementById("dateTo").value;
+  if (!dateFromVal || !dateToVal) return alert("⚠️ يرجى تحديد تاريخ بداية ونهاية التصريح.");
+  if (dateFromVal < today) return alert("⚠️ لا يمكن إنشاء تصريح بتاريخ قديم قبل اليوم.");
+  if (dateToVal < dateFromVal) return alert("⚠️ تاريخ (إلى) يجب أن يكون بعد أو مساوياً لتاريخ (من).");
+
+  const permitType = document.getElementById("permitTypeSelect").value;
+  const entityType = document.getElementById("entityTypeSelect").value;
+  const ministryEntityVal = document.getElementById("ministryEntity").value.trim();
+  const companyNameVal = document.getElementById("companyName").value.trim();
+  const visitors = [], materialsList = [];
+
+  if (permitType !== "أفراد") {
+    for (const mc of document.querySelectorAll("[id^='materialCard_']")) {
+      const idx = mc.id.split("_")[1];
+      const name = document.getElementById(`matName_${idx}`).value.trim();
+      const matFile = document.getElementById(`matPhotoFile_${idx}`);
+      const escortCar = document.getElementById(`matEscortCar_${idx}`).value.trim();
+      if (!name) continue;
+
+      if (permitType === "مواد" && escortValidityMap[idx] === false) {
+        return alert("⚠️ المرافق ليس لديه تصريح دخول ساري. يرجى تحويل نوع التصريح إلى (تصريح أفراد ومواد معاً).");
+      }
+      if (!matFile?.files?.length) return alert(`⚠️ يرجى إرفاق أو تصوير صورة المادة (${name}) أولاً.`);
+      if (escortCar) {
+        const regF = document.getElementById(`matCarRegFile_${idx}`);
+        const licF = document.getElementById(`matLicenseFile_${idx}`);
+        if (!regF?.files?.length || !licF?.files?.length) {
+          return alert(`⚠️ عند إدخال رقم سيارة المرافق، يجب إرفاق دفتر السيارة ورخصة القيادة.`);
+        }
+      }
+
+      materialsList.push({
+        name, serial: document.getElementById(`matSerial_${idx}`).value.trim(),
+        qty: document.getElementById(`matQty_${idx}`).value, owner: document.getElementById(`matOwner_${idx}`).value,
+        move: document.getElementById(`matMove_${idx}`).value, escortName: document.getElementById(`matEscortName_${idx}`).value.trim(),
+        escortId: document.getElementById(`matEscortId_${idx}`).value.trim(), escortCar,
+        imageBase64: await fileToBase64(matFile),
+        carRegBase64: escortCar ? await fileToBase64(document.getElementById(`matCarRegFile_${idx}`)) : "",
+        licenseBase64: escortCar ? await fileToBase64(document.getElementById(`matLicenseFile_${idx}`)) : ""
+      });
+    }
+  }
+
+  const btn = document.getElementById("submitPermitBtn");
+  btn.disabled = true; btn.textContent = "⏳ جاري الإرسال...";
+  try {
+    if (permitType !== "مواد") {
+      for (const card of document.querySelectorAll("[id^='visitorCard_']")) {
+        const idx = card.id.split("_")[1];
+        const civilId = document.getElementById(`civilId_${idx}`).value.trim();
+        const passportNo = document.getElementById(`passportNo_${idx}`).value.trim();
+        if (!civilId && !passportNo) continue;
+        visitors.push({
+          civilId, passportNo,
+          fullName: document.getElementById(`fullName_${idx}`).value.trim(),
+          nationality: document.getElementById(`nationality_${idx}`).value.trim(),
+          jobTitle: document.getElementById(`jobTitle_${idx}`).value.trim(),
+          carPlate: document.getElementById(`carPlate_${idx}`).value.trim(),
+          idCardBase64: document.getElementById(`idCardBase64_${idx}`).value,
+          photoBase64: document.getElementById(`aiPhotoBase64_${idx}`).value,
+          passportBase64: await fileToBase64(document.getElementById(`passportFile_${idx}`)),
+          visaBase64: await fileToBase64(document.getElementById(`visaFile_${idx}`)),
+          carRegBase64: await fileToBase64(document.getElementById(`carRegFile_${idx}`)),
+          licenseBase64: await fileToBase64(document.getElementById(`licenseFile_${idx}`))
+        });
+      }
+    }
+
+    if (permitType === "مواد" && visitors.length === 0 && materialsList.length > 0) {
+      visitors.push({
+        civilId: materialsList[0].escortId, fullName: materialsList[0].escortName,
+        jobTitle: "مرافق مواد", nationality: "-", carPlate: materialsList[0].escortCar,
+        idCardBase64: materialsList[0].imageBase64 || "",
+        carRegBase64: materialsList[0].carRegBase64 || "",
+        licenseBase64: materialsList[0].licenseBase64 || ""
+      });
+    }
+
+    const matsForSheet = materialsList.map(({ imageBase64, carRegBase64, licenseBase64, ...rest }) => rest);
+    const res = await GatePassAPI.submitRequest({
+      entityType, permitType, department: document.getElementById("departmentSelect").value,
+      companyName: entityType === "company" ? companyNameVal : ministryEntityVal,
+      contractNo: document.getElementById("contractNo").value.trim(),
+      contractEnd: document.getElementById("contractEnd").value,
+      ministryEntity: ministryEntityVal, engineerName: document.getElementById("engineerName").value.trim(),
+      phone: phoneVal, dateFrom: dateFromVal, dateTo: dateToVal,
+      purpose: document.getElementById("purpose").value.trim(),
+      materialsDesc: JSON.stringify(matsForSheet), visitors
+    });
+
+    if (res.status === "success") {
+      document.getElementById("permitForm").reset();
+      document.getElementById("visitorsContainer").innerHTML = "";
+      document.getElementById("materialsContainer").innerHTML = "";
+      visitorCounter = 0; materialCounter = 0; escortValidityMap = {};
+      showSuccessModal("تم إرسال طلب التصريح بنجاح، وسوف يقوم القسم المختص بالمراجعة والاعتماد.");
+    } else alert("حدث خطأ: " + res.message);
+  } catch (err) {
+    alert("تعذر الاتصال بقاعدة البيانات: " + err.message);
+  } finally {
+    btn.disabled = false; btn.textContent = currentLang === "en" ? "Submit Request for Approval" : "إرسال الطلب للمراجعة والاعتماد";
+  }
+  function formatCleanDate(dateStr) { return dateStr ? String(dateStr).split("T")[0] : "-"; }
+function getDirectDriveImage(url) {
+  if (!url) return "";
+  const m = String(url).match(/id=([^&]+)/);
+  return m && m[1] ? `https://drive.google.com/thumbnail?id=${m[1]}&sz=w1000` : url;
+}
+function getQrImageUrl(textData, size = 110) {
+  return `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&data=${encodeURIComponent(textData)}`;
+}
+function sharePermitLink(id) {
+  const url = `${window.location.href.split("?")[0]}?query=${encodeURIComponent(id)}`;
+  navigator.clipboard.writeText(url).then(() => alert(currentLang === "en" ? "✅ Smart permit link copied!" : "✅ تم نسخ رابط التصريح الذكي!"));
+}
+
+function quickQueryFromHome() {
+  const val = document.getElementById("homeQuickQueryInput").value.trim();
+  if (!val) return alert("يرجى إدخال الرقم المدني أو رقم الجواز.");
+  document.getElementById("querySearchInput").value = val;
+  showSection("querySection");
+  executePermitQuery();
+}
+
+async function executePermitQuery() {
+  const id = document.getElementById("querySearchInput").value.trim();
+  if (!id) return alert("يرجى إدخال الرقم المدني أو رقم الجواز.");
+  const container = document.getElementById("queryResultsContainer");
+  container.innerHTML = `<div class="soft-card p-6 text-center font-bold text-slate-500">⏳ جاري التحقق من حالة التصريح...</div>`;
+
+  try {
+    const res = await GatePassAPI.queryPermit(id);
+    if (res.status !== "success" || !res.permits?.length) {
+      container.innerHTML = `<div class="soft-card p-6 text-center font-bold text-rose-600">❌ لا توجد تصاريح مسجلة لهذا الرقم.</div>`;
+      return;
+    }
+
+    const today = getTodayISO();
+    const activePermits = res.permits.filter(p => formatCleanDate(p.dateTo) >= today);
+    const p = activePermits.length > 0 ? activePermits[0] : res.permits[0];
+
+    container.innerHTML = "";
+    const baseUrl = window.location.href.split("?")[0];
+    const dFrom = formatCleanDate(p.dateFrom), dTo = formatCleanDate(p.dateTo);
+    const isExpired = dTo !== "-" && dTo < today;
+    const isSafetyApproved = p.status === "معتمد من الأمن والسلامة";
+    const isActiveValid = isSafetyApproved && !isExpired;
+    const bannerBg = isActiveValid ? "bg-[#0d8a92]" : "bg-rose-600";
+    const bannerTitle = isActiveValid
+      ? "✓ تصريح ساري ومعتمد من الأمن والسلامة"
+      : (isExpired ? "✕ هذا التصريح غير ساري - منتهي الصلاحية" : `الحالة: ${p.status}`);
+    const photoSrc = getDirectDriveImage(p.visitor?.photoUrl || p.visitor?.idCardUrl);
+    const qrSrc = getQrImageUrl(`${baseUrl}?query=${encodeURIComponent(id)}`, 120);
+    const entityText = p.entityType === "وزارة" ? `وزارة الكهرباء والماء (${p.companyName || p.entityDetail})` : (p.companyName || p.entityDetail);
+
+    container.insertAdjacentHTML("beforeend", `
+      <div class="max-w-md mx-auto soft-card overflow-hidden border-2 ${isActiveValid ? "border-[#0d8a92]" : "border-rose-600"}">
+        <div class="${bannerBg} text-white text-center py-4 px-5">
+          <div class="text-base font-black">${bannerTitle}</div>
+          <div class="text-xs font-bold mt-1">رقم التصريح: ${p.gatePassNo || "قيد الاعتماد"}</div>
+        </div>
+        <div class="p-6 space-y-4 bg-white text-center">
+          ${photoSrc ? `<img src="${photoSrc}" class="w-40 h-28 object-contain mx-auto rounded-2xl bg-slate-50 border border-slate-200 p-1" alt="صورة المرفق" />` : ""}
+          <div class="space-y-1">
+            <div class="text-xl font-black text-slate-900">${p.visitor?.fullName || id}</div>
+            <div class="text-sm font-bold text-slate-600">${p.visitor?.civilId || p.visitor?.passportNo || id}</div>
+            <div class="text-xs font-bold text-slate-500">${p.visitor?.jobTitle || ""} — ${entityText}</div>
+            ${p.visitor?.carPlate ? `<div class="text-xs font-bold text-indigo-700">سيارة: ${p.visitor.carPlate}</div>` : ""}
+            <div class="text-xs font-extrabold ${isActiveValid ? "text-[#094e52]" : "text-rose-700"} pt-1">📅 من ${dFrom} إلى ${dTo}</div>
+          </div>
+          ${isSafetyApproved
+            ? `<img src="${qrSrc}" class="w-28 h-28 mx-auto p-1 border border-slate-200 rounded-xl bg-white" alt="QR" />`
+            : `<div class="text-xs font-bold text-slate-400 p-3 border border-dashed rounded-xl">الباركود يصدر بعد اعتماد الأمن والسلامة فقط</div>`}
+          <div class="grid ${isSafetyApproved ? "grid-cols-2" : "grid-cols-1"} gap-2 pt-2">
+            ${isSafetyApproved ? `<button onclick="sharePermitLink('${id}')" class="btn-teal py-2.5 rounded-full text-xs">🔗 مشاركة</button>` : ""}
+            <button onclick='printOfficialPermitWindow(${JSON.stringify(p).replace(/'/g, "&#39;")})' class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold py-2.5 rounded-full text-xs">عرض الاستمارة الرسمية (A4)</button>
+          </div>
+        </div>
+      </div>
+    `);
+  } catch (err) {
+    container.innerHTML = `<div class="soft-card p-6 text-center font-bold text-rose-600">⚠️ تعذر الاتصال بقاعدة البيانات: ${err.message}</div>`;
+  }
+}
+
+async function openVisitorHistoryModal(visitorId, visitorName) {
+  document.getElementById("historyModalTitle").textContent = `التصاريح السابقة: ${visitorName || visitorId}`;
+  const content = document.getElementById("historyModalContent");
+  content.innerHTML = `<div class="p-4 text-center text-slate-500 font-bold">⏳ جاري جلب التصاريح السابقة...</div>`;
+  document.getElementById("historyModal").classList.remove("hidden");
+
+  try {
+    const res = await GatePassAPI.queryPermit(visitorId);
+    const list = res.permits || [];
+    if (!list.length) {
+      content.innerHTML = `<div class="p-4 text-center text-slate-400 font-bold">لا توجد تصاريح سابقة مسجلة.</div>`;
+      return;
+    }
+    content.innerHTML = list.map(p => `
+      <div class="border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 bg-slate-50">
+        <div>
+          <div class="font-black text-[#094e52]">${p.gatePassNo || "بدون رقم"} — ${p.permitType}</div>
+          <div class="text-xs font-bold text-slate-600">${p.department} | من ${formatCleanDate(p.dateFrom)} إلى ${formatCleanDate(p.dateTo)}</div>
+          <div class="text-[11px] font-bold text-slate-500">الحالة: ${p.status}</div>
+        </div>
+        <button onclick='printOfficialPermitWindow(${JSON.stringify(p).replace(/'/g, "&#39;")})' class="btn-teal px-3 py-1 rounded-full text-xs">طباعة A4</button>
+      </div>
+    `).join("");
+  } catch (e) {
+    content.innerHTML = `<div class="p-4 text-center text-rose-600 font-bold">تعذر جلب السجل.</div>`;
+  }
+}
+function closeHistoryModal() { document.getElementById("historyModal").classList.add("hidden"); }
+
+async function handleAdminLogin(event) {
+  event.preventDefault();
+  const btn = document.getElementById("loginSubmitBtn");
+  const errBox = document.getElementById("loginErrorBox");
+  errBox.classList.add("hidden");
+  btn.disabled = true; btn.textContent = "⏳ جاري التحقق...";
+  try {
+    const res = await GatePassAPI.login(
+      document.getElementById("loginUsername").value.trim(),
+      document.getElementById("loginPassword").value.trim()
+    );
+    if (res?.status === "success") {
+      currentUser = res.user;
+      document.getElementById("navLoginBtn").classList.add("hidden");
+      document.getElementById("navLogoutBtn").classList.remove("hidden");
+      const badge = document.getElementById("navUserBadge");
+      badge.classList.remove("hidden");
+      badge.textContent = `👤 مستخدم: ${currentUser.department}`;
+      showSection(currentUser.role === "SAFETY" ? "safetyDashboardSection" : "deptDashboardSection");
+      loadDashboardRequests();
+    } else {
+      errBox.textContent = "❌ " + (res?.message || "بيانات الدخول غير صحيحة");
+      errBox.classList.remove("hidden");
+    }
+  } catch (e) {
+    errBox.textContent = "⚠️ تعذر الاتصال: " + e.message;
+    errBox.classList.remove("hidden");
+  } finally {
+    btn.disabled = false; btn.textContent = currentLang === "en" ? "Sign In" : "تسجيل الدخول";
+  }
+}
+
+function logoutUser() {
+  currentUser = null; cachedRequests = [];
+  document.getElementById("navLoginBtn").classList.remove("hidden");
+  document.getElementById("navLogoutBtn").classList.add("hidden");
+  document.getElementById("navUserBadge").classList.add("hidden");
+  showSection("homeSection");
+}
+
+function selectSafetyDeptTab(btn, dept) {
+  selectedSafetyDept = dept;
+  document.querySelectorAll("#safetyDeptTabs .dept-tab").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  filterDashboardTable();
+}
+
+async function loadDashboardRequests() {
+  if (!currentUser) return;
+  const isSafety = currentUser.role === "SAFETY";
+  const tbody = document.getElementById(isSafety ? "safetyTableBody" : "deptTableBody");
+  tbody.innerHTML = `<tr><td colspan="9" class="p-6 text-center font-bold text-slate-500">⏳ جاري التحميل...</td></tr>`;
+  try {
+    const res = await GatePassAPI.getRequests(currentUser.role, currentUser.department);
+    cachedRequests = res.requests || [];
+    updateDashboardStats();
+    filterDashboardTable();
+  } catch (e) {
+    tbody.innerHTML = `<tr><td colspan="9" class="p-6 text-center font-bold text-rose-600">⚠️ تعذر جلب البيانات: ${e.message}</td></tr>`;
+  }
+}
+
+function updateDashboardStats() {
+  const isSafety = currentUser.role === "SAFETY";
+  if (!isSafety) {
+    document.getElementById("deptStatTotal").textContent = cachedRequests.length;
+    document.getElementById("deptStatApproved").textContent = cachedRequests.filter(r => r.status.includes("معتمد")).length;
+    document.getElementById("deptStatPending").textContent = cachedRequests.filter(r => r.status === "قيد المراجعة").length;
+    document.getElementById("deptStatRejected").textContent = cachedRequests.filter(r => r.status.includes("مرفوض")).length;
+  } else {
+    const approvedCount = cachedRequests.filter(r => r.status === "معتمد من الأمن والسلامة").length;
+    const attendedCount = cachedRequests.filter(r => r.attendance === "حضر").length;
+    document.getElementById("safetyStatTotal").textContent = cachedRequests.length;
+    document.getElementById("safetyStatApproved").textContent = approvedCount;
+    document.getElementById("safetyStatPending").textContent = cachedRequests.filter(r => r.status !== "معتمد من الأمن والسلامة").length;
+    document.getElementById("safetyStatAttended").textContent = `${attendedCount} / ${approvedCount}`;
+  }
+}
+
+function filterDashboardTable() {
+  const isSafety = currentUser.role === "SAFETY";
+  const query = document.getElementById(isSafety ? "safetySearchInput" : "deptSearchInput").value.trim().toLowerCase();
+  const statusFilter = document.getElementById(isSafety ? "safetyStatusFilter" : "deptStatusFilter").value;
+
+  const filtered = cachedRequests.filter(r => {
+    if (isSafety && selectedSafetyDept !== "ALL" && r.department !== selectedSafetyDept) return false;
+    const textMatch = !query ||
+      String(r.visitor?.fullName || "").toLowerCase().includes(query) ||
+      String(r.visitorKey || "").toLowerCase().includes(query) ||
+      String(r.gatePassNo || "").toLowerCase().includes(query) ||
+      String(r.companyName || "").toLowerCase().includes(query);
+    let statusMatch = true;
+    if (statusFilter !== "ALL") {
+      if (isSafety && statusFilter === "PENDING") statusMatch = r.status !== "معتمد من الأمن والسلامة";
+      else if (statusFilter === "معتمد") statusMatch = r.status.includes("معتمد");
+      else if (statusFilter === "مرفوض") statusMatch = r.status.includes("مرفوض");
+      else statusMatch = r.status === statusFilter;
+    }
+    return textMatch && statusMatch;
+  });
+  renderDashboardRows(filtered);
+}
+
+function renderDashboardRows(list) {
+  const isSafety = currentUser.role === "SAFETY";
+  const isEn = currentLang === "en";
+  const tbody = document.getElementById(isSafety ? "safetyTableBody" : "deptTableBody");
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="9" class="p-6 text-center font-bold text-slate-400">${isEn ? "No matching requests" : "لا توجد طلبات مطابقة"}</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = "";
+  const baseUrl = window.location.href.split("?")[0];
+
+  list.forEach(r => {
+    const idx = cachedRequests.indexOf(r);
+    const v = r.visitor || {};
+    const passDisplay = r.gatePassNo || (isEn ? "Pending" : "قيد الاعتماد");
+    const isDeptApproved = r.status === "معتمد من المراقبة" || r.status === "معتمد من الأمن والسلامة";
+    const isSafetyApproved = r.status === "معتمد من الأمن والسلامة";
+
+    const visitCount = v.totalVisits || 2;
+    const visitBadge = r.visitType === "تجديد"
+      ? `<button onclick="openVisitorHistoryModal('${r.visitorKey}', '${String(v.fullName || "").replace(/'/g, "")}')" class="inline-flex flex-col items-center justify-center bg-sky-100 hover:bg-sky-200 text-sky-900 px-3 py-1 rounded-xl text-xs font-extrabold cursor-pointer leading-tight">
+           <span>${isEn ? "🔄 Renewal" : "🔄 تجديد"}</span>
+           <span class="font-black text-sm text-center mt-0.5">${visitCount}</span>
+         </button>`
+      : `<span class="bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full text-xs font-bold">${isEn ? "🆕 New" : "🆕 جديد"}</span>`;
+
+    const entityText = r.entityType === "وزارة" ? `وزارة الكهرباء والماء (${r.companyName || r.entityDetail})` : (r.companyName || r.entityDetail);
+    const deptSigBase = SIGNATURE_BASES[r.department] || "sign_electrical";
+    const safetySigBase = SIGNATURE_BASES["مراقبة الأمن والسلامة"];
+
+    if (!isSafety) {
+      const sigCell = isDeptApproved
+        ? `<img src="${deptSigBase}.png" class="h-11 mx-auto object-contain mix-blend-multiply" onerror="tryNextImgInline(this,'${deptSigBase}',1)" alt="Stamp" />`
+        : `<button onclick="openPreviewModal(${idx})" class="btn-teal px-3 py-1 rounded-full text-[11px]">${isEn ? "Dept Approval" : "اعتماد المراقب"}</button>`;
+      const statusBadge = isDeptApproved
+        ? `<span class="bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full text-xs font-extrabold">${isEn ? "Approved" : "معتمد من المراقبة"}</span>`
+        : `<span class="bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full text-xs font-extrabold">${r.status}</span>`;
+
+      tbody.insertAdjacentHTML("beforeend", `
+        <tr class="hover:bg-slate-50">
+          <td class="p-3 font-black">${passDisplay}</td>
+          <td class="p-3 font-extrabold">${v.fullName || "-"}</td>
+          <td class="p-3">${visitBadge}</td>
+          <td class="p-3 text-xs font-bold">${entityText}</td>
+          <td class="p-3 text-xs font-bold">${isEn ? "From" : "من"} ${formatCleanDate(r.dateFrom)} ${isEn ? "to" : "إلى"} ${formatCleanDate(r.dateTo)}</td>
+          <td class="p-3">${statusBadge}</td>
+          <td class="p-3">${sigCell}</td>
+          <td class="p-3 space-x-1 space-x-reverse">
+            <button onclick="openPreviewModal(${idx})" class="btn-teal px-3 py-1 rounded-full text-xs">${isEn ? "View" : "معاينة"}</button>
+            <button onclick='printOfficialPermitWindow(${JSON.stringify(r).replace(/'/g, "&#39;")})' class="bg-slate-100 hover:bg-slate-200 border border-slate-300 px-3 py-1 rounded-full text-xs font-bold">PDF</button>
+          </td>
+        </tr>
+      `);
+    } else {
+      const safetySigCell = isSafetyApproved
+        ? `<img src="${safetySigBase}.png" class="h-11 mx-auto object-contain mix-blend-multiply" onerror="tryNextImgInline(this,'${safetySigBase}',1)" alt="Safety Stamp" />`
+        : `<button onclick="openPreviewModal(${idx})" class="btn-teal px-3 py-1.5 rounded-full text-[11px]">${isEn ? "Safety Approval" : "تم اعتماده من الأمن والسلامة"}</button>`;
+      const qrCell = isSafetyApproved
+        ? `<div class="flex flex-col items-center gap-1"><img src="${getQrImageUrl(`${baseUrl}?query=${encodeURIComponent(r.visitorKey)}`, 56)}" class="w-11 h-11 border rounded" /><button onclick="sharePermitLink('${r.visitorKey}')" class="bg-emerald-50 border border-emerald-200 text-emerald-800 px-2 py-0.5 rounded-full text-[10px] font-bold">${isEn ? "🔗 Share" : "🔗 مشاركة"}</button></div>`
+        : `<span class="text-[10px] font-bold text-slate-400">${isEn ? "After approval" : "يصدر بعد الاعتماد"}</span>`;
+
+      tbody.insertAdjacentHTML("beforeend", `
+        <tr class="hover:bg-slate-50">
+          <td class="p-3 font-black">${passDisplay}</td>
+          <td class="p-3 font-extrabold">${v.fullName || "-"}<br><span class="text-[11px] text-slate-500">${r.visitorKey}</span></td>
+          <td class="p-3">${visitBadge}</td>
+          <td class="p-3 text-xs font-bold">${entityText}<br><span class="text-slate-500">${r.department}</span></td>
+          <td class="p-3 text-xs font-bold">${isEn ? "From" : "من"} ${formatCleanDate(r.dateFrom)} ${isEn ? "to" : "إلى"} ${formatCleanDate(r.dateTo)}</td>
+          <td class="p-3">${safetySigCell}</td>
+          <td class="p-3">${qrCell}</td>
+          <td class="p-3">
+            <select onchange="changeVisitorAttendance('${r.sheetName}', ${r.rowIndex}, this.value)" class="border border-slate-300 rounded-full px-2 py-1 text-[11px] font-bold bg-white">
+              <option value="قيد الانتظار" ${r.attendance === "قيد الانتظار" ? "selected" : ""}>${isEn ? "Pending" : "قيد الانتظار"}</option>
+              <option value="حضر" ${r.attendance === "حضر" ? "selected" : ""}>${isEn ? "✅ Present" : "✅ حضر"}</option>
+              <option value="لم يحضر" ${r.attendance === "لم يحضر" ? "selected" : ""}>${isEn ? "❌ Absent" : "❌ لم يحضر"}</option>
+            </select>
+          </td>
+          <td class="p-3 space-x-1 space-x-reverse">
+            <button onclick="openPreviewModal(${idx})" class="bg-white hover:bg-slate-100 border border-slate-300 px-2.5 py-1 rounded-full text-xs font-bold">${isEn ? "View" : "معاينة"}</button>
+            <button onclick='printOfficialPermitWindow(${JSON.stringify(r).replace(/'/g, "&#39;")})' class="bg-white hover:bg-slate-100 border border-slate-300 px-2.5 py-1 rounded-full text-xs font-bold">${isEn ? "Print A4" : "طباعة A4"}</button>
+          </td>
+        </tr>
+      `);
+    }
+  });
+}
+
+function openPreviewModal(idx) {
+  const r = cachedRequests[idx];
+  const v = r.visitor || {};
+  const entityDisplay = r.entityType === "وزارة" ? `وزارة الكهرباء والماء (${r.companyName || r.entityDetail})` : (r.companyName || r.entityDetail);
+  document.getElementById("previewModalContent").innerHTML = `
+    <div class="grid grid-cols-2 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+      <div><span class="text-slate-500 font-bold">رقم التصريح:</span> <div class="font-black text-[#094e52]">${r.gatePassNo || "قيد الاعتماد"}</div></div>
+      <div><span class="text-slate-500 font-bold">حالة الزائر:</span> <div class="font-black">${r.visitType}</div></div>
+      <div><span class="text-slate-500 font-bold">الاسم:</span> <div class="font-black">${v.fullName || "-"}</div></div>
+      <div><span class="text-slate-500 font-bold">الرقم المدني / الجواز:</span> <div class="font-black">${r.visitorKey}</div></div>
+      <div><span class="text-slate-500 font-bold">المراقبة:</span> <div class="font-bold">${r.department}</div></div>
+      <div><span class="text-slate-500 font-bold">الجهة التابعة:</span> <div class="font-bold">${entityDisplay}</div></div>
+      <div class="col-span-2"><span class="text-slate-500 font-bold">المدة:</span> <span class="font-bold">من ${formatCleanDate(r.dateFrom)} إلى ${formatCleanDate(r.dateTo)}</span></div>
+      <div class="col-span-2"><span class="text-slate-500 font-bold">سبب الزيارة:</span> <span class="font-bold">${r.purpose || "-"}</span></div>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      ${v.idCardUrl ? `<a href="${v.idCardUrl}" target="_blank" class="bg-teal-50 border border-teal-200 text-teal-800 px-3 py-1.5 rounded-xl text-xs font-bold">📎 عرض البطاقة المدنية / المرفق</a>` : ""}
+      ${v.passportUrl ? `<a href="${v.passportUrl}" target="_blank" class="bg-amber-50 border border-amber-200 text-amber-800 px-3 py-1.5 rounded-xl text-xs font-bold">📎 عرض الجواز</a>` : ""}
+      ${v.carRegUrl ? `<a href="${v.carRegUrl}" target="_blank" class="bg-indigo-50 border border-indigo-200 text-indigo-800 px-3 py-1.5 rounded-xl text-xs font-bold">📎 دفتر السيارة</a>` : ""}
+      ${v.driverLicenseUrl ? `<a href="${v.driverLicenseUrl}" target="_blank" class="bg-indigo-50 border border-indigo-200 text-indigo-800 px-3 py-1.5 rounded-xl text-xs font-bold">📎 رخصة القيادة</a>` : ""}
+    </div>
+    <div>
+      <label class="block text-xs font-extrabold text-slate-700 mb-1">تعليق الإدارة / سبب الرفض أو الاستكمال:</label>
+      <textarea id="adminDecisionReason" rows="2" class="w-full border border-slate-300 rounded-xl p-3 text-sm" placeholder="اكتب السبب (إلزامي عند الرفض أو الاستكمال)..."></textarea>
+    </div>
+  `;
+  const isSafety = currentUser.role === "SAFETY";
+  document.getElementById("previewModalFooter").innerHTML = `
+    <button onclick="submitDecision('${r.sheetName}', ${r.rowIndex}, '${isSafety ? "معتمد من الأمن والسلامة" : "معتمد من المراقبة"}', false)" class="btn-teal px-4 py-2 rounded-full text-xs">✓ ${isSafety ? "تم اعتماده من الأمن والسلامة (تفعيل الباركود)" : "اعتماد المراقب وإصدار الرقم"}</button>
+    <button onclick="submitDecision('${r.sheetName}', ${r.rowIndex}, 'مطلوب استكمال', true)" class="bg-sky-600 text-white px-4 py-2 rounded-full text-xs font-bold">↩ طلب استكمال</button>
+    <button onclick="submitDecision('${r.sheetName}', ${r.rowIndex}, 'مرفوض', true)" class="bg-rose-600 text-white px-4 py-2 rounded-full text-xs font-bold">✕ رفض الطلب</button>
+    <button onclick='printOfficialPermitWindow(${JSON.stringify(r).replace(/'/g, "&#39;")})' class="bg-slate-200 text-slate-800 px-4 py-2 rounded-full text-xs font-bold">🖨️ طباعة A4</button>
+  `;
+  document.getElementById("previewModal").classList.remove("hidden");
+}
+
+function closePreviewModal() { document.getElementById("previewModal").classList.add("hidden"); }
+
+async function submitDecision(sheetName, rowIndex, newStatus, requireReason) {
+  const reason = (document.getElementById("adminDecisionReason")?.value || "").trim();
+  if (requireReason && !reason) return alert("⚠️ يرجى كتابة سبب الرفض أو الاستكمال أولاً.");
+  const res = await GatePassAPI.updateStatus(sheetName, rowIndex, reason && requireReason ? `${newStatus}: ${reason}` : newStatus);
+  if (res.status === "success") { closePreviewModal(); await loadDashboardRequests(); }
+}
+
+async function changeVisitorAttendance(sheetName, rowIndex, attendance) {
+  await GatePassAPI.updateAttendance(sheetName, rowIndex, attendance);
+  await loadDashboardRequests();
+}
+
+function exportRequestsToExcel() {
+  if (!cachedRequests.length) return alert("لا توجد بيانات للتصدير");
+  const headers = ["رقم التصريح", "نوع التصريح", "الاسم", "الرقم المدني / الجواز", "جديد/تجديد", "الجهة التابعة", "المراقبة", "رقم التواصل", "من تاريخ", "إلى تاريخ", "الحالة", "حضور البوابة"];
+  const rows = cachedRequests.map(r => [
+    r.gatePassNo || "قيد الاعتماد", r.permitType, r.visitor?.fullName || "", r.visitorKey,
+    r.visitType, r.entityType === "وزارة" ? `وزارة الكهرباء والماء (${r.companyName || r.entityDetail})` : (r.companyName || r.entityDetail),
+    r.department, r.phone, formatCleanDate(r.dateFrom), formatCleanDate(r.dateTo), r.status, r.attendance || "قيد الانتظار"
+  ]);
+  const csv = "\uFEFF" + [headers, ...rows].map(e => e.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+  a.download = `Shuwaikh_Permits_${getTodayISO()}.csv`;
+  a.click();
+}
+
+function printOfficialPermitWindow(p) {
+  const v = p.visitor || {};
+  const dFrom = formatCleanDate(p.dateFrom), dTo = formatCleanDate(p.dateTo);
+  const cEnd = formatCleanDate(p.contractEnd);
+  const createdDate = formatCleanDate(p.createdAt) || getTodayISO();
+  const passNoText = p.gatePassNo || "قيد الاعتماد";
+  const isDeptApproved = p.status === "معتمد من المراقبة" || p.status === "معتمد من الأمن والسلامة";
+  const isSafetyApproved = p.status === "معتمد من الأمن والسلامة";
+  const deptSigBase = SIGNATURE_BASES[p.department] || "sign_electrical";
+  const safetySigBase = SIGNATURE_BASES["مراقبة الأمن والسلامة"];
+
+  const isMinistry = p.entityType === "وزارة";
+  const entityLabel = isMinistry ? "الجهة التابعة (اسم الإدارة):" : "اسم الشركة / الجهة :";
+  const entityVal = isMinistry
+    ? `وزارة الكهرباء والماء (${p.companyName || p.entityDetail || "-"})`
+    : (p.companyName || p.entityDetail || "-");
+
+  let mats = [];
+  try { if (p.materialsDesc?.startsWith("[")) mats = JSON.parse(p.materialsDesc); } catch (e) {}
+
+  const sigFooter = `
+    <div class="footer">
+      <div class="sig-block">
+        <div class="sig-title-underline">مراقب القسم المختص</div>
+        <div class="sig-dept-name">${p.department || ""}</div>
+        <div class="sig-holder">${isDeptApproved ? `<img src="${deptSigBase}.png" class="sig-img" onerror="tryNextImg(this,'${deptSigBase}',1)" />` : ""}</div>
+      </div>
+      <div class="sig-block">
+        <div class="sig-title-underline">رئيس قسم الأمن والسلامة</div>
+        <div class="sig-holder" style="margin-top: 10px;">${isSafetyApproved ? `<img src="${safetySigBase}.png" class="sig-img" onerror="tryNextImg(this,'${safetySigBase}',1)" />` : ""}</div>
+      </div>
+    </div>`;
+
+  let pagesHtml = "";
+  const showPersonnel = p.permitType !== "مواد";
+  const showMaterials = mats.length > 0 || p.permitType === "مواد" || p.permitType === "مواد وأفراد";
+
+  if (showPersonnel) {
+    pagesHtml += `
+      <div class="a4-page">
+        <div>
+          <div class="header">
+            <h2>محطة الشويخ لتوليد القوى الكهربائية وتقطير المياه</h2>
+            <p class="en">SHUWAIKH POWER GENERATION & WATER DESALINATION STATION</p>
+            <p class="sec">قسم الأمن والسلامة</p>
+            <p class="en">SECURITY & SAFETY SECTION</p>
+            <p class="title-ar">طلب تصريح أفراد</p>
+            <p class="title-en">PERSONNEL GATEPASS REQUEST</p>
+          </div>
+          <table class="info-table">
+            <tr><td class="lbl-ar">رقم التصريح</td><td class="val">${passNoText}</td><td class="lbl-en">Gate Pass. NO:</td></tr>
+            <tr><td class="lbl-ar">${entityLabel}</td><td class="val">${entityVal}</td><td class="lbl-en">Department / Company:</td></tr>
+            <tr><td class="lbl-ar">اسم ورقم العقد:</td><td class="val">${p.contractNo || "----"}</td><td class="lbl-en">Cont. NO:</td></tr>
+            <tr><td class="lbl-ar">تاريخ انتهاء العقد:</td><td class="val">${cEnd !== "-" ? cEnd : "----"}</td><td class="lbl-en">Cont. start & End:</td></tr>
+            <tr><td class="lbl-ar">المراقبة / القسم :</td><td class="val">${p.department || "-"}</td><td class="lbl-en">Superintendent:</td></tr>
+            <tr><td class="lbl-ar">التاريخ :</td><td class="val">${createdDate}</td><td class="lbl-en">Date:</td></tr>
+            <tr><td class="lbl-ar">توقيع مهندس الموقع للشركة :</td><td class="val">${p.engineerName || "-"}</td><td class="lbl-en">Site engineer signature:</td></tr>
+            <tr><td class="lbl-ar">مدة التصريح :</td><td class="val">من ${dFrom} إلى ${dTo}</td><td class="lbl-en">Gate Pass Validity:</td></tr>
+            <tr><td class="lbl-ar">سبب الزيارة:</td><td class="val">${p.purpose || "-"}</td><td class="lbl-en">Reason for the visit:</td></tr>
+          </table>
+          <div class="sub-title">أسماء الأفراد<br>PERSONNEL NAMES</div>
+          <table class="data-table">
+            <thead>
+              <tr><th>ت</th><th>الاسم</th><th>المسمى الوظيفي</th><th>الرقم المدني</th><th>الجنسية</th><th>رقم السيارة</th><th>الحالة</th><th>تاريخ الانتهاء التصريح</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td><td>${v.fullName || "-"}</td><td>${v.jobTitle || "-"}</td><td>${v.civilId || v.passportNo || "-"}</td><td>${v.nationality || "-"}</td><td>${v.carPlate || "-"}</td><td>${isSafetyApproved ? "معتمد" : (isDeptApproved ? "معتمد من القسم" : "قيد المراجعة")}</td><td dir="ltr">${dTo}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        ${sigFooter}
+      </div>`;
+  }
+
+  if (showMaterials) {
+    const hasIn = mats.some(m => String(m.move).includes("IN"));
+    const hasOut = mats.some(m => String(m.move).includes("OUT"));
+    const natureText = mats[0]?.owner || "مواد خاصة بالوزارة";
+    pagesHtml += `
+      <div class="a4-page ${showPersonnel ? 'page-break' : ''}">
+        <div>
+          <div class="header">
+            <h2>محطة الشويخ لتوليد القوى الكهربائية وتقطير المياه</h2>
+            <p class="en">SHUWAIKH POWER GENERATION & WATER DESALINATION STATION</p>
+            <p class="sec">قسم الأمن والسلامة</p>
+            <p class="en">SECURITY & SAFETY SECTION</p>
+            <p class="title-ar">طلب تصريح مواد</p>
+            <p class="title-en">MATERIALS GATEPASS REQUEST</p>
+          </div>
+          <table class="info-table">
+            <tr><td class="lbl-ar">رقم التصريح</td><td class="val">${passNoText}</td><td class="lbl-en">Gate Pass. NO:</td></tr>
+            <tr><td class="lbl-ar">${entityLabel}</td><td class="val">${entityVal}</td><td class="lbl-en">Department / Company:</td></tr>
+            <tr><td class="lbl-ar">اسم ورقم العقد:</td><td class="val">${p.contractNo || "----"}</td><td class="lbl-en">Cont. NO:</td></tr>
+            <tr><td class="lbl-ar">تاريخ انتهاء العقد:</td><td class="val">${cEnd !== "-" ? cEnd : "----"}</td><td class="lbl-en">Cont. start & End:</td></tr>
+            <tr><td class="lbl-ar">المراقبة / القسم :</td><td class="val">${p.department || "-"}</td><td class="lbl-en">Superintendent:</td></tr>
+            <tr><td class="lbl-ar">التاريخ :</td><td class="val">${createdDate}</td><td class="lbl-en">Date:</td></tr>
+            <tr><td class="lbl-ar">توقيع مهندس الموقع للشركة :</td><td class="val">${p.engineerName || "-"}</td><td class="lbl-en">Site engineer signature:</td></tr>
+            <tr><td class="lbl-ar">مدة التصريح :</td><td class="val">من ${dFrom} إلى ${dTo}</td><td class="lbl-en">Gate Pass Validity:</td></tr>
+            <tr><td class="lbl-ar">الغرض من الدخول:</td><td class="val">${p.purpose || "-"}</td><td class="lbl-en">Purpose of entry:</td></tr>
+          </table>
+          <div class="sub-title">قائمة المواد<br>MATERIALS LIST</div>
+          <table class="data-table" style="margin-bottom:6px;">
+            <tr><td style="width:55%; font-weight:bold;">صفة المواد (${natureText})</td><td style="width:20%; font-weight:bold;">${hasIn ? "✓" : ""}</td><td style="width:25%; font-weight:bold;">دخول - IN</td></tr>
+            <tr><td></td><td style="font-weight:bold;">${hasOut ? "✓" : ""}</td><td style="font-weight:bold;">خروج - OUT</td></tr>
+          </table>
+          <table class="data-table">
+            <thead>
+              <tr><th rowspan="2">رقم</th><th rowspan="2">اسم المادة</th><th rowspan="2">الكمية</th><th colspan="3">بيانات المرافقين</th></tr>
+              <tr><th>الاسم</th><th>الرقم المدني</th><th>رقم السيارة</th></tr>
+            </thead>
+            <tbody>
+              ${mats.length ? mats.map((m, i) => `<tr><td>${i + 1}</td><td>${m.name || "-"} ${m.serial ? `(S/N: ${m.serial})` : ""}</td><td>${m.qty || 1}</td><td>${m.escortName || "-"}</td><td>${m.escortId || "-"}</td><td>${m.escortCar || "-"}</td></tr>`).join("") : `<tr><td colspan="6">لا توجد مواد مسجلة</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+        ${sigFooter}
+      </div>`;
+  }
+
+  const attachSrc = getDirectDriveImage(v.idCardUrl || v.passportUrl);
+  if (attachSrc) {
+    pagesHtml += `<div class="a4-page page-break image-only-page"><img src="${attachSrc}" alt="المرفقات" /></div>`;
+  }
+
+  const w = window.open("", "_blank", "width=950,height=950");
+  w.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>تصريح ${passNoText}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+      @page { size: A4 portrait; margin: 10mm; }
+      * { box-sizing: border-box; }
+      body { font-family: 'Cairo', sans-serif; margin: 0; padding: 15px 0; color: #000; background: #f1f5f9; }
+      .a4-page { width: 190mm; min-height: 274mm; margin: 0 auto 12mm auto; border: 2px solid #000; padding: 12mm; display: flex; flex-direction: column; justify-content: space-between; background: #fff; }
+      .header { text-align: center; margin-bottom: 10px; }
+      .header h2 { margin: 0; font-size: 16px; font-weight: 800; }
+      .header p { margin: 1px 0; font-weight: 700; }
+      .header .en { font-size: 10px; letter-spacing: 0.3px; }
+      .header .sec { font-size: 11.5px; margin-top: 3px; }
+      .header .title-ar { font-size: 13px; font-weight: 800; margin-top: 5px; }
+      .header .title-en { font-size: 11px; font-weight: 800; }
+      table { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
+      .info-table td { border: 1px solid #000; padding: 4px 6px; font-size: 11px; }
+      .lbl-ar { font-weight: 800; text-align: right; width: 28%; }
+      .val { font-weight: 700; text-align: center; width: 44%; }
+      .lbl-en { font-weight: 800; text-align: left; width: 28%; direction: ltr; }
+      .sub-title { text-align: center; font-weight: 800; font-size: 12px; margin: 10px 0 6px; line-height: 1.4; }
+      .data-table td, .data-table th { border: 1px solid #000; padding: 5px; font-size: 11px; text-align: center; }
+      .data-table th { background: #f1f5f9; font-weight: 800; }
+      .footer { display: flex; justify-content: space-between; align-items: flex-start; gap: 40px; margin-top: auto; padding: 20px 25px 5px; }
+      .sig-block { text-align: center; width: 45%; }
+      .sig-title-underline { font-weight: 800; font-size: 12.5px; border-bottom: 1.5px solid #000; padding-bottom: 2px; display: inline-block; }
+      .sig-dept-name { font-weight: 800; font-size: 12px; margin: 6px 0 4px; color: #0f172a; }
+      .sig-holder { min-height: 60px; display: flex; align-items: flex-start; justify-content: center; margin-top: 2px; }
+      .sig-img { max-height: 70px; max-width: 170px; object-fit: contain; mix-blend-mode: multiply; }
+      .image-only-page { justify-content: center; align-items: center; }
+      .image-only-page img { max-width: 100%; max-height: 245mm; object-fit: contain; display: block; margin: 0 auto; }
+      .page-break { page-break-before: always; }
+      .no-print { text-align: center; margin-bottom: 12px; }
+      @media print { body { margin: 0; padding: 0; background: #fff; } .a4-page { margin: 0 auto; page-break-inside: avoid; } .no-print { display: none; } }
+    </style></head><body>
+    <div class="no-print"><button onclick="window.print()" style="background:linear-gradient(135deg,#18b4ba,#094e52);color:#fff;border:none;padding:10px 26px;border-radius:999px;font-family:'Cairo';font-weight:bold;cursor:pointer;">🖨️ طباعة / حفظ PDF</button></div>
+    ${pagesHtml}
+    <script>const exts=["png","jpg","jpeg","webp"];function tryNextImg(el,base,idx){if(idx>=exts.length){el.style.display="none";return;}el.onerror=function(){tryNextImg(el,base,idx+1);};el.src=base+"."+exts[idx];}window.onload=function(){setTimeout(function(){window.print();},900);};<\/script>
+    </body></html>`);
+  w.document.close();
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  setupDateConstraints();
+  const q = new URLSearchParams(window.location.search).get("query");
+  if (q) { document.getElementById("querySearchInput").value = q; showSection("querySection"); executePermitQuery(); }
+});
+}
