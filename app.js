@@ -572,6 +572,7 @@ function quickQueryFromHome() {
   executePermitQuery();
 }
 
+// الاستعلام يعرض آخر تصريح فعّال (ساري التاريخ) فقط
 async function executePermitQuery() {
   const id = document.getElementById("querySearchInput").value.trim();
   if (!id) return alert("يرجى إدخال الرقم المدني أو رقم الجواز.");
@@ -633,6 +634,7 @@ async function executePermitQuery() {
   }
 }
 
+// نافذة عرض جميع التصاريح السابقة عند الضغط على شارة (تجديد)
 async function openVisitorHistoryModal(visitorId, visitorName) {
   document.getElementById("historyModalTitle").textContent = `التصاريح السابقة: ${visitorName || visitorId}`;
   const content = document.getElementById("historyModalContent");
@@ -669,6 +671,9 @@ async function handleAdminLogin(event) {
   errBox.classList.add("hidden");
   btn.disabled = true; btn.textContent = "⏳ جاري التحقق...";
   try {
+    if (typeof GatePassAPI === "undefined") {
+      throw new Error("ملف api.js غير محمّل أو غير مربوط بشكل صحيح");
+    }
     const res = await GatePassAPI.login(
       document.getElementById("loginUsername").value.trim(),
       document.getElementById("loginPassword").value.trim()
@@ -724,6 +729,7 @@ async function loadDashboardRequests() {
   }
 }
 
+// التعديل الجديد: حساب (حضور البوابة اليوم) فعلياً فقط حسب تاريخ اليوم
 function updateDashboardStats() {
   const isSafety = currentUser.role === "SAFETY";
   if (!isSafety) {
@@ -732,12 +738,18 @@ function updateDashboardStats() {
     document.getElementById("deptStatPending").textContent = cachedRequests.filter(r => r.status === "قيد المراجعة").length;
     document.getElementById("deptStatRejected").textContent = cachedRequests.filter(r => r.status.includes("مرفوض")).length;
   } else {
-    const approvedCount = cachedRequests.filter(r => r.status === "معتمد من الأمن والسلامة").length;
-    const attendedCount = cachedRequests.filter(r => r.attendance === "حضر").length;
+    const today = getTodayISO();
+    const approvedAll = cachedRequests.filter(r => r.status === "معتمد من الأمن والسلامة");
+    const validToday = approvedAll.filter(r =>
+      formatCleanDate(r.dateFrom) <= today &&
+      formatCleanDate(r.dateTo) >= today
+    );
+    const attendedToday = validToday.filter(r => r.attendance === "حضر").length;
+
     document.getElementById("safetyStatTotal").textContent = cachedRequests.length;
-    document.getElementById("safetyStatApproved").textContent = approvedCount;
+    document.getElementById("safetyStatApproved").textContent = approvedAll.length;
     document.getElementById("safetyStatPending").textContent = cachedRequests.filter(r => r.status !== "معتمد من الأمن والسلامة").length;
-    document.getElementById("safetyStatAttended").textContent = `${attendedCount} / ${approvedCount}`;
+    document.getElementById("safetyStatAttended").textContent = `${attendedToday} / ${validToday.length}`;
   }
 }
 
@@ -783,6 +795,7 @@ function renderDashboardRows(list) {
     const isDeptApproved = r.status === "معتمد من المراقبة" || r.status === "معتمد من الأمن والسلامة";
     const isSafetyApproved = r.status === "معتمد من الأمن والسلامة";
 
+    // رقم الزيارة في المنتصف وبخط متين وواضح
     const visitCount = v.totalVisits || 2;
     const visitBadge = r.visitType === "تجديد"
       ? `<button onclick="openVisitorHistoryModal('${r.visitorKey}', '${String(v.fullName || "").replace(/'/g, "")}')" class="inline-flex flex-col items-center justify-center bg-sky-100 hover:bg-sky-200 text-sky-900 px-3 py-1 rounded-xl text-xs font-extrabold cursor-pointer leading-tight">
@@ -796,6 +809,7 @@ function renderDashboardRows(list) {
     const safetySigBase = SIGNATURE_BASES["مراقبة الأمن والسلامة"];
 
     if (!isSafety) {
+      // في لوحة المراقبين: الختم فقط بدون نص تحته
       const sigCell = isDeptApproved
         ? `<img src="${deptSigBase}.png" class="h-11 mx-auto object-contain mix-blend-multiply" onerror="tryNextImgInline(this,'${deptSigBase}',1)" alt="Stamp" />`
         : `<button onclick="openPreviewModal(${idx})" class="btn-teal px-3 py-1 rounded-full text-[11px]">${isEn ? "Dept Approval" : "اعتماد المراقب"}</button>`;
@@ -902,6 +916,7 @@ async function changeVisitorAttendance(sheetName, rowIndex, attendance) {
   await loadDashboardRequests();
 }
 
+// التصدير (Excel) يتضمن عمود حضور البوابة
 function exportRequestsToExcel() {
   if (!cachedRequests.length) return alert("لا توجد بيانات للتصدير");
   const headers = ["رقم التصريح", "نوع التصريح", "الاسم", "الرقم المدني / الجواز", "جديد/تجديد", "الجهة التابعة", "المراقبة", "رقم التواصل", "من تاريخ", "إلى تاريخ", "الحالة", "حضور البوابة"];
