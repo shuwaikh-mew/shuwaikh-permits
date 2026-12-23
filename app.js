@@ -99,7 +99,7 @@ function markFileSelected(inputId) {
   }
 }
 
-// ترجمة شاملة لكل نصوص الصفحة عند التبديل بين العربي والإنجليزي
+// ترجمة شاملة لكل نصوص الصفحة ونموذج الطلب والجداول
 function toggleLanguage() {
   currentLang = currentLang === "ar" ? "en" : "ar";
   document.documentElement.lang = currentLang;
@@ -160,6 +160,44 @@ function toggleLanguage() {
   if (reqH2) reqH2.textContent = isEn ? "Submit Gate Pass / Materials Request" : "تقديم طلب تصريح دخول / مواد";
   setTxt("submitPermitBtn", "Submit Request for Approval", "إرسال الطلب للمراجعة والاعتماد");
   setPh("ministryEntity", "e.g. Networks", "مثال: الشبكات");
+
+  // ترجمة عناوين الحقول (labels) في نموذج الطلب
+  const labelDict = {
+    "نوع التصريح *": "Permit Type *",
+    "الجهة التابع لها *": "Entity Type *",
+    "المراقبة / القسم المختص *": "Department / Section *",
+    "اسم الشركة *": "Company Name *",
+    "اسم ورقم العقد *": "Contract Name & No *",
+    "تاريخ انتهاء العقد *": "Contract End Date *",
+    "اسم الإدارة التابعة بالوزارة *": "Ministry Department Name *",
+    "مهندس الموقع / المسؤول *": "Site Engineer / Contact *",
+    "رقم التواصل (8 أرقام) *": "Phone Number (8 digits) *",
+    "التصريح من تاريخ *": "Permit From Date *",
+    "إلى تاريخ *": "To Date *",
+    "سبب الزيارة / الغرض *": "Purpose of Visit *",
+    "الاسم الكامل *": "Full Name *",
+    "الرقم المدني (12 رقم)": "Civil ID (12 digits)",
+    "رقم الجواز (للزوار الأجانب)": "Passport No (Foreigners)",
+    "المسمى الوظيفي *": "Job Title *",
+    "الجنسية *": "Nationality *",
+    "رقم السيارة": "Car Plate No",
+    "اسم المادة / المعدة *": "Material / Equipment Name *",
+    "الرقم التسلسلي *": "Serial Number *",
+    "الكمية *": "Quantity *",
+    "صفة المواد": "Material Ownership",
+    "الحركة": "Movement",
+    "اسم المرافق *": "Escort Name *",
+    "الرقم المدني للمرافق *": "Escort Civil ID *",
+    "رقم سيارة المرافق": "Escort Car Plate"
+  };
+  document.querySelectorAll("#requestSection label").forEach(lbl => {
+    const raw = lbl.dataset.ar || lbl.textContent.trim();
+    if (!lbl.dataset.ar && labelDict[raw]) lbl.dataset.ar = raw;
+    const arText = lbl.dataset.ar;
+    if (arText && labelDict[arText]) {
+      lbl.textContent = isEn ? labelDict[arText] : arText;
+    }
+  });
 
   const qH2 = document.querySelector("#querySection h2");
   if (qH2) qH2.textContent = isEn ? "Check Permit Status" : "الاستعلام عن حالة التصريح";
@@ -282,9 +320,8 @@ function addVisitorCard() {
     </div>
   `;
   document.getElementById("visitorsContainer").insertAdjacentHTML("beforeend", html);
-}
 
-function addMaterialCard() {
+  function addMaterialCard() {
   materialCounter++;
   const idx = materialCounter;
   const html = `
@@ -550,6 +587,8 @@ async function handlePermitSubmit(event) {
   } finally {
     btn.disabled = false; btn.textContent = currentLang === "en" ? "Submit Request for Approval" : "إرسال الطلب للمراجعة والاعتماد";
   }
+}
+
   function formatCleanDate(dateStr) { return dateStr ? String(dateStr).split("T")[0] : "-"; }
 function getDirectDriveImage(url) {
   if (!url) return "";
@@ -729,7 +768,7 @@ async function loadDashboardRequests() {
   }
 }
 
-// التعديل الجديد: حساب (حضور البوابة اليوم) فعلياً فقط حسب تاريخ اليوم
+// حساب (حضور البوابة اليوم) فعلياً فقط حسب تاريخ اليوم
 function updateDashboardStats() {
   const isSafety = currentUser.role === "SAFETY";
   if (!isSafety) {
@@ -795,7 +834,6 @@ function renderDashboardRows(list) {
     const isDeptApproved = r.status === "معتمد من المراقبة" || r.status === "معتمد من الأمن والسلامة";
     const isSafetyApproved = r.status === "معتمد من الأمن والسلامة";
 
-    // رقم الزيارة في المنتصف وبخط متين وواضح
     const visitCount = v.totalVisits || 2;
     const visitBadge = r.visitType === "تجديد"
       ? `<button onclick="openVisitorHistoryModal('${r.visitorKey}', '${String(v.fullName || "").replace(/'/g, "")}')" class="inline-flex flex-col items-center justify-center bg-sky-100 hover:bg-sky-200 text-sky-900 px-3 py-1 rounded-xl text-xs font-extrabold cursor-pointer leading-tight">
@@ -809,7 +847,6 @@ function renderDashboardRows(list) {
     const safetySigBase = SIGNATURE_BASES["مراقبة الأمن والسلامة"];
 
     if (!isSafety) {
-      // في لوحة المراقبين: الختم فقط بدون نص تحته
       const sigCell = isDeptApproved
         ? `<img src="${deptSigBase}.png" class="h-11 mx-auto object-contain mix-blend-multiply" onerror="tryNextImgInline(this,'${deptSigBase}',1)" alt="Stamp" />`
         : `<button onclick="openPreviewModal(${idx})" class="btn-teal px-3 py-1 rounded-full text-[11px]">${isEn ? "Dept Approval" : "اعتماد المراقب"}</button>`;
@@ -916,7 +953,6 @@ async function changeVisitorAttendance(sheetName, rowIndex, attendance) {
   await loadDashboardRequests();
 }
 
-// التصدير (Excel) يتضمن عمود حضور البوابة
 function exportRequestsToExcel() {
   if (!cachedRequests.length) return alert("لا توجد بيانات للتصدير");
   const headers = ["رقم التصريح", "نوع التصريح", "الاسم", "الرقم المدني / الجواز", "جديد/تجديد", "الجهة التابعة", "المراقبة", "رقم التواصل", "من تاريخ", "إلى تاريخ", "الحالة", "حضور البوابة"];
