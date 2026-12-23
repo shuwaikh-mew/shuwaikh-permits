@@ -99,7 +99,50 @@ function markFileSelected(inputId) {
   }
 }
 
-// ترجمة شاملة لكل نصوص الصفحة ونموذج الطلب والجداول
+// قواميس الترجمة الشاملة (عربي <-> إنجليزي)
+const AR_EN_DEPT_MAP = {
+  "مراقبة الأجهزة الدقيقة": "Instruments Dept",
+  "مراقبة الكهرباء": "Electrical Dept",
+  "مراقبة التخطيط": "Planning Dept",
+  "مراقبة الميكانيك": "Mechanical Dept",
+  "مراقبة التشغيل": "Operation Dept",
+  "مراقبة الخدمات والتدريب": "Services & Training Dept",
+  "مراقبة المختبر": "Laboratory Dept",
+  "مراقبة الأمن والسلامة": "Security & Safety Dept",
+  "الكل": "All"
+};
+
+const AR_EN_OPTIONS_MAP = {
+  "-- اختر المراقبة --": "-- Select Department --",
+  "تصريح أفراد فقط": "Personnel Permit Only",
+  "تصريح مواد ومعدات فقط": "Materials Permit Only",
+  "تصريح أفراد ومواد معاً": "Personnel & Materials Permit",
+  "شركة / مقاول": "Company / Contractor",
+  "وزارة الكهرباء والماء": "Ministry of Electricity & Water",
+  "مواد خاصة بالشركة": "Company-owned Materials",
+  "مواد خاصة بالوزارة": "Ministry-owned Materials",
+  "دخول - IN": "Entry - IN",
+  "خروج - OUT": "Exit - OUT",
+  "الكل": "All",
+  "جميع الحالات": "All Statuses",
+  "قيد المراجعة": "Under Review",
+  "بانتظار اعتماد الأمن": "Pending Safety Approval",
+  "معتمد من المراقبة": "Dept Approved",
+  "معتمد من الأمن والسلامة": "Safety Approved",
+  "معتمد": "Approved",
+  "مرفوض": "Rejected",
+  "مطلوب استكمال": "Needs Completion",
+  "قيد الانتظار": "Pending",
+  "حضر": "Present",
+  "لم يحضر": "Absent"
+};
+
+function translateDeptName(arName, isEn) {
+  if (!isEn) return arName;
+  return AR_EN_DEPT_MAP[arName] || arName;
+}
+
+// ترجمة شاملة لكل نصوص الصفحة، القوائم المنسدلة، أزرار المراقبات، البطاقات الإحصائية، نموذج الطلب، والجداول
 function toggleLanguage() {
   currentLang = currentLang === "ar" ? "en" : "ar";
   document.documentElement.lang = currentLang;
@@ -115,7 +158,9 @@ function toggleLanguage() {
   if (loginBtn) loginBtn.innerHTML = isEn ? `<span>🔒</span><span>Admin & Departments</span>` : `<span>🔒</span><span>دخول الإدارة والمراقبات</span>`;
   const userBadge = document.getElementById("navUserBadge");
   if (userBadge && currentUser) {
-    userBadge.textContent = isEn ? `👤 User: ${currentUser.department}` : `👤 مستخدم: ${currentUser.department}`;
+    userBadge.textContent = isEn
+      ? `👤 User: ${translateDeptName(currentUser.department, true)}`
+      : `👤 مستخدم: ${currentUser.department}`;
   }
 
   const banner = document.getElementById("subBannerText");
@@ -126,7 +171,7 @@ function toggleLanguage() {
         : "لوحة اعتماد الطلبات - الأمن والسلامة | نظام تصاريح دخول الأفراد والمواد";
     } else if (currentUser && !document.getElementById("deptDashboardSection")?.classList.contains("hidden")) {
       banner.textContent = isEn
-        ? `Approval Dashboard - ${currentUser.department} | Gate Pass System`
+        ? `Approval Dashboard - ${translateDeptName(currentUser.department, true)} | Gate Pass System`
         : `لوحة اعتماد الطلبات - ${currentUser.department} | نظام تصاريح دخول الأفراد والمواد`;
     } else {
       banner.textContent = isEn
@@ -161,6 +206,51 @@ function toggleLanguage() {
   setTxt("submitPermitBtn", "Submit Request for Approval", "إرسال الطلب للمراجعة والاعتماد");
   setPh("ministryEntity", "e.g. Networks", "مثال: الشبكات");
 
+  // ترجمة عناوين الأقسام (h3) وأزرار الإضافة داخل نموذج الطلب
+  const sectionTextDict = {
+    "بيانات الأفراد الزائرين": "Visitors Information",
+    "قائمة المواد والمعدات": "Materials & Equipment List",
+    "+ إضافة شخص آخر": "+ Add Another Person",
+    "+ إضافة مادة / معدة": "+ Add Material / Equipment",
+    "عودة للرئيسية": "Back to Home",
+    "📥 تصدير Excel": "📥 Export Excel",
+    "تصدير Excel": "Export Excel"
+  };
+  document.querySelectorAll("#requestSection h3, #requestSection button, #querySection button, #deptDashboardSection button, #safetyDashboardSection button").forEach(el => {
+    const raw = el.dataset.ar || el.textContent.trim();
+    if (!el.dataset.ar && (sectionTextDict[raw] || AR_EN_DEPT_MAP[raw])) el.dataset.ar = raw;
+    const arText = el.dataset.ar;
+    if (arText && sectionTextDict[arText]) el.textContent = isEn ? sectionTextDict[arText] : arText;
+    else if (arText && AR_EN_DEPT_MAP[arText]) el.textContent = isEn ? AR_EN_DEPT_MAP[arText] : arText;
+  });
+
+  // ترجمة عناوين البطاقات الإحصائية في لوحة المراقبات ولوحة الأمن والسلامة
+  const statLabelDict = {
+    "إجمالي الطلبات": "Total Requests",
+    "تم اعتمادها من المراقبة": "Approved by Dept",
+    "قيد المراجعة والاعتماد": "Pending Review",
+    "الطلبات المرفوضة": "Rejected Requests",
+    "تم اعتمادها وإصدار الباركود": "Approved & QR Issued",
+    "بانتظار اعتماد الأمن": "Pending Safety Approval",
+    "حضور البوابة اليوم": "Gate Attendance Today"
+  };
+  document.querySelectorAll("#deptDashboardSection .soft-card div, #safetyDashboardSection .soft-card div").forEach(el => {
+    if (el.children.length > 0) return;
+    const raw = el.dataset.ar || el.textContent.trim();
+    if (!el.dataset.ar && statLabelDict[raw]) el.dataset.ar = raw;
+    const arText = el.dataset.ar;
+    if (arText && statLabelDict[arText]) el.textContent = isEn ? statLabelDict[arText] : arText;
+  });
+
+  // ترجمة كل خيارات القوائم المنسدلة <option>
+  document.querySelectorAll("select option").forEach(opt => {
+    const raw = opt.dataset.ar || opt.textContent.trim();
+    if (!opt.dataset.ar && (AR_EN_OPTIONS_MAP[raw] || AR_EN_DEPT_MAP[raw])) opt.dataset.ar = raw;
+    const arText = opt.dataset.ar;
+    if (arText && AR_EN_OPTIONS_MAP[arText]) opt.textContent = isEn ? AR_EN_OPTIONS_MAP[arText] : arText;
+    else if (arText && AR_EN_DEPT_MAP[arText]) opt.textContent = isEn ? AR_EN_DEPT_MAP[arText] : arText;
+  });
+
   // ترجمة عناوين الحقول (labels) في نموذج الطلب
   const labelDict = {
     "نوع التصريح *": "Permit Type *",
@@ -188,7 +278,13 @@ function toggleLanguage() {
     "الحركة": "Movement",
     "اسم المرافق *": "Escort Name *",
     "الرقم المدني للمرافق *": "Escort Civil ID *",
-    "رقم سيارة المرافق": "Escort Car Plate"
+    "رقم سيارة المرافق": "Escort Car Plate",
+    "صورة البطاقة المدنية (أو لقطة شاشة من هويتي) *": "Civil ID Photo (or Kuwait Mobile ID) *",
+    "صورة الجواز *": "Passport Photo *",
+    "صورة الفيزا / سمة الدخول": "Visa Photo",
+    "دفتر السيارة *": "Vehicle Registration *",
+    "رخصة القيادة *": "Driving License *",
+    "صورة المواد / المعدات *": "Materials / Equipment Photo *"
   };
   document.querySelectorAll("#requestSection label").forEach(lbl => {
     const raw = lbl.dataset.ar || lbl.textContent.trim();
@@ -197,6 +293,16 @@ function toggleLanguage() {
     if (arText && labelDict[arText]) {
       lbl.textContent = isEn ? labelDict[arText] : arText;
     }
+  });
+
+  // ترجمة عناوين بطاقات الأفراد والمواد (فرد #1 / مادة #1)
+  document.querySelectorAll("[id^='visitorCard_'] span").forEach(sp => {
+    const m = sp.textContent.trim().match(/^(?:فرد|Visitor) #(\d+)$/);
+    if (m) sp.textContent = isEn ? `Visitor #${m[1]}` : `فرد #${m[1]}`;
+  });
+  document.querySelectorAll("[id^='materialCard_'] span").forEach(sp => {
+    const m = sp.textContent.trim().match(/^(?:مادة \/ معدة|Material) #(\d+)$/);
+    if (m) sp.textContent = isEn ? `Material #${m[1]}` : `مادة / معدة #${m[1]}`;
   });
 
   const qH2 = document.querySelector("#querySection h2");
@@ -208,12 +314,6 @@ function toggleLanguage() {
   const loginH2 = document.querySelector("#loginSection h2");
   if (loginH2) loginH2.textContent = isEn ? "Admin & Departments Login" : "دخول الإدارة والمراقبات";
   setTxt("loginSubmitBtn", "Sign In", "تسجيل الدخول");
-
-  document.querySelectorAll("#requestSection button, #querySection button").forEach(btn => {
-    if (btn.textContent.trim() === "عودة للرئيسية" || btn.textContent.trim() === "Back to Home") {
-      btn.textContent = isEn ? "Back to Home" : "عودة للرئيسية";
-    }
-  });
 
   const deptThs = document.querySelectorAll("#deptDashboardSection th");
   const deptEn = ["Permit No", "Applicant Name", "Visit Type", "Entity / Company", "Validity", "Status", "Dept Stamp", "Actions"];
@@ -245,7 +345,7 @@ function showSection(sectionId) {
       : "لوحة اعتماد الطلبات - الأمن والسلامة | نظام تصاريح دخول الأفراد والمواد";
   } else if (sectionId === "deptDashboardSection" && currentUser) {
     banner.textContent = currentLang === "en"
-      ? `Approval Dashboard - ${currentUser.department} | Gate Pass System`
+      ? `Approval Dashboard - ${translateDeptName(currentUser.department, true)} | Gate Pass System`
       : `لوحة اعتماد الطلبات - ${currentUser.department} | نظام تصاريح دخول الأفراد والمواد`;
   } else if (banner) {
     banner.textContent = currentLang === "en"
@@ -286,20 +386,20 @@ function addVisitorCard() {
     <div id="visitorCard_${idx}" class="border border-[#c5dedd] rounded-2xl p-5 bg-white space-y-4">
       <div class="flex items-center justify-between border-b border-slate-100 pb-2">
         <div class="flex items-center gap-3">
-          <span class="font-extrabold text-[#094e52] text-sm">فرد #${idx}</span>
+          <span class="font-extrabold text-[#094e52] text-sm">${currentLang === "en" ? `Visitor #${idx}` : `فرد #${idx}`}</span>
           <span id="visitBadge_${idx}" class="hidden text-xs font-bold px-3 py-1 rounded-full"></span>
         </div>
         ${idx > 1 ? `<button type="button" onclick="document.getElementById('visitorCard_${idx}').remove()" class="text-rose-600 text-xs font-bold">✕ حذف</button>` : ""}
       </div>
       <div class="grid md:grid-cols-3 gap-4">
-        <div><label class="block text-xs font-bold text-slate-700 mb-1">الاسم الكامل *</label><input type="text" id="fullName_${idx}" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
-        <div><label class="block text-xs font-bold text-slate-700 mb-1">الرقم المدني (12 رقم)</label><input type="text" id="civilId_${idx}" maxlength="12" oninput="this.value=this.value.replace(/[^0-9]/g,''); toggleSmartAttachments(${idx})" onblur="handleVisitorLookup(${idx},'civil')" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
-        <div><label class="block text-xs font-bold text-slate-700 mb-1">رقم الجواز (للزوار الأجانب)</label><input type="text" id="passportNo_${idx}" oninput="toggleSmartAttachments(${idx})" onblur="handleVisitorLookup(${idx},'passport')" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
+        <div><label class="block text-xs font-bold text-slate-700 mb-1">${currentLang === "en" ? "Full Name *" : "الاسم الكامل *"}</label><input type="text" id="fullName_${idx}" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
+        <div><label class="block text-xs font-bold text-slate-700 mb-1">${currentLang === "en" ? "Civil ID (12 digits)" : "الرقم المدني (12 رقم)"}</label><input type="text" id="civilId_${idx}" maxlength="12" oninput="this.value=this.value.replace(/[^0-9]/g,''); toggleSmartAttachments(${idx})" onblur="handleVisitorLookup(${idx},'civil')" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
+        <div><label class="block text-xs font-bold text-slate-700 mb-1">${currentLang === "en" ? "Passport No (Foreigners)" : "رقم الجواز (للزوار الأجانب)"}</label><input type="text" id="passportNo_${idx}" oninput="toggleSmartAttachments(${idx})" onblur="handleVisitorLookup(${idx},'passport')" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
       </div>
       <div class="grid md:grid-cols-3 gap-4">
-        <div><label class="block text-xs font-bold text-slate-700 mb-1">المسمى الوظيفي *</label><input type="text" id="jobTitle_${idx}" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
-        <div><label class="block text-xs font-bold text-slate-700 mb-1">الجنسية *</label><input type="text" id="nationality_${idx}" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
-        <div><label class="block text-xs font-bold text-slate-700 mb-1">رقم السيارة</label><input type="text" id="carPlate_${idx}" oninput="toggleSmartAttachments(${idx})" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
+        <div><label class="block text-xs font-bold text-slate-700 mb-1">${currentLang === "en" ? "Job Title *" : "المسمى الوظيفي *"}</label><input type="text" id="jobTitle_${idx}" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
+        <div><label class="block text-xs font-bold text-slate-700 mb-1">${currentLang === "en" ? "Nationality *" : "الجنسية *"}</label><input type="text" id="nationality_${idx}" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
+        <div><label class="block text-xs font-bold text-slate-700 mb-1">${currentLang === "en" ? "Car Plate No" : "رقم السيارة"}</label><input type="text" id="carPlate_${idx}" oninput="toggleSmartAttachments(${idx})" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
       </div>
       <div id="civilAttachBox_${idx}" class="hidden bg-[#f4fafa] p-3 rounded-xl border border-[#18b4ba] flex items-center justify-between gap-4">
         <div class="flex-grow">
@@ -328,27 +428,27 @@ function addMaterialCard() {
   const html = `
     <div id="materialCard_${idx}" class="border border-[#c5dedd] rounded-2xl p-5 bg-white space-y-4">
       <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-        <span class="font-extrabold text-[#094e52] text-sm">مادة / معدة #${idx}</span>
+        <span class="font-extrabold text-[#094e52] text-sm">${currentLang === "en" ? `Material #${idx}` : `مادة / معدة #${idx}`}</span>
         ${idx > 1 ? `<button type="button" onclick="document.getElementById('materialCard_${idx}').remove()" class="text-rose-600 text-xs font-bold">✕ حذف</button>` : ""}
       </div>
       <div class="grid md:grid-cols-3 gap-4">
-        <div><label class="block text-xs font-bold text-slate-700 mb-1">اسم المادة / المعدة *</label><input type="text" id="matName_${idx}" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
-        <div><label class="block text-xs font-bold text-slate-700 mb-1">الرقم التسلسلي *</label><input type="text" id="matSerial_${idx}" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
-        <div><label class="block text-xs font-bold text-slate-700 mb-1">الكمية *</label><input type="number" id="matQty_${idx}" min="1" value="1" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
+        <div><label class="block text-xs font-bold text-slate-700 mb-1">${currentLang === "en" ? "Material / Equipment Name *" : "اسم المادة / المعدة *"}</label><input type="text" id="matName_${idx}" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
+        <div><label class="block text-xs font-bold text-slate-700 mb-1">${currentLang === "en" ? "Serial Number *" : "الرقم التسلسلي *"}</label><input type="text" id="matSerial_${idx}" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
+        <div><label class="block text-xs font-bold text-slate-700 mb-1">${currentLang === "en" ? "Quantity *" : "الكمية *"}</label><input type="number" id="matQty_${idx}" min="1" value="1" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
       </div>
       <div class="grid md:grid-cols-3 gap-4">
-        <div><label class="block text-xs font-bold text-slate-700 mb-1">صفة المواد</label><select id="matOwner_${idx}" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white"><option value="مواد خاصة بالشركة">مواد خاصة بالشركة</option><option value="مواد خاصة بالوزارة">مواد خاصة بالوزارة</option></select></div>
-        <div><label class="block text-xs font-bold text-slate-700 mb-1">الحركة</label><select id="matMove_${idx}" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white"><option value="دخول - IN">دخول - IN</option><option value="خروج - OUT">خروج - OUT</option></select></div>
-        <div><label class="block text-xs font-bold text-slate-700 mb-1">اسم المرافق *</label><input type="text" id="matEscortName_${idx}" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
+        <div><label class="block text-xs font-bold text-slate-700 mb-1">${currentLang === "en" ? "Material Ownership" : "صفة المواد"}</label><select id="matOwner_${idx}" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white"><option value="مواد خاصة بالشركة">مواد خاصة بالشركة</option><option value="مواد خاصة بالوزارة">مواد خاصة بالوزارة</option></select></div>
+        <div><label class="block text-xs font-bold text-slate-700 mb-1">${currentLang === "en" ? "Movement" : "الحركة"}</label><select id="matMove_${idx}" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white"><option value="دخول - IN">دخول - IN</option><option value="خروج - OUT">خروج - OUT</option></select></div>
+        <div><label class="block text-xs font-bold text-slate-700 mb-1">${currentLang === "en" ? "Escort Name *" : "اسم المرافق *"}</label><input type="text" id="matEscortName_${idx}" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
       </div>
       <div class="grid md:grid-cols-2 gap-4">
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">الرقم المدني للمرافق *</label>
+          <label class="block text-xs font-bold text-slate-700 mb-1">${currentLang === "en" ? "Escort Civil ID *" : "الرقم المدني للمرافق *"}</label>
           <input type="text" id="matEscortId_${idx}" maxlength="12" oninput="this.value=this.value.replace(/[^0-9]/g,'')" onblur="checkMaterialEscortPermit(${idx})" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
           <div id="escortStatus_${idx}" class="text-xs font-bold mt-1"></div>
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">رقم سيارة المرافق</label>
+          <label class="block text-xs font-bold text-slate-700 mb-1">${currentLang === "en" ? "Escort Car Plate" : "رقم سيارة المرافق"}</label>
           <input type="text" id="matEscortCar_${idx}" oninput="toggleMaterialCarAttach(${idx})" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
         </div>
       </div>
@@ -734,7 +834,9 @@ async function handleAdminLogin(event) {
       document.getElementById("navLogoutBtn").classList.remove("hidden");
       const badge = document.getElementById("navUserBadge");
       badge.classList.remove("hidden");
-      badge.textContent = `👤 مستخدم: ${currentUser.department}`;
+      badge.textContent = currentLang === "en"
+        ? `👤 User: ${translateDeptName(currentUser.department, true)}`
+        : `👤 مستخدم: ${currentUser.department}`;
       showSection(currentUser.role === "SAFETY" ? "safetyDashboardSection" : "deptDashboardSection");
       loadDashboardRequests();
     } else {
@@ -853,7 +955,9 @@ function renderDashboardRows(list) {
          </button>`
       : `<span class="bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full text-xs font-bold">${isEn ? "🆕 New" : "🆕 جديد"}</span>`;
 
-    const entityText = r.entityType === "وزارة" ? `وزارة الكهرباء والماء (${r.companyName || r.entityDetail})` : (r.companyName || r.entityDetail);
+    const entityPrefix = isEn ? "MEW" : "وزارة الكهرباء والماء";
+    const entityText = r.entityType === "وزارة" ? `${entityPrefix} (${r.companyName || r.entityDetail})` : (r.companyName || r.entityDetail);
+    const deptDisplay = translateDeptName(r.department, isEn);
     const deptSigBase = SIGNATURE_BASES[r.department] || "sign_electrical";
     const safetySigBase = SIGNATURE_BASES["مراقبة الأمن والسلامة"];
 
@@ -893,7 +997,7 @@ function renderDashboardRows(list) {
           <td class="p-3 font-black">${passDisplay}</td>
           <td class="p-3 font-extrabold">${v.fullName || "-"}<br><span class="text-[11px] text-slate-500">${r.visitorKey}</span></td>
           <td class="p-3">${visitBadge}</td>
-          <td class="p-3 text-xs font-bold">${entityText}<br><span class="text-slate-500">${r.department}</span></td>
+          <td class="p-3 text-xs font-bold">${entityText}<br><span class="text-slate-500">${deptDisplay}</span></td>
           <td class="p-3 text-xs font-bold">${isEn ? "From" : "من"} ${formatCleanDate(r.dateFrom)} ${isEn ? "to" : "إلى"} ${formatCleanDate(r.dateTo)}</td>
           <td class="p-3">${safetySigCell}</td>
           <td class="p-3">${qrCell}</td>
