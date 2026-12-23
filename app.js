@@ -99,7 +99,7 @@ function markFileSelected(inputId) {
   }
 }
 
-// ترجمة شاملة لكل نصوص الصفحة ونموذج الطلب والجداول
+// ترجمة شاملة لكل نصوص الصفحة عند التبديل بين العربي والإنجليزي
 function toggleLanguage() {
   currentLang = currentLang === "ar" ? "en" : "ar";
   document.documentElement.lang = currentLang;
@@ -160,44 +160,6 @@ function toggleLanguage() {
   if (reqH2) reqH2.textContent = isEn ? "Submit Gate Pass / Materials Request" : "تقديم طلب تصريح دخول / مواد";
   setTxt("submitPermitBtn", "Submit Request for Approval", "إرسال الطلب للمراجعة والاعتماد");
   setPh("ministryEntity", "e.g. Networks", "مثال: الشبكات");
-
-  // ترجمة عناوين الحقول (labels) في نموذج الطلب
-  const labelDict = {
-    "نوع التصريح *": "Permit Type *",
-    "الجهة التابع لها *": "Entity Type *",
-    "المراقبة / القسم المختص *": "Department / Section *",
-    "اسم الشركة *": "Company Name *",
-    "اسم ورقم العقد *": "Contract Name & No *",
-    "تاريخ انتهاء العقد *": "Contract End Date *",
-    "اسم الإدارة التابعة بالوزارة *": "Ministry Department Name *",
-    "مهندس الموقع / المسؤول *": "Site Engineer / Contact *",
-    "رقم التواصل (8 أرقام) *": "Phone Number (8 digits) *",
-    "التصريح من تاريخ *": "Permit From Date *",
-    "إلى تاريخ *": "To Date *",
-    "سبب الزيارة / الغرض *": "Purpose of Visit *",
-    "الاسم الكامل *": "Full Name *",
-    "الرقم المدني (12 رقم)": "Civil ID (12 digits)",
-    "رقم الجواز (للزوار الأجانب)": "Passport No (Foreigners)",
-    "المسمى الوظيفي *": "Job Title *",
-    "الجنسية *": "Nationality *",
-    "رقم السيارة": "Car Plate No",
-    "اسم المادة / المعدة *": "Material / Equipment Name *",
-    "الرقم التسلسلي *": "Serial Number *",
-    "الكمية *": "Quantity *",
-    "صفة المواد": "Material Ownership",
-    "الحركة": "Movement",
-    "اسم المرافق *": "Escort Name *",
-    "الرقم المدني للمرافق *": "Escort Civil ID *",
-    "رقم سيارة المرافق": "Escort Car Plate"
-  };
-  document.querySelectorAll("#requestSection label").forEach(lbl => {
-    const raw = lbl.dataset.ar || lbl.textContent.trim();
-    if (!lbl.dataset.ar && labelDict[raw]) lbl.dataset.ar = raw;
-    const arText = lbl.dataset.ar;
-    if (arText && labelDict[arText]) {
-      lbl.textContent = isEn ? labelDict[arText] : arText;
-    }
-  });
 
   const qH2 = document.querySelector("#querySection h2");
   if (qH2) qH2.textContent = isEn ? "Check Permit Status" : "الاستعلام عن حالة التصريح";
@@ -320,8 +282,9 @@ function addVisitorCard() {
     </div>
   `;
   document.getElementById("visitorsContainer").insertAdjacentHTML("beforeend", html);
+}
 
-  function addMaterialCard() {
+function addMaterialCard() {
   materialCounter++;
   const idx = materialCounter;
   const html = `
@@ -587,8 +550,6 @@ async function handlePermitSubmit(event) {
   } finally {
     btn.disabled = false; btn.textContent = currentLang === "en" ? "Submit Request for Approval" : "إرسال الطلب للمراجعة والاعتماد";
   }
-}
-
   function formatCleanDate(dateStr) { return dateStr ? String(dateStr).split("T")[0] : "-"; }
 function getDirectDriveImage(url) {
   if (!url) return "";
@@ -611,7 +572,6 @@ function quickQueryFromHome() {
   executePermitQuery();
 }
 
-// الاستعلام يعرض آخر تصريح فعّال (ساري التاريخ) فقط
 async function executePermitQuery() {
   const id = document.getElementById("querySearchInput").value.trim();
   if (!id) return alert("يرجى إدخال الرقم المدني أو رقم الجواز.");
@@ -673,7 +633,6 @@ async function executePermitQuery() {
   }
 }
 
-// نافذة عرض جميع التصاريح السابقة عند الضغط على شارة (تجديد)
 async function openVisitorHistoryModal(visitorId, visitorName) {
   document.getElementById("historyModalTitle").textContent = `التصاريح السابقة: ${visitorName || visitorId}`;
   const content = document.getElementById("historyModalContent");
@@ -710,9 +669,6 @@ async function handleAdminLogin(event) {
   errBox.classList.add("hidden");
   btn.disabled = true; btn.textContent = "⏳ جاري التحقق...";
   try {
-    if (typeof GatePassAPI === "undefined") {
-      throw new Error("ملف api.js غير محمّل أو غير مربوط بشكل صحيح");
-    }
     const res = await GatePassAPI.login(
       document.getElementById("loginUsername").value.trim(),
       document.getElementById("loginPassword").value.trim()
@@ -768,7 +724,6 @@ async function loadDashboardRequests() {
   }
 }
 
-// حساب (حضور البوابة اليوم) فعلياً فقط حسب تاريخ اليوم
 function updateDashboardStats() {
   const isSafety = currentUser.role === "SAFETY";
   if (!isSafety) {
@@ -777,18 +732,12 @@ function updateDashboardStats() {
     document.getElementById("deptStatPending").textContent = cachedRequests.filter(r => r.status === "قيد المراجعة").length;
     document.getElementById("deptStatRejected").textContent = cachedRequests.filter(r => r.status.includes("مرفوض")).length;
   } else {
-    const today = getTodayISO();
-    const approvedAll = cachedRequests.filter(r => r.status === "معتمد من الأمن والسلامة");
-    const validToday = approvedAll.filter(r =>
-      formatCleanDate(r.dateFrom) <= today &&
-      formatCleanDate(r.dateTo) >= today
-    );
-    const attendedToday = validToday.filter(r => r.attendance === "حضر").length;
-
+    const approvedCount = cachedRequests.filter(r => r.status === "معتمد من الأمن والسلامة").length;
+    const attendedCount = cachedRequests.filter(r => r.attendance === "حضر").length;
     document.getElementById("safetyStatTotal").textContent = cachedRequests.length;
-    document.getElementById("safetyStatApproved").textContent = approvedAll.length;
+    document.getElementById("safetyStatApproved").textContent = approvedCount;
     document.getElementById("safetyStatPending").textContent = cachedRequests.filter(r => r.status !== "معتمد من الأمن والسلامة").length;
-    document.getElementById("safetyStatAttended").textContent = `${attendedToday} / ${validToday.length}`;
+    document.getElementById("safetyStatAttended").textContent = `${attendedCount} / ${approvedCount}`;
   }
 }
 
