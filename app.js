@@ -122,6 +122,8 @@ const AR_EN_OPTIONS_MAP = {
   "تصريح أفراد ومواد معاً": "Personnel & Materials Permit",
   "شركة / مقاول": "Company / Contractor",
   "وزارة الكهرباء والماء": "Ministry of Electricity & Water",
+  "وزارة الكهرباء والماء والطاقة": "Ministry of Electricity & Water & Energy",
+  "وزارة الكهرباء والماء والطاقة المتجددة": "Ministry of Electricity & Water & Renewable Energy",
   "مواد خاصة بالشركة": "Company-owned Materials",
   "مواد خاصة بالوزارة": "Ministry-owned Materials",
   "دخول - IN": "Entry - IN",
@@ -231,7 +233,11 @@ function toggleLanguage() {
     "+ إضافة مادة / معدة": "+ Add Material / Equipment",
     "عودة للرئيسية": "Back to Home",
     "📥 تصدير Excel": "📥 Export Excel",
-    "تصدير Excel": "Export Excel"
+    "تصدير Excel": "Export Excel",
+    "✕ حذف": "✕ Delete",
+    "Choose File": "Choose File",
+    "اختيار الملف": "Choose File",
+    "🆕 جديد": "🆕 New"
   };
   document.querySelectorAll("#requestSection h3, #requestSection button, #querySection button, #deptDashboardSection button, #safetyDashboardSection button").forEach(el => {
     const raw = el.dataset.ar || el.textContent.trim();
@@ -309,6 +315,31 @@ function toggleLanguage() {
     const arText = lbl.dataset.ar;
     if (arText && labelDict[arText]) {
       lbl.textContent = isEn ? labelDict[arText] : arText;
+    }
+  });
+
+  // ترجمة أزرار الإرفاق (اختيار الملف / Choose File)
+  document.querySelectorAll(".attach-btn span").forEach(sp => {
+    const txt = sp.textContent.trim();
+    if (txt === "اختيار الملف" || txt === "Choose File") {
+      sp.textContent = isEn ? "Choose File" : "اختيار الملف";
+    }
+  });
+
+  // ترجمة شارات (جديد / تجديد) وأزرار الحذف (✕ حذف) داخل بطاقات الأفراد والمواد
+  document.querySelectorAll("[id^='visitBadge_']").forEach(sp => {
+    const txt = sp.textContent.trim();
+    if (txt === "🆕 جديد" || txt === "🆕 New") sp.textContent = isEn ? "🆕 New" : "🆕 جديد";
+    const m = txt.match(/تجديد \(زيارة سابقة: (\d+)\)|Renewal \(Previous visits: (\d+)\)/);
+    if (m) {
+      const cnt = m[1] || m[2];
+      sp.textContent = isEn ? `🔄 Renewal (Previous visits: ${cnt})` : `🔄 تجديد (زيارة سابقة: ${cnt})`;
+    }
+  });
+  document.querySelectorAll("[id^='visitorCard_'] button, [id^='materialCard_'] button").forEach(btn => {
+    const txt = btn.textContent.trim();
+    if (txt === "✕ حذف" || txt === "✕ Delete") {
+      btn.textContent = isEn ? "✕ Delete" : "✕ حذف";
     }
   });
 
@@ -1039,9 +1070,11 @@ function renderDashboardRows(list) {
         ? `<img src="${deptSigBase}.png" class="h-11 mx-auto object-contain mix-blend-multiply" onerror="tryNextImgInline(this,'${deptSigBase}',1)" alt="Stamp" />`
         : `<button onclick="openPreviewModal(${idx})" class="btn-teal px-3 py-1 rounded-full text-[11px]">${isEn ? "Dept Approval" : "اعتماد المراقب"}</button>`;
       const statusText = translateStatusText(r.status, isEn);
-      const statusColor = isDeptApproved
-        ? "bg-emerald-100 text-emerald-800"
-        : (String(r.status).includes("مرفوض") ? "bg-rose-100 text-rose-800" : "bg-amber-100 text-amber-800");
+      const statusColor = isSafetyApproved
+        ? "bg-purple-100 text-purple-800"
+        : (isDeptApproved
+          ? "bg-emerald-100 text-emerald-800"
+          : (String(r.status).includes("مرفوض") ? "bg-rose-100 text-rose-800" : "bg-amber-100 text-amber-800"));
       const statusBadge = `<span class="${statusColor} px-2.5 py-1 rounded-full text-xs font-extrabold">${statusText}</span>`;
 
       tbody.insertAdjacentHTML("beforeend", `
