@@ -417,11 +417,8 @@ function toggleLanguage() {
   if (loginH2) loginH2.textContent = isEn ? "Admin & Departments Login" : "دخول الإدارة والمراقبات";
   setTxt("loginSubmitBtn", "Sign In", "تسجيل الدخول");
 
-  // تعديل (4): أعمدة جدول المراقبات الجديدة
-  const deptThs = document.querySelectorAll("#deptDashboardSection th");
-  const deptEn = ["Permit No", "Name", "Status", "Phone No", "Entity / Company", "Permit Type", "Validity", "Latest Update", "Dept Stamp", "Actions"];
-  const deptAr = ["رقم التصريح", "الاسم", "الحالة", "رقم التواصل", "الجهة أو الشركة", "نوع التصريح", "مدة التصريح", "آخر تحديث", "اعتماد وتوقيع المراقبة", "الإجراءات"];
-  deptThs.forEach((th, i) => { if (deptEn[i]) th.textContent = isEn ? deptEn[i] : deptAr[i]; });
+  // تعديل (4): مزامنة كامل أعمدة جدول المراقبات (10 أعمدة) حتى يظهر الشريط العلوي كاملاً
+  syncDeptTableHeaders();
 
   const safetyThs = document.querySelectorAll("#safetyDashboardSection th");
   const safetyEn = ["Permit No", "Name / Escort", "Visit Type", "Entity & Dept", "Validity", "Safety Approval", "Smart QR", "Gate Attendance", "Actions"];
@@ -884,23 +881,23 @@ async function executePermitQuery() {
     const isSafetyApproved = statusStr === "معتمد من الأمن والسلامة";
     const isActiveValid = isSafetyApproved && !isExpired;
 
-    // ألوان رسمية متدرجة وهادئة لحالة التصريح (أخضر / أحمر / برتقالي فاتح متدرج)
-    let bannerBg = "bg-gradient-to-l from-[#f59e0b] to-[#fbbf24]";
+    // ألوان رسمية فاتحة ومتدرجة وهادئة لحالة التصريح (أخضر / أحمر فاتح متدرج / برتقالي فاتح متدرج)
+    let bannerBg = "bg-gradient-to-l from-[#fb923c] to-[#fdba74]";
     let bannerTitle = isEn ? `⏳ ${translateStatusText(statusStr, true)}` : `⏳ ${statusStr}`;
     let bannerSub = isEn ? "Request is under review and pending final approval" : "الطلب قيد المراجعة وبانتظار الاعتماد النهائي";
 
     if (isActiveValid) {
-      bannerBg = "bg-gradient-to-l from-[#0d9488] to-[#10b981]";
+      bannerBg = "bg-gradient-to-l from-[#0d9488] to-[#34d399]";
       bannerTitle = isEn ? "✓ Valid & Safety Approved Permit" : "✓ تصريح ساري ومعتمد من الأمن والسلامة";
-      bannerSub = isEn ? `Valid until ${dTo}` : `فعال لغاية تاريخ: ${dTo}`;
+      bannerSub = isEn ? `Valid until: ${dTo}` : `فعال لغاية تاريخ: ${dTo}`;
     } else if (isRejected || isExpired) {
-      bannerBg = "bg-gradient-to-l from-[#b91c1c] to-[#e11d48]";
+      bannerBg = "bg-gradient-to-l from-[#f43f5e] to-[#fda4af]";
       bannerTitle = isRejected
         ? (isEn ? `✕ ${translateStatusText(statusStr, true)}` : `✕ ${statusStr}`)
         : (isEn ? "✕ This Permit is Not Valid" : "✕ هذا التصريح غير ساري");
       bannerSub = isRejected
         ? (isEn ? "Please contact the concerned department" : "يرجى مراجعة المراقبة المختصة")
-        : (isEn ? `Permit expired on ${dTo}` : `انتهت صلاحية التصريح بتاريخ ${dTo}`);
+        : (isEn ? `Permit expired on: ${dTo}` : `انتهت صلاحية التصريح بتاريخ: ${dTo}`);
     }
 
     // أيقونات SVG رسمية داخل الإطار الدائري حسب نوع التصريح
@@ -926,20 +923,22 @@ async function executePermitQuery() {
 
     container.insertAdjacentHTML("beforeend", `
       <div class="max-w-md mx-auto space-y-4">
-        <!-- ترويسة رسمية متدرجة بدون إطار خارجي -->
-        <div class="bg-gradient-to-l from-[#b6e5df] to-[#dcf4f1] rounded-3xl text-center py-5 px-4">
-          <div class="text-lg font-black text-[#094e52]">${isEn ? "Ministry of Electricity, Water & Renewable Energy" : "وزارة الكهرباء والماء والطاقة المتجددة"}</div>
-          <div class="text-xs font-bold text-[#0f6b70] mt-0.5">${isEn ? "Shuwaikh Power Generation & Water Desalination Station" : "محطة الشويخ لتوليد القوى الكهربائية وتقطير المياه"}</div>
-          <div class="inline-block bg-white text-[#094e52] font-extrabold text-xs px-4 py-1 rounded-full shadow-sm border border-[#c5dedd] mt-3" dir="ltr">
-            Gate Pass: ${p.gatePassNo || (isEn ? "Pending" : "قيد الاعتماد")}
+        <!-- ترويسة رسمية: شعار الوزارة + نفس نص الهيدر فقط -->
+        <div class="flex items-center justify-center gap-3 py-3 px-2">
+          <img src="logo2.jpeg" onerror="tryNextLogoExt(this)" class="h-14 w-auto object-contain" alt="شعار الوزارة" />
+          <div class="text-right">
+            <div class="text-base font-black text-[#094e52] leading-tight">وزارة الكهرباء والماء والطاقة المتجددة</div>
+            <div class="text-[11px] font-bold text-[#0f6b70] leading-tight">Ministry of Electricity & Water & Renewable Energy</div>
+            <div class="text-[10px] font-semibold text-slate-600 leading-tight mt-0.5">دولة الكويت | State of Kuwait</div>
           </div>
         </div>
 
         <div class="space-y-4">
-          <!-- شريط الحالة الرسمي المتدرج -->
-          <div class="${bannerBg} text-white rounded-2xl text-center py-3.5 px-4 shadow-sm">
+          <!-- شريط الحالة الرسمي المتدرج: رقم التصريح أولاً، ثم الحالة، ثم لغاية -->
+          <div class="${bannerBg} text-white rounded-2xl text-center py-4 px-4 shadow-sm space-y-1">
+            <div class="text-xs font-extrabold tracking-wide opacity-95" dir="ltr">${isEn ? "Gate Pass:" : "رقم التصريح:"} ${p.gatePassNo || (isEn ? "Pending" : "قيد الاعتماد")}</div>
             <div class="text-base font-black">${bannerTitle}</div>
-            <div class="text-[11px] font-semibold opacity-95 mt-0.5">${bannerSub}</div>
+            <div class="text-[11px] font-semibold opacity-95">${bannerSub}</div>
           </div>
 
           <!-- تفاصيل الجهة والفترة -->
@@ -1149,7 +1148,19 @@ function filterDashboardTable() {
   renderDashboardRows(filtered);
 }
 
+
+function syncDeptTableHeaders() {
+  const isEn = currentLang === "en";
+  const tr = document.querySelector("#deptDashboardSection thead tr");
+  if (!tr) return;
+  const deptEn = ["Permit No", "Name", "Status", "Phone No", "Entity / Company", "Permit Type", "Validity", "Latest Update", "Dept Stamp", "Actions"];
+  const deptAr = ["رقم التصريح", "الاسم", "الحالة", "رقم التواصل", "الجهة أو الشركة", "نوع التصريح", "مدة التصريح", "آخر تحديث", "اعتماد وتوقيع المراقبة", "الإجراءات"];
+  const labels = isEn ? deptEn : deptAr;
+  tr.innerHTML = labels.map(txt => `<th class="p-2.5 text-xs font-extrabold whitespace-nowrap">${txt}</th>`).join("");
+}
+
 function renderDashboardRows(list) {
+  if (currentUser && currentUser.role !== 'SAFETY') syncDeptTableHeaders();
   const isSafety = currentUser.role === "SAFETY";
   const isEn = currentLang === "en";
   const tbody = document.getElementById(isSafety ? "safetyTableBody" : "deptTableBody");
