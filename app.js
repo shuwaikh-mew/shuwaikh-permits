@@ -161,6 +161,60 @@ function translateStatusText(statusStr, isEn) {
   return s;
 }
 
+
+// ===== الترجمة الآلية (Google Translate) فقط لـ: اسم طالب التصريح، الجهة، وآخر تحديث للطلب =====
+const autoTranslateCache = {};
+
+async function autoTranslateText(text, targetLang) {
+  if (!text || targetLang !== "en") return text || "";
+  const clean = String(text).trim();
+  if (!clean || !/[\u0600-\u06FF]/.test(clean)) return clean;
+  if (autoTranslateCache[clean]) return autoTranslateCache[clean];
+  try {
+    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=ar&tl=en&dt=t&q=${encodeURIComponent(clean)}`;
+    const res = await fetch(url);
+    if (!res.ok) return clean;
+    const data = await res.json();
+    const translated = Array.isArray(data?.[0]) ? data[0].map(item => item[0]).join("") : clean;
+    if (translated) {
+      autoTranslateCache[clean] = translated;
+      return translated;
+    }
+  } catch (e) {
+    // في حال تعذر الاتصال، يبقى النص الأصلي
+  }
+  return clean;
+}
+
+function escapeHtmlAttr(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+async function translateDynamicFieldsInDOM() {
+  const isEn = currentLang === "en";
+  const els = document.querySelectorAll("[data-auto-translate='1']");
+  for (const el of els) {
+    const arText = el.dataset.ar || "";
+    if (!isEn) {
+      el.textContent = arText;
+      continue;
+    }
+    if (autoTranslateCache[arText]) {
+      el.textContent = autoTranslateCache[arText];
+      continue;
+    }
+    const translated = await autoTranslateText(arText, "en");
+    if (currentLang === "en" && el.isConnected) {
+      el.textContent = translated;
+    }
+  }
+}
+
 // ترجمة شاملة لكل نصوص الصفحة، القوائم المنسدلة، أزرار المراقبات، البطاقات الإحصائية، نموذج الطلب، والجداول
 function toggleLanguage() {
   currentLang = currentLang === "ar" ? "en" : "ar";
@@ -1075,14 +1129,18 @@ function renderDashboardRows(list) {
         : (isDeptApproved
           ? "bg-emerald-100 text-emerald-800"
           : (String(r.status).includes("مرفوض") ? "bg-rose-100 text-rose-800" : "bg-amber-100 text-amber-800"));
-      const statusBadge = `<span class="${statusColor} px-2.5 py-1 rounded-full text-xs font-extrabold">${statusText}</span>`;
+      const applicantRaw = v.fullName || "-";
+      const applicantDisplay = isEn && autoTranslateCache[applicantRaw] ? autoTranslateCache[applicantRaw] : applicantRaw;
+      const entityDisplayVal = isEn && autoTranslateCache[entityText] ? autoTranslateCache[entityText] : entityText;
+      const statusDisplayVal = isEn && autoTranslateCache[statusText] ? autoTranslateCache[statusText] : statusText;
+      const statusBadge = `<span class="${statusColor} px-2.5 py-1 rounded-full text-xs font-extrabold" data-auto-translate="1" data-ar="${escapeHtmlAttr(statusText)}">${statusDisplayVal}</span>`;
 
       tbody.insertAdjacentHTML("beforeend", `
         <tr class="hover:bg-slate-50">
           <td class="p-3 font-black">${passDisplay}</td>
-          <td class="p-3 font-extrabold">${v.fullName || "-"}</td>
+          <td class="p-3 font-extrabold" data-auto-translate="1" data-ar="${escapeHtmlAttr(applicantRaw)}">${applicantDisplay}</td>
           <td class="p-3">${visitBadge}</td>
-          <td class="p-3 text-xs font-bold">${entityText}</td>
+          <td class="p-3 text-xs font-bold" data-auto-translate="1" data-ar="${escapeHtmlAttr(entityText)}">${entityDisplayVal}</td>
           <td class="p-3 text-xs font-bold">${isEn ? "From" : "من"} ${formatCleanDate(r.dateFrom)} ${isEn ? "to" : "إلى"} ${formatCleanDate(r.dateTo)}</td>
           <td class="p-3">${statusBadge}</td>
           <td class="p-3">${sigCell}</td>
@@ -1100,12 +1158,15 @@ function renderDashboardRows(list) {
         ? `<div class="flex flex-col items-center gap-1"><img src="${getQrImageUrl(`${baseUrl}?query=${encodeURIComponent(r.visitorKey)}`, 56)}" class="w-11 h-11 border rounded" /><button onclick="sharePermitLink('${r.visitorKey}')" class="bg-emerald-50 border border-emerald-200 text-emerald-800 px-2 py-0.5 rounded-full text-[10px] font-bold">${isEn ? "🔗 Share" : "🔗 مشاركة"}</button></div>`
         : `<span class="text-[10px] font-bold text-slate-400">${isEn ? "After approval" : "يصدر بعد الاعتماد"}</span>`;
 
+      const applicantRawS = v.fullName || "-";
+      const applicantDisplayS = isEn && autoTranslateCache[applicantRawS] ? autoTranslateCache[applicantRawS] : applicantRawS;
+      const entityDisplayS = isEn && autoTranslateCache[entityText] ? autoTranslateCache[entityText] : entityText;
       tbody.insertAdjacentHTML("beforeend", `
         <tr class="hover:bg-slate-50">
           <td class="p-3 font-black">${passDisplay}</td>
-          <td class="p-3 font-extrabold">${v.fullName || "-"}<br><span class="text-[11px] text-slate-500">${r.visitorKey}</span></td>
+          <td class="p-3 font-extrabold"><span data-auto-translate="1" data-ar="${escapeHtmlAttr(applicantRawS)}">${applicantDisplayS}</span><br><span class="text-[11px] text-slate-500">${r.visitorKey}</span></td>
           <td class="p-3">${visitBadge}</td>
-          <td class="p-3 text-xs font-bold">${entityText}<br><span class="text-slate-500">${deptDisplay}</span></td>
+          <td class="p-3 text-xs font-bold"><span data-auto-translate="1" data-ar="${escapeHtmlAttr(entityText)}">${entityDisplayS}</span><br><span class="text-slate-500">${deptDisplay}</span></td>
           <td class="p-3 text-xs font-bold">${isEn ? "From" : "من"} ${formatCleanDate(r.dateFrom)} ${isEn ? "to" : "إلى"} ${formatCleanDate(r.dateTo)}</td>
           <td class="p-3">${safetySigCell}</td>
           <td class="p-3">${qrCell}</td>
@@ -1124,6 +1185,9 @@ function renderDashboardRows(list) {
       `);
     }
   });
+  if (isEn) {
+    translateDynamicFieldsInDOM();
+  }
 }
 
 function openPreviewModal(idx) {
