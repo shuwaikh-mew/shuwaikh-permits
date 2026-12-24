@@ -505,11 +505,10 @@ function addVisitorCard() {
         <div><label class="block text-xs font-bold text-slate-700 mb-1">${currentLang === "en" ? "Civil ID (12 digits)" : "الرقم المدني (12 رقم)"}</label><input type="text" id="civilId_${idx}" maxlength="12" oninput="this.value=this.value.replace(/[^0-9]/g,''); toggleSmartAttachments(${idx})" onblur="handleVisitorLookup(${idx},'civil')" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
         <div><label class="block text-xs font-bold text-slate-700 mb-1">${currentLang === "en" ? "Passport No (Foreigners)" : "رقم الجواز (للزوار الأجانب)"}</label><input type="text" id="passportNo_${idx}" oninput="toggleSmartAttachments(${idx})" onblur="handleVisitorLookup(${idx},'passport')" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
       </div>
-      <div class="grid md:grid-cols-4 gap-4">
+      <div class="grid md:grid-cols-3 gap-4">
         <div><label class="block text-xs font-bold text-slate-700 mb-1">${currentLang === "en" ? "Job Title *" : "المسمى الوظيفي *"}</label><input type="text" id="jobTitle_${idx}" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
         <div><label class="block text-xs font-bold text-slate-700 mb-1">${currentLang === "en" ? "Nationality *" : "الجنسية *"}</label><input type="text" id="nationality_${idx}" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
         <div><label class="block text-xs font-bold text-slate-700 mb-1">${currentLang === "en" ? "Car Plate No" : "رقم السيارة"}</label><input type="text" id="carPlate_${idx}" oninput="toggleSmartAttachments(${idx})" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
-        <div><label class="block text-xs font-bold text-slate-700 mb-1">${currentLang === "en" ? "Phone Number (8 digits) *" : "رقم التواصل (8 أرقام) *"}</label><input type="tel" id="phone_${idx}" maxlength="8" oninput="this.value=this.value.replace(/[^0-9]/g,'')" placeholder="99999999" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" required /></div>
       </div>
       <div id="civilAttachBox_${idx}" class="hidden bg-[#f4fafa] p-3 rounded-xl border border-[#18b4ba] flex items-center justify-between gap-4">
         <div class="flex-grow">
@@ -752,11 +751,36 @@ async function handlePermitSubmit(event) {
   btn.disabled = true; btn.textContent = "⏳ جاري الإرسال...";
   try {
     if (permitType !== "مواد") {
-      for (const card of document.querySelectorAll("[id^='visitorCard_']")) {
+      const visitorCards = Array.from(document.querySelectorAll("[id^='visitorCard_']"));
+      if (!visitorCards.length) {
+        btn.disabled = false; btn.textContent = currentLang === "en" ? "Submit Request for Approval" : "إرسال الطلب للمراجعة والاعتماد";
+        return alert(currentLang === "en" ? "⚠️ Please add at least one visitor." : "⚠️ يرجى إضافة فرد واحد على الأقل.");
+      }
+      for (const card of visitorCards) {
         const idx = card.id.split("_")[1];
         const civilId = document.getElementById(`civilId_${idx}`).value.trim();
         const passportNo = document.getElementById(`passportNo_${idx}`).value.trim();
-        if (!civilId && !passportNo) continue;
+        const idCardB64 = document.getElementById(`idCardBase64_${idx}`).value;
+        const passportFileEl = document.getElementById(`passportFile_${idx}`);
+
+        if (!civilId && !passportNo) {
+          btn.disabled = false; btn.textContent = currentLang === "en" ? "Submit Request for Approval" : "إرسال الطلب للمراجعة والاعتماد";
+          return alert(currentLang === "en"
+            ? `⚠️ Visitor #${idx}: Please enter either Civil ID or Passport No.`
+            : `⚠️ فرد #${idx}: يجب إدخال الرقم المدني أو رقم الجواز على الأقل.`);
+        }
+        if (civilId && !idCardB64) {
+          btn.disabled = false; btn.textContent = currentLang === "en" ? "Submit Request for Approval" : "إرسال الطلب للمراجعة والاعتماد";
+          return alert(currentLang === "en"
+            ? `⚠️ Visitor #${idx}: Please upload the Civil ID photo.`
+            : `⚠️ فرد #${idx}: يرجى إرفاق صورة البطاقة المدنية.`);
+        }
+        if (passportNo && !passportFileEl?.files?.length) {
+          btn.disabled = false; btn.textContent = currentLang === "en" ? "Submit Request for Approval" : "إرسال الطلب للمراجعة والاعتماد";
+          return alert(currentLang === "en"
+            ? `⚠️ Visitor #${idx}: Please upload the Passport photo.`
+            : `⚠️ فرد #${idx}: يرجى إرفاق صورة الجواز.`);
+        }
         visitors.push({
           civilId, passportNo,
           fullName: document.getElementById(`fullName_${idx}`).value.trim(),
@@ -860,20 +884,17 @@ async function executePermitQuery() {
     const isSafetyApproved = statusStr === "معتمد من الأمن والسلامة";
     const isActiveValid = isSafetyApproved && !isExpired;
 
-    // ألوان رسمية وهادئة لحالة التصريح
-    let bannerBg = "bg-amber-600";
-    let borderClr = "border-amber-200";
+    // ألوان رسمية متدرجة وهادئة لحالة التصريح (أخضر / أحمر / برتقالي فاتح متدرج)
+    let bannerBg = "bg-gradient-to-l from-[#f59e0b] to-[#fbbf24]";
     let bannerTitle = isEn ? `⏳ ${translateStatusText(statusStr, true)}` : `⏳ ${statusStr}`;
     let bannerSub = isEn ? "Request is under review and pending final approval" : "الطلب قيد المراجعة وبانتظار الاعتماد النهائي";
 
     if (isActiveValid) {
-      bannerBg = "bg-[#0d8a92]";
-      borderClr = "border-[#b8dadb]";
-      bannerTitle = isEn ? "✓ Valid & Approved Gate Pass" : "✓ هذا التصريح ساري ومعتمد";
-      bannerSub = isEn ? `Valid until ${dTo}` : `ساري الصلاحية حتى تاريخ ${dTo}`;
+      bannerBg = "bg-gradient-to-l from-[#0d9488] to-[#10b981]";
+      bannerTitle = isEn ? "✓ Valid & Safety Approved Permit" : "✓ تصريح ساري ومعتمد من الأمن والسلامة";
+      bannerSub = isEn ? `Valid until ${dTo}` : `فعال لغاية تاريخ: ${dTo}`;
     } else if (isRejected || isExpired) {
-      bannerBg = "bg-[#be123c]";
-      borderClr = "border-rose-200";
+      bannerBg = "bg-gradient-to-l from-[#b91c1c] to-[#e11d48]";
       bannerTitle = isRejected
         ? (isEn ? `✕ ${translateStatusText(statusStr, true)}` : `✕ ${statusStr}`)
         : (isEn ? "✕ This Permit is Not Valid" : "✕ هذا التصريح غير ساري");
@@ -904,9 +925,9 @@ async function executePermitQuery() {
     const deptText = translateDeptName(p.department, isEn);
 
     container.insertAdjacentHTML("beforeend", `
-      <div class="max-w-md mx-auto bg-white rounded-3xl overflow-hidden shadow-lg border ${borderClr} space-y-0">
-        <!-- ترويسة رسمية -->
-        <div class="bg-[#d7f0ee] text-center py-5 px-4 border-b border-[#b8dadb]">
+      <div class="max-w-md mx-auto space-y-4">
+        <!-- ترويسة رسمية متدرجة بدون إطار خارجي -->
+        <div class="bg-gradient-to-l from-[#b6e5df] to-[#dcf4f1] rounded-3xl text-center py-5 px-4">
           <div class="text-lg font-black text-[#094e52]">${isEn ? "Ministry of Electricity, Water & Renewable Energy" : "وزارة الكهرباء والماء والطاقة المتجددة"}</div>
           <div class="text-xs font-bold text-[#0f6b70] mt-0.5">${isEn ? "Shuwaikh Power Generation & Water Desalination Station" : "محطة الشويخ لتوليد القوى الكهربائية وتقطير المياه"}</div>
           <div class="inline-block bg-white text-[#094e52] font-extrabold text-xs px-4 py-1 rounded-full shadow-sm border border-[#c5dedd] mt-3" dir="ltr">
@@ -914,8 +935,8 @@ async function executePermitQuery() {
           </div>
         </div>
 
-        <div class="p-4 space-y-4">
-          <!-- شريط الحالة الرسمي -->
+        <div class="space-y-4">
+          <!-- شريط الحالة الرسمي المتدرج -->
           <div class="${bannerBg} text-white rounded-2xl text-center py-3.5 px-4 shadow-sm">
             <div class="text-base font-black">${bannerTitle}</div>
             <div class="text-[11px] font-semibold opacity-95 mt-0.5">${bannerSub}</div>
@@ -1162,8 +1183,8 @@ function renderDashboardRows(list) {
 
     if (!isSafety) {
       const sigCell = isDeptApproved
-        ? `<img src="${deptSigBase}.png" class="h-11 mx-auto object-contain mix-blend-multiply" onerror="tryNextImgInline(this,'${deptSigBase}',1)" alt="Stamp" />`
-        : `<button onclick="openPreviewModal(${idx})" class="btn-teal px-3 py-1 rounded-full text-[11px]">${isEn ? "Dept Approval" : "اعتماد المراقب"}</button>`;
+        ? `<img src="${deptSigBase}.png" class="h-8 mx-auto object-contain mix-blend-multiply" onerror="tryNextImgInline(this,'${deptSigBase}',1)" alt="Stamp" />`
+        : `<button onclick="openPreviewModal(${idx})" class="btn-teal px-2.5 py-1 rounded-full text-[10px] whitespace-nowrap">${isEn ? "Dept Approval" : "اعتماد المراقب"}</button>`;
       const statusText = translateStatusText(r.status, isEn);
       const statusColor = isSafetyApproved
         ? "bg-[#dfe2f2] text-[#353b6e]"
@@ -1181,19 +1202,21 @@ function renderDashboardRows(list) {
         : (r.permitType || "-");
       const visitorPhone = v.phone || r.phone || "-";
       tbody.insertAdjacentHTML("beforeend", `
-        <tr class="hover:bg-slate-50">
-          <td class="p-3 font-black">${passDisplay}</td>
-          <td class="p-3 font-extrabold" data-auto-translate="1" data-ar="${escapeHtmlAttr(applicantRaw)}">${applicantDisplay}</td>
-          <td class="p-3">${visitBadge}</td>
-          <td class="p-3 text-xs font-bold" dir="ltr">${visitorPhone}</td>
-          <td class="p-3 text-xs font-bold" data-auto-translate="1" data-ar="${escapeHtmlAttr(entityText)}">${entityDisplayVal}</td>
-          <td class="p-3 text-xs font-bold">${permitTypeLabel}</td>
-          <td class="p-3 text-xs font-bold">${isEn ? "From" : "من"} ${formatCleanDate(r.dateFrom)} ${isEn ? "to" : "إلى"} ${formatCleanDate(r.dateTo)}</td>
-          <td class="p-3">${statusBadge}</td>
-          <td class="p-3">${sigCell}</td>
-          <td class="p-3 space-x-1 space-x-reverse">
-            <button onclick="openPreviewModal(${idx})" class="btn-teal px-3 py-1 rounded-full text-xs">${isEn ? "View" : "معاينة"}</button>
-            <button onclick='printOfficialPermitWindow(${JSON.stringify(r).replace(/'/g, "&#39;")})' class="bg-slate-100 hover:bg-slate-200 border border-slate-300 px-3 py-1 rounded-full text-xs font-bold">PDF</button>
+        <tr class="hover:bg-slate-50 text-xs">
+          <td class="p-2 font-black whitespace-nowrap">${passDisplay}</td>
+          <td class="p-2 font-extrabold" data-auto-translate="1" data-ar="${escapeHtmlAttr(applicantRaw)}">${applicantDisplay}</td>
+          <td class="p-2">${visitBadge}</td>
+          <td class="p-2 text-[11px] font-bold whitespace-nowrap" dir="ltr">${visitorPhone}</td>
+          <td class="p-2 text-[11px] font-bold" data-auto-translate="1" data-ar="${escapeHtmlAttr(entityText)}">${entityDisplayVal}</td>
+          <td class="p-2 text-[11px] font-bold whitespace-nowrap">${permitTypeLabel}</td>
+          <td class="p-2 text-[11px] font-bold whitespace-nowrap">${isEn ? "From" : "من"} ${formatCleanDate(r.dateFrom)}<br>${isEn ? "to" : "إلى"} ${formatCleanDate(r.dateTo)}</td>
+          <td class="p-2">${statusBadge}</td>
+          <td class="p-2">${sigCell}</td>
+          <td class="p-2 whitespace-nowrap">
+            <div class="flex flex-col gap-1 items-center">
+              <button onclick="openPreviewModal(${idx})" class="btn-teal px-2.5 py-0.5 rounded-full text-[10px]">${isEn ? "View" : "معاينة"}</button>
+              <button onclick='printOfficialPermitWindow(${JSON.stringify(r).replace(/'/g, "&#39;")})' class="bg-slate-100 hover:bg-slate-200 border border-slate-300 px-2.5 py-0.5 rounded-full text-[10px] font-bold">PDF</button>
+            </div>
           </td>
         </tr>
       `);
