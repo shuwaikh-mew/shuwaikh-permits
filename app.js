@@ -935,7 +935,7 @@ async function executePermitQuery() {
       <div class="max-w-md mx-auto space-y-4">
         <!-- ترويسة رسمية: شعار الوزارة + نفس نص الهيدر فقط -->
         <div class="flex items-center justify-center gap-3 py-3 px-2">
-          <img src="logo.png" onerror="tryNextLogoExt(this)" class="h-14 w-auto object-contain" alt="شعار الوزارة" />
+          <img src="logo2.jpeg" onerror="tryNextLogoExt(this)" class="h-14 w-auto object-contain" alt="شعار الوزارة" />
           <div class="text-right">
             <div class="text-base font-black text-[#094e52] leading-tight">وزارة الكهرباء والماء والطاقة المتجددة</div>
             <div class="text-[11px] font-bold text-[#0f6b70] leading-tight">Ministry of Electricity & Water & Renewable Energy</div>
