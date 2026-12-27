@@ -238,6 +238,11 @@ function toggleLanguage() {
 
   const banner = document.getElementById("subBannerText");
   if (banner) {
+    banner.style.textAlign = "center";
+    banner.style.display = "block";
+    banner.style.width = "100%";
+    banner.style.lineHeight = "1.5";
+    banner.classList.add("text-center", "leading-relaxed", "px-2");
     if (currentUser?.role === "SAFETY" && !document.getElementById("safetyDashboardSection")?.classList.contains("hidden")) {
       banner.textContent = isEn
         ? "Approval Dashboard - Security & Safety | Gate Pass System"
@@ -334,8 +339,8 @@ function toggleLanguage() {
     "الجهة التابع لها *": "Entity Type *",
     "المراقبة / القسم المختص *": "Department / Section *",
     "اسم الشركة *": "Company Name *",
-    "اسم ورقم العقد": "Contract Name & No",
-    "تاريخ انتهاء العقد": "Contract End Date",
+    "اسم ورقم العقد *": "Contract Name & No *",
+    "تاريخ انتهاء العقد *": "Contract End Date *",
     "اسم الإدارة التابعة بالوزارة *": "Ministry Department Name *",
     "مهندس الموقع / المسؤول *": "Site Engineer / Contact *",
     "رقم التواصل (8 أرقام) *": "Phone Number (8 digits) *",
@@ -439,6 +444,11 @@ function showSection(sectionId) {
   document.getElementById(sectionId)?.classList.remove("hidden");
 
   const banner = document.getElementById("subBannerText");
+  if (banner) {
+    banner.style.textAlign = "center";
+    banner.style.display = "block";
+    banner.style.width = "100%";
+  }
   if (sectionId === "safetyDashboardSection" && currentUser) {
     banner.textContent = currentLang === "en"
       ? "Approval Dashboard - Security & Safety | Gate Pass System"
@@ -881,8 +891,8 @@ async function executePermitQuery() {
     const isSafetyApproved = statusStr === "معتمد من الأمن والسلامة";
     const isActiveValid = isSafetyApproved && !isExpired;
 
-    // ألوان رسمية فاتحة ومتدرجة وهادئة لحالة التصريح (أخضر / أحمر فاتح متدرج / برتقالي فاتح متدرج)
-    let bannerBg = "bg-gradient-to-l from-[#fb923c] to-[#fdba74]";
+    // الألوان الرسمية الغنية والمتدرجة لحالة التصريح (أخضر رسمي / أصفر ذهبي غني / أحمر غامق غني)
+    let bannerBg = "bg-gradient-to-l from-[#b47800] to-[#eab308]";
     let bannerTitle = isEn ? `⏳ ${translateStatusText(statusStr, true)}` : `⏳ ${statusStr}`;
     let bannerSub = isEn ? "Request is under review and pending final approval" : "الطلب قيد المراجعة وبانتظار الاعتماد النهائي";
 
@@ -891,7 +901,7 @@ async function executePermitQuery() {
       bannerTitle = isEn ? "✓ Valid & Safety Approved Permit" : "✓ تصريح ساري ومعتمد من الأمن والسلامة";
       bannerSub = isEn ? `Valid until: ${dTo}` : `فعال لغاية تاريخ: ${dTo}`;
     } else if (isRejected || isExpired) {
-      bannerBg = "bg-gradient-to-l from-[#f43f5e] to-[#fda4af]";
+      bannerBg = "bg-gradient-to-l from-[#7f1d1d] to-[#b91c1c]";
       bannerTitle = isRejected
         ? (isEn ? `✕ ${translateStatusText(statusStr, true)}` : `✕ ${statusStr}`)
         : (isEn ? "✕ This Permit is Not Valid" : "✕ هذا التصريح غير ساري");
@@ -925,7 +935,7 @@ async function executePermitQuery() {
       <div class="max-w-md mx-auto space-y-4">
         <!-- ترويسة رسمية: شعار الوزارة + نفس نص الهيدر فقط -->
         <div class="flex items-center justify-center gap-3 py-3 px-2">
-          <img src="logo2.jpeg" onerror="tryNextLogoExt(this)" class="h-14 w-auto object-contain" alt="شعار الوزارة" />
+          <img src="logo.png" onerror="tryNextLogoExt(this)" class="h-14 w-auto object-contain" alt="شعار الوزارة" />
           <div class="text-right">
             <div class="text-base font-black text-[#094e52] leading-tight">وزارة الكهرباء والماء والطاقة المتجددة</div>
             <div class="text-[11px] font-bold text-[#0f6b70] leading-tight">Ministry of Electricity & Water & Renewable Energy</div>
@@ -1180,11 +1190,11 @@ function renderDashboardRows(list) {
 
     const visitCount = v.totalVisits || 2;
     const visitBadge = r.visitType === "تجديد"
-      ? `<button onclick="openVisitorHistoryModal('${r.visitorKey}', '${String(v.fullName || "").replace(/'/g, "")}')" class="inline-flex flex-col items-center justify-center bg-sky-100 hover:bg-sky-200 text-sky-900 px-3 py-1 rounded-xl text-xs font-extrabold cursor-pointer leading-tight">
+      ? `<button onclick="openVisitorHistoryModal('${r.visitorKey}', '${String(v.fullName || "").replace(/'/g, "")}')" class="inline-flex flex-col items-center justify-center bg-sky-100 hover:bg-sky-200 text-sky-900 px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer leading-tight whitespace-nowrap">
            <span>${isEn ? "🔄 Renewal" : "🔄 تجديد"}</span>
            <span class="font-black text-sm text-center mt-0.5">${visitCount}</span>
          </button>`
-      : `<span class="bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full text-xs font-bold">${isEn ? "🆕 New" : "🆕 جديد"}</span>`;
+      : `<span class="inline-flex items-center justify-center gap-1 bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap">${isEn ? "🆕 New" : "🆕 جديد"}</span>`;
 
     const entityPrefix = isEn ? "MEW" : "وزارة الكهرباء والماء";
     const entityText = r.entityType === "وزارة" ? `${entityPrefix} (${r.companyName || r.entityDetail})` : (r.companyName || r.entityDetail);
@@ -1206,7 +1216,7 @@ function renderDashboardRows(list) {
       const applicantDisplay = isEn && autoTranslateCache[applicantRaw] ? autoTranslateCache[applicantRaw] : applicantRaw;
       const entityDisplayVal = isEn && autoTranslateCache[entityText] ? autoTranslateCache[entityText] : entityText;
       const statusDisplayVal = isEn && autoTranslateCache[statusText] ? autoTranslateCache[statusText] : statusText;
-      const statusBadge = `<span class="${statusColor} px-2.5 py-1 rounded-full text-xs font-extrabold" data-auto-translate="1" data-ar="${escapeHtmlAttr(statusText)}">${statusDisplayVal}</span>`;
+      const statusBadge = `<span class="inline-block max-w-[160px] ${statusColor} px-3 py-1.5 rounded-xl text-xs font-extrabold leading-snug text-center whitespace-normal" data-auto-translate="1" data-ar="${escapeHtmlAttr(statusText)}">${statusDisplayVal}</span>`;
 
       const permitTypeLabel = isEn
         ? (r.permitType === "مواد" ? "Materials" : (r.permitType === "أفراد" ? "Personnel" : "Personnel & Materials"))
