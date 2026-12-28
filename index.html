@@ -110,6 +110,16 @@
           <span class="inline-block btn-teal px-6 py-2 rounded-full text-xs">متابعة كمواطن / مقيم ←</span>
         </button>
 
+        <!-- خيار الزوار الأجانب (عن طريق الكفيل أو صاحب الشركة) -->
+        <button type="button" onclick="selectApplicantTrack('foreigner')" class="soft-card p-8 text-center hover:border-[#0d8a92] hover:shadow-md transition space-y-4 cursor-pointer">
+          <div class="w-16 h-16 rounded-2xl bg-sky-50 text-sky-800 flex items-center justify-center text-3xl mx-auto border border-sky-100">🌍</div>
+          <h3 class="text-xl font-black text-[#094e52]">زوار أجانب (بدون رقم مدني)</h3>
+          <p class="text-xs font-bold text-slate-500 leading-relaxed">يقوم <b>صاحب الشركة أو الكفيل</b> بالمصادقة عبر هويته في تطبيق <b>«هويتي»</b>، ثم تعبئة بيانات جواز الزائر الأجنبي.</p>
+          <span class="inline-block btn-teal px-6 py-2 rounded-full text-xs">متابعة عن طريق الكفيل ←</span>
+        </button>
+      </div>
+    </section>
+
     <!-- 3. شاشة مصادقة تطبيق هويتي (Kuwait Mobile ID) -->
     <section id="hawyatiAuthSection" class="hidden max-w-md mx-auto mt-4">
       <div class="soft-card overflow-hidden shadow-xl border border-[#1d3b6b]/20">
