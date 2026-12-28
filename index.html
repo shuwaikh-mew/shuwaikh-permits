@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>نظام تصاريح دخول محطة الشويخ | بوابة الزوار</title>
+  <title>نظام تصاريح دخول محطة الشويخ | Shuwaikh Station Gate Pass</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- مكتبة توليد QR محلياً داخل المتصفح حتى لا نرسل أرقام الناس لمواقع خارجية -->
+  <!-- مكتبة توليد QR محلياً داخل المتصفح لحماية الخصوصية -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
@@ -28,6 +28,13 @@
       box-shadow: 0 8px 24px rgba(9, 78, 82, 0.06);
       border: 1px solid #d5e8e7;
     }
+    .stat-card {
+      background: #ffffff;
+      border-radius: 1.25rem;
+      box-shadow: 0 6px 18px rgba(9, 78, 82, 0.06);
+      border: 1px solid #d5e8e7;
+      border-top: 4px solid #0d8a92;
+    }
     .btn-teal {
       background: var(--teal-gradient);
       color: #ffffff;
@@ -35,6 +42,13 @@
       transition: all 0.2s ease;
     }
     .btn-teal:hover { color: #000000 !important; filter: brightness(1.06); }
+    .table-teal-head { background: var(--teal-gradient); color: #ffffff; }
+    .dept-tab {
+      padding: 6px 16px; border-radius: 9999px; font-size: 12px; font-weight: 800;
+      border: 1px solid #cbd5e1; background: #ffffff; color: #334155; cursor: pointer; transition: all 0.2s;
+    }
+    .dept-tab.active { background: var(--teal-gradient); color: #ffffff; border-color: transparent; }
+    .dept-tab:hover { color: #000000; }
     .attach-btn {
       display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px;
       border-radius: 9999px; font-size: 11px; font-weight: 800; cursor: pointer;
@@ -46,7 +60,7 @@
 </head>
 <body class="flex flex-col">
 
-  <!-- الهيدر الثابت بدون خلفية لونية (بدون أي زر لدخول الإدارة لفصل الصلاحيات) -->
+  <!-- الهيدر الثابت بدون خلفية لونية (مطابق حرفياً للثيم الأصلي، مع إزالة زر الإدارة للفصل الأمني) -->
   <header dir="rtl" class="clean-header">
     <div class="max-w-[1380px] mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
       <div class="flex items-center gap-3">
@@ -60,7 +74,7 @@
 
       <div class="flex flex-wrap items-center gap-2.5">
         <button onclick="showSection('homeSection')" id="navHomeBtn" class="btn-teal px-5 py-2 rounded-full text-xs shadow-sm">الرئيسية</button>
-        <button onclick="toggleLanguage()" id="navLangBtn" class="btn-teal px-4 py-2 rounded-full text-xs shadow-sm">EN / عربي</button>
+        <button onclick="toggleLanguage()" class="btn-teal px-4 py-2 rounded-full text-xs shadow-sm">EN / عربي</button>
       </div>
     </div>
   </header>
@@ -70,7 +84,7 @@
     <p id="subBannerText" class="text-sm md:text-base font-black">نظام تصاريح دخول الأفراد والمواد - محطة الشويخ لتوليد القوى الكهربائية وتقطير المياه</p>
   </div>
 
-  <main class="flex-grow max-w-[1380px] w-full mx-auto px-4 py-8 relative z-10">
+  <main class="flex-grow max-w-[1380px] w-full mx-auto px-4 py-8">
 
     <!-- 1. الصفحة الرئيسية -->
     <section id="homeSection" class="space-y-8">
@@ -78,23 +92,23 @@
         <div class="soft-card p-8 text-center flex flex-col items-center justify-between hover:shadow-md transition">
           <div class="w-16 h-16 rounded-2xl bg-teal-50 text-teal-800 flex items-center justify-center text-3xl mb-4 border border-teal-100">📄</div>
           <h2 class="text-2xl font-black text-slate-800 mb-2">طلب تصريح دخول جديد</h2>
-          <p class="text-slate-500 text-sm mb-6 leading-relaxed">تقديم طلب تصريح دخول للمواطنين والمقيمين أو للزوار الأجانب عن طريق الكفيل/صاحب الشركة مع المصادقة عبر تطبيق هويتي</p>
+          <p class="text-slate-500 text-sm mb-6 leading-relaxed">تقديم طلب تصريح دخول أفراد أو مواد للمواطنين والمقيمين أو الزوار الأجانب عن طريق الكفيل / صاحب الشركة مع المصادقة عبر هويتي</p>
           <button onclick="showSection('applicantTypeSection')" class="btn-teal w-full py-3.5 rounded-full text-base shadow-sm">تقديم طلب تصريح جديد ←</button>
         </div>
 
         <div class="soft-card p-8 text-center flex flex-col items-center justify-between hover:shadow-md transition">
           <div class="w-16 h-16 rounded-2xl bg-teal-50 text-teal-800 flex items-center justify-center text-3xl mb-4 border border-teal-100">🪪</div>
           <h2 class="text-2xl font-black text-slate-800 mb-2">الاستعلام عن تصريح</h2>
-          <p class="text-slate-500 text-sm mb-6 leading-relaxed">متابعة حالة طلبك وعرض بطاقة التصريح الذكية بعد التحقق من هويتك عبر تطبيق هويتي</p>
+          <p class="text-slate-500 text-sm mb-6 leading-relaxed">متابعة حالة طلبك وعرض بطاقة التصريح الذكية فور اعتماده من المراقبة والأمن والسلامة</p>
           <div class="w-full space-y-2.5">
             <input type="text" id="homeQuickQueryInput" maxlength="12" class="w-full border border-slate-300 rounded-full px-5 py-3 text-sm text-center focus:outline-none focus:border-teal-600" placeholder="أدخل الرقم المدني (12 رقم) أو رقم الجواز..." />
-            <button onclick="quickQueryFromHome()" class="btn-teal w-full py-3 rounded-full text-sm">🔍 بحث والمصادقة عبر هويتي</button>
+            <button onclick="quickQueryFromHome()" class="btn-teal w-full py-3 rounded-full text-sm">🔍 بحث واستعلام</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 2. شاشة اختيار نوع المتقدم (مواطنين ومقيمين / زوار أجانب) -->
+    <!-- 2. شاشة اختيار فئة المتقدم (مواطنين ومقيمين / زوار أجانب) -->
     <section id="applicantTypeSection" class="hidden space-y-6 max-w-4xl mx-auto">
       <div class="flex items-center justify-between">
         <h2 class="text-2xl font-black text-slate-800">اختر فئة مقدم الطلب</h2>
@@ -102,37 +116,34 @@
       </div>
 
       <div class="grid md:grid-cols-2 gap-6">
-        <!-- خيار المواطنين والمقيمين -->
-        <button type="button" onclick="selectApplicantTrack('resident')" class="soft-card p-8 text-center hover:border-[#0d8a92] hover:shadow-md transition space-y-4 cursor-pointer">
+        <button type="button" onclick="selectApplicantTrack('resident')" class="soft-card p-8 text-center hover:shadow-md transition space-y-4 cursor-pointer">
           <div class="w-16 h-16 rounded-2xl bg-teal-50 text-teal-800 flex items-center justify-center text-3xl mx-auto border border-teal-100">🪪</div>
           <h3 class="text-xl font-black text-[#094e52]">مواطنين ومقيمين</h3>
-          <p class="text-xs font-bold text-slate-500 leading-relaxed">يتم التحقق من هوية مقدم الطلب مباشرة عبر إدخال الرقم المدني والمصادقة من خلال تطبيق <b>«هويتي»</b>، ثم متابعة تعبئة الطلب.</p>
+          <p class="text-xs font-bold text-slate-500 leading-relaxed">المصادقة بالرقم المدني عبر تطبيق «هويتي»، ثم تعبئة بيانات التصريح والبيانات الشخصية.</p>
           <span class="inline-block btn-teal px-6 py-2 rounded-full text-xs">متابعة كمواطن / مقيم ←</span>
         </button>
 
-        <!-- خيار الزوار الأجانب (عن طريق الكفيل أو صاحب الشركة) -->
-        <button type="button" onclick="selectApplicantTrack('foreigner')" class="soft-card p-8 text-center hover:border-[#0d8a92] hover:shadow-md transition space-y-4 cursor-pointer">
-          <div class="w-16 h-16 rounded-2xl bg-sky-50 text-sky-800 flex items-center justify-center text-3xl mx-auto border border-sky-100">🌍</div>
-          <h3 class="text-xl font-black text-[#094e52]">زوار أجانب (بدون رقم مدني)</h3>
-          <p class="text-xs font-bold text-slate-500 leading-relaxed">يقوم <b>صاحب الشركة أو الكفيل</b> بالمصادقة عبر هويته في تطبيق <b>«هويتي»</b>، ثم تعبئة بيانات جواز الزائر الأجنبي.</p>
+        <button type="button" onclick="selectApplicantTrack('foreigner')" class="soft-card p-8 text-center hover:shadow-md transition space-y-4 cursor-pointer">
+          <div class="w-16 h-16 rounded-2xl bg-teal-50 text-teal-800 flex items-center justify-center text-3xl mx-auto border border-teal-100">🌍</div>
+          <h3 class="text-xl font-black text-[#094e52]">زوار أجانب</h3>
+          <p class="text-xs font-bold text-slate-500 leading-relaxed">يقوم الكفيل أو صاحب الشركة بالمصادقة عبر «هويتي»، ثم تعبئة بيانات الكفيل والزائر الأجنبي.</p>
           <span class="inline-block btn-teal px-6 py-2 rounded-full text-xs">متابعة عن طريق الكفيل ←</span>
         </button>
       </div>
     </section>
 
-    <!-- 3. شاشة مصادقة تطبيق هويتي (Kuwait Mobile ID) -->
+    <!-- 3. شاشة مصادقة تطبيق هويتي (بنفس ثيم وألوان الموقع حرفياً) -->
     <section id="hawyatiAuthSection" class="hidden max-w-md mx-auto mt-4">
-      <div class="soft-card overflow-hidden shadow-xl border border-[#1d3b6b]/20">
-        <!-- ترويسة رسمية بهوية تطبيق هويتي -->
-        <div class="bg-gradient-to-l from-[#102a54] via-[#1a4382] to-[#102a54] text-white px-6 py-5 text-center space-y-1">
-          <div class="w-14 h-14 rounded-2xl bg-white/15 border border-white/30 flex items-center justify-center text-3xl mx-auto shadow-inner">🪪</div>
-          <div class="text-lg font-black tracking-wide">هـويـتـي | Kuwait Mobile ID</div>
-          <div class="text-[11px] font-bold text-sky-100">المصادقة الرقمية الرسمية - دولة الكويت</div>
+      <div class="soft-card overflow-hidden">
+        <div class="sub-banner px-6 py-5 text-center space-y-1">
+          <div class="w-14 h-14 rounded-2xl bg-white/15 border border-white/30 flex items-center justify-center text-3xl mx-auto">🪪</div>
+          <div class="text-lg font-black">هـويـتـي | Kuwait Mobile ID</div>
+          <div class="text-[11px] font-bold opacity-90">المصادقة الرقمية الرسمية - دولة الكويت</div>
         </div>
 
         <div class="p-6 space-y-5 text-center bg-white">
           <div class="space-y-1.5">
-            <h2 id="hawyatiTitle" class="text-base font-black text-[#102a54]">المصادقة عبر تطبيق هويتي</h2>
+            <h2 id="hawyatiTitle" class="text-base font-black text-[#094e52]">المصادقة عبر تطبيق هويتي</h2>
             <p id="hawyatiDesc" class="text-xs font-bold text-slate-600 leading-relaxed">
               يرجى إدخال الرقم المدني للمصادقة وإثبات الهوية قبل متابعة الإجراء.
             </p>
@@ -140,19 +151,19 @@
 
           <div class="text-right space-y-2">
             <label id="hawyatiInputLabel" class="block text-xs font-extrabold text-slate-700">الرقم المدني (12 رقم) *</label>
-            <input type="text" id="hawyatiCivilIdInput" maxlength="12" oninput="this.value=this.value.replace(/[^0-9]/g,'')" class="w-full border-2 border-[#1a4382]/30 focus:border-[#1a4382] focus:outline-none rounded-xl px-4 py-3 text-base text-center font-black tracking-[0.2em] text-[#102a54] bg-slate-50" placeholder="299010100123" />
+            <input type="text" id="hawyatiCivilIdInput" maxlength="12" oninput="this.value=this.value.replace(/[^0-9]/g,'')" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-base text-center font-black tracking-[0.2em] text-[#094e52] bg-[#f4fafa] focus:outline-none focus:border-teal-600" placeholder="299010100123" />
           </div>
 
-          <div id="hawyatiWaitingBox" class="hidden bg-sky-50 border border-sky-200 text-[#102a54] p-4 rounded-2xl text-xs font-bold space-y-1">
+          <div id="hawyatiWaitingBox" class="hidden bg-teal-50 border border-teal-200 text-[#094e52] p-4 rounded-2xl text-xs font-bold space-y-1">
             <div>⏳ جاري إرسال إشعار المصادقة إلى تطبيق «هويتي»...</div>
             <div class="text-[11px] opacity-80">يرجى الموافقة من جهازك الذكي للمتابعة.</div>
           </div>
 
           <div class="flex flex-col gap-2">
-            <button type="button" onclick="confirmHawyatiSimulation()" id="hawyatiSubmitBtn" class="bg-[#1a4382] hover:bg-[#102a54] text-white font-extrabold w-full py-3 rounded-xl text-sm shadow-sm transition">
+            <button type="button" onclick="confirmHawyatiSimulation()" id="hawyatiSubmitBtn" class="btn-teal w-full py-3 rounded-full text-sm shadow-sm">
               المصادقة عبر هويتي
             </button>
-            <button type="button" onclick="cancelHawyatiAuth()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold w-full py-2.5 rounded-xl text-xs transition">
+            <button type="button" onclick="cancelHawyatiAuth()" class="bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold w-full py-2.5 rounded-full text-xs">
               إلغاء / رجوع
             </button>
           </div>
@@ -245,7 +256,7 @@
       </form>
     </section>
 
-    <!-- 5. صفحة الاستعلام (تُعرض بعد المصادقة بهويتي) -->
+    <!-- 5. صفحة الاستعلام / البطاقة الذكية -->
     <section id="querySection" class="hidden space-y-6 max-w-4xl mx-auto">
       <div class="flex items-center justify-between">
         <h2 class="text-2xl font-black text-slate-800">الاستعلام عن حالة التصريح</h2>
@@ -260,7 +271,7 @@
 
   </main>
 
-  <!-- الفوتر الثابت -->
+  <!-- الفوتر الثابت (مع عبارة نسخة تجريبية أسفل الفوتر فقط) -->
   <footer class="mt-auto border-t border-slate-200 bg-white/70 py-5 text-center text-xs font-bold text-slate-600 space-y-1">
     <div>وزارة الكهرباء والماء والطاقة المتجددة © 2026</div>
     <div>قطاع محطات القوى الكهربائية وتقطير المياه - محطة الشويخ</div>
