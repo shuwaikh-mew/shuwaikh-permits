@@ -233,7 +233,7 @@ function toggleLanguage() {
   if (userBadge && currentUser) {
     userBadge.textContent = isEn
       ? `👤 User: ${translateDeptName(currentUser.department, true)}`
-      : `👤 مستخدم: ${currentUser.department}`; 
+      : `👤 مستخدم: ${currentUser.department}`;
   }
 
   const banner = document.getElementById("subBannerText");
@@ -436,7 +436,7 @@ function toggleLanguage() {
   if (currentUser && cachedRequests.length) {
     filterDashboardTable();
   }
-
+}
 
 function showSection(sectionId) {
   ["homeSection", "requestSection", "querySection", "loginSection", "deptDashboardSection", "safetyDashboardSection"]
@@ -935,7 +935,7 @@ async function executePermitQuery() {
       <div class="max-w-md mx-auto space-y-4">
         <!-- ترويسة رسمية: شعار الوزارة + نفس نص الهيدر فقط -->
         <div class="flex items-center justify-center gap-3 py-3 px-2">
-          <img src="logo.png" onerror="tryNextLogoExt(this)" class="h-14 w-auto object-contain" alt="شعار الوزارة" />
+          <img src="logo2.jpeg" onerror="tryNextLogoExt(this)" class="h-14 w-auto object-contain" alt="شعار الوزارة" />
           <div class="text-right">
             <div class="text-base font-black text-[#094e52] leading-tight">وزارة الكهرباء والماء والطاقة المتجددة</div>
             <div class="text-[11px] font-bold text-[#0f6b70] leading-tight">Ministry of Electricity & Water & Renewable Energy</div>
@@ -1059,13 +1059,13 @@ async function handleAdminLogin(event) {
     );
     if (res?.status === "success") {
       currentUser = res.user;
-      document.getElementById("navLoginBtn")?.classList.add("hidden");
-      document.getElementById("navLogoutBtn")?.classList.remove("hidden");
+      document.getElementById("navLoginBtn").classList.add("hidden");
+      document.getElementById("navLogoutBtn").classList.remove("hidden");
       const badge = document.getElementById("navUserBadge");
-      if (badge) { badge.classList.remove("hidden");
+      badge.classList.remove("hidden");
       badge.textContent = currentLang === "en"
         ? `👤 User: ${translateDeptName(currentUser.department, true)}`
-        : `👤 مستخدم: ${currentUser.department}`; }
+        : `👤 مستخدم: ${currentUser.department}`;
       showSection(currentUser.role === "SAFETY" ? "safetyDashboardSection" : "deptDashboardSection");
       loadDashboardRequests();
     } else {
@@ -1082,14 +1082,10 @@ async function handleAdminLogin(event) {
 
 function logoutUser() {
   currentUser = null; cachedRequests = [];
-  document.getElementById("navLoginBtn")?.classList.remove("hidden");
-  document.getElementById("navLogoutBtn")?.classList.add("hidden");
-  document.getElementById("navUserBadge")?.classList.add("hidden");
-  if (document.getElementById("homeSection")) {
-    showSection("homeSection");
-  } else {
-    showSection("loginSection");
-  }
+  document.getElementById("navLoginBtn").classList.remove("hidden");
+  document.getElementById("navLogoutBtn").classList.add("hidden");
+  document.getElementById("navUserBadge").classList.add("hidden");
+  showSection("homeSection");
 }
 
 function selectSafetyDeptTab(btn, dept) {
