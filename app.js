@@ -339,24 +339,66 @@ function handleIdCardUpload(event, idx) {
 function addVisitorCard() {
   visitorCounter++;
   const idx = visitorCounter;
+  const isResident = verifiedApplicantTrack === "resident";
+  const isForeigner = verifiedApplicantTrack === "foreigner";
   const photoNote = "⚠️ تنويه هام: الصورة الشخصية تختلف عن صورة البطاقة المدنية، ويجب أن تكون صورة وجه شخصية واضحة ورسمية.";
+
+  // للمواطن/المقيم: نشيل الجواز ونبقي الرقم المدني والبيانات الشخصية الكاملة فقط
+  const idFieldsHtml = isResident
+    ? `
+      <div><label class="block text-xs font-bold text-slate-700 mb-1">الاسم الكامل *</label><input type="text" id="fullName_${idx}" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
+      <div><label class="block text-xs font-bold text-slate-700 mb-1">الرقم المدني (12 رقم) *</label><input type="text" id="civilId_${idx}" maxlength="12" required oninput="this.value=this.value.replace(/[^0-9]/g,''); toggleSmartAttachments(${idx})" onblur="handleVisitorLookup(${idx},'civil')" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50" /></div>
+      <div><label class="block text-xs font-bold text-slate-700 mb-1">رقم الهاتف (8 أرقام) *</label><input type="tel" id="visitorPhone_${idx}" maxlength="8" required oninput="this.value=this.value.replace(/[^0-9]/g,'')" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" placeholder="99999999" /></div>
+    `
+    : `
+      <div><label class="block text-xs font-bold text-slate-700 mb-1">الاسم الكامل للزائر الأجنبي *</label><input type="text" id="fullName_${idx}" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
+      <div><label class="block text-xs font-bold text-slate-700 mb-1">رقم الجواز (للزائر الأجنبي) *</label><input type="text" id="passportNo_${idx}" required oninput="toggleSmartAttachments(${idx})" onblur="handleVisitorLookup(${idx},'passport')" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
+      <div><label class="block text-xs font-bold text-slate-700 mb-1">رقم التواصل (اختياري)</label><input type="tel" id="visitorPhone_${idx}" maxlength="8" oninput="this.value=this.value.replace(/[^0-9]/g,'')" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" placeholder="99999999" /></div>
+    `;
+
+  // إذا كان المسار زائر أجنبي: نضيف بطاقة البيانات الشخصية للكفيل أو صاحب الشركة (موثق بـ هويتي)
+  const sponsorBoxHtml = isForeigner && idx === 1
+    ? `
+      <div class="bg-sky-50 border-2 border-[#1a4382]/30 rounded-2xl p-4 space-y-3 mb-2">
+        <div class="flex items-center gap-2 text-[#102a54] font-black text-sm">
+          <span>🪪</span><span>البيانات الشخصية للكفيل / صاحب الشركة (موثّق عبر هويتي)</span>
+        </div>
+        <div class="grid md:grid-cols-4 gap-3">
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">اسم الكفيل / صاحب الشركة *</label><input type="text" id="sponsorName" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white" /></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">الرقم المدني للكفيل *</label><input type="text" id="sponsorCivilId" maxlength="12" value="${escapeHtmlAttr(verifiedSponsorCivilId)}" readonly class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-100 font-bold text-[#102a54]" /></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">رقم هاتف الكفيل *</label><input type="tel" id="sponsorPhone" maxlength="8" required oninput="this.value=this.value.replace(/[^0-9]/g,'')" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white" placeholder="99999999" /></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">الصفة / المسمى *</label><input type="text" id="sponsorRole" required placeholder="مثال: صاحب الشركة / كفيل" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white" /></div>
+        </div>
+      </div>
+    `
+    : "";
+
+  // إخفاء خانة الجواز والفيزا عن المواطن والمقيم، وإظهارها إلزامية للزائر الأجنبي
+  const passportAttachHtml = isResident
+    ? ""
+    : `
+      <div id="passportAttachBox_${idx}" class="grid md:grid-cols-2 gap-4 bg-amber-50/70 p-3 rounded-xl border border-amber-200">
+        ${createDualAttachHTML(`passportFile_${idx}`, "صورة الجواز (إلزامية) *", "image/*,.pdf", `markFileSelected('passportFile_${idx}')`)}
+        ${createDualAttachHTML(`visaFile_${idx}`, "صورة الفيزا / سمة الدخول (إلزامية) *", "image/*,.pdf", `markFileSelected('visaFile_${idx}')`)}
+      </div>
+    `;
+
   const html = `
+    ${sponsorBoxHtml}
     <div id="visitorCard_${idx}" class="border border-[#c5dedd] rounded-2xl p-5 bg-white space-y-4">
       <div class="flex items-center justify-between border-b border-slate-100 pb-2">
         <div class="flex items-center gap-3">
-          <span class="font-extrabold text-[#094e52] text-sm">فرد #${idx}</span>
+          <span class="font-extrabold text-[#094e52] text-sm">${isResident ? `مواطن / مقيم #${idx}` : `زائر أجنبي #${idx}`}</span>
           <span id="visitBadge_${idx}" class="hidden text-xs font-bold px-3 py-1 rounded-full"></span>
         </div>
         ${idx > 1 ? `<button type="button" onclick="document.getElementById('visitorCard_${idx}').remove()" class="text-rose-600 text-xs font-bold">✕ حذف</button>` : ""}
       </div>
       <div class="grid md:grid-cols-3 gap-4">
-        <div><label class="block text-xs font-bold text-slate-700 mb-1">الاسم الكامل *</label><input type="text" id="fullName_${idx}" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
-        <div><label class="block text-xs font-bold text-slate-700 mb-1">الرقم المدني (12 رقم)</label><input type="text" id="civilId_${idx}" maxlength="12" oninput="this.value=this.value.replace(/[^0-9]/g,''); toggleSmartAttachments(${idx})" onblur="handleVisitorLookup(${idx},'civil')" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
-        <div><label class="block text-xs font-bold text-slate-700 mb-1">رقم الجواز (للزوار الأجانب)</label><input type="text" id="passportNo_${idx}" oninput="toggleSmartAttachments(${idx})" onblur="handleVisitorLookup(${idx},'passport')" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
+        ${idFieldsHtml}
       </div>
       <div class="grid md:grid-cols-3 gap-4">
-        <div><label class="block text-xs font-bold text-slate-700 mb-1">المسمى الوظيفي *</label><input type="text" id="jobTitle_${idx}" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
-        <div><label class="block text-xs font-bold text-slate-700 mb-1">الجنسية *</label><input type="text" id="nationality_${idx}" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
+        <div><label class="block text-xs font-bold text-slate-700 mb-1">المسمى الوظيفي *</label><input type="text" id="jobTitle_${idx}" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
+        <div><label class="block text-xs font-bold text-slate-700 mb-1">الجنسية *</label><input type="text" id="nationality_${idx}" required class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
         <div><label class="block text-xs font-bold text-slate-700 mb-1">رقم السيارة</label><input type="text" id="carPlate_${idx}" oninput="toggleSmartAttachments(${idx})" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
       </div>
 
@@ -369,21 +411,22 @@ function addVisitorCard() {
         <img id="personalPhotoPreview_${idx}" class="hidden w-16 h-20 object-cover rounded-xl border-2 border-[#0d8a92] bg-white shadow-sm" alt="الصورة الشخصية" />
       </div>
 
+      ${isResident ? `
       <div id="civilAttachBox_${idx}" class="hidden bg-[#f4fafa] p-3 rounded-xl border border-[#18b4ba] flex items-center justify-between gap-4">
         <div class="flex-grow">
           ${createDualAttachHTML(`idCardFile_${idx}`, "صورة البطاقة المدنية (أو لقطة شاشة من هويتي) *", "image/*", `handleIdCardUpload(event, ${idx})`)}
           <div id="aiStatus_${idx}" class="text-[11px] font-bold text-teal-700 mt-1"></div>
         </div>
         <img id="aiPhotoPreview_${idx}" class="hidden w-14 h-16 object-contain rounded-lg border-2 border-[#0d8a92] bg-white" alt="صورة البطاقة" />
-      </div>
-      <div id="passportAttachBox_${idx}" class="hidden grid md:grid-cols-2 gap-4 bg-amber-50/70 p-3 rounded-xl border border-amber-200">
-        ${createDualAttachHTML(`passportFile_${idx}`, "صورة الجواز *", "image/*,.pdf", `markFileSelected('passportFile_${idx}')`)}
-        ${createDualAttachHTML(`visaFile_${idx}`, "صورة الفيزا / سمة الدخول", "image/*,.pdf", `markFileSelected('visaFile_${idx}')`)}
-      </div>
+      </div>` : ""}
+
+      ${passportAttachHtml}
+
       <div id="carAttachBox_${idx}" class="hidden grid md:grid-cols-2 gap-4 bg-indigo-50/60 p-3 rounded-xl border border-indigo-200">
         ${createDualAttachHTML(`carRegFile_${idx}`, "دفتر السيارة *", "image/*,.pdf", `markFileSelected('carRegFile_${idx}')`)}
         ${createDualAttachHTML(`licenseFile_${idx}`, "رخصة القيادة *", "image/*,.pdf", `markFileSelected('licenseFile_${idx}')`)}
       </div>
+      <input type="hidden" id="civilId_${idx}" value="" />
       <input type="hidden" id="idCardBase64_${idx}" /><input type="hidden" id="personalPhotoBase64_${idx}" /><input type="hidden" id="isRenewal_${idx}" value="false" />
     </div>
   `;
@@ -514,6 +557,23 @@ async function handlePermitSubmit(event) {
   const companyNameVal = document.getElementById("companyName").value.trim();
   const visitors = [], materialsList = [];
 
+  // التحقق الإلزامي من جميع البيانات الشخصية للكفيل / صاحب الشركة في مسار الزوار الأجانب
+  let sponsorData = null;
+  if (verifiedApplicantTrack === "foreigner") {
+    const sponsorName = (document.getElementById("sponsorName")?.value || "").trim();
+    const sponsorCivilId = (document.getElementById("sponsorCivilId")?.value || "").trim();
+    const sponsorPhone = (document.getElementById("sponsorPhone")?.value || "").trim();
+    const sponsorRole = (document.getElementById("sponsorRole")?.value || "").trim();
+
+    if (!sponsorName || !sponsorCivilId || !sponsorPhone || !sponsorRole) {
+      return showToast("⚠️ يرجى تعبئة جميع البيانات الشخصية للكفيل / صاحب الشركة (الاسم، الرقم المدني، الهاتف، الصفة).", "warning");
+    }
+    if (!/^[0-9]{8}$/.test(sponsorPhone)) {
+      return showToast("⚠️ رقم هاتف الكفيل / صاحب الشركة يجب أن يكون 8 أرقام فقط.", "warning");
+    }
+    sponsorData = { sponsorName, sponsorCivilId, sponsorPhone, sponsorRole };
+  }
+
   const btn = document.getElementById("submitPermitBtn");
   btn.disabled = true; btn.textContent = "⏳ جاري الإرسال...";
   try {
@@ -522,29 +582,42 @@ async function handlePermitSubmit(event) {
       if (!visitorCards.length) return showToast("⚠️ يرجى إضافة فرد واحد على الأقل.", "warning");
       for (const card of visitorCards) {
         const idx = card.id.split("_")[1];
-        const fullName = document.getElementById(`fullName_${idx}`).value.trim();
-        const jobTitle = document.getElementById(`jobTitle_${idx}`).value.trim();
-        const nationality = document.getElementById(`nationality_${idx}`).value.trim();
-        const civilId = document.getElementById(`civilId_${idx}`).value.trim();
-        const passportNo = document.getElementById(`passportNo_${idx}`).value.trim();
-        const idCardB64 = document.getElementById(`idCardBase64_${idx}`).value;
-        const personalPhotoB64 = document.getElementById(`personalPhotoBase64_${idx}`).value;
+        const fullName = (document.getElementById(`fullName_${idx}`)?.value || "").trim();
+        const jobTitle = (document.getElementById(`jobTitle_${idx}`)?.value || "").trim();
+        const nationality = (document.getElementById(`nationality_${idx}`)?.value || "").trim();
+        const visitorPhone = (document.getElementById(`visitorPhone_${idx}`)?.value || "").trim();
+        const civilId = (document.getElementById(`civilId_${idx}`)?.value || "").trim();
+        const passportNo = (document.getElementById(`passportNo_${idx}`)?.value || "").trim();
+        const idCardB64 = document.getElementById(`idCardBase64_${idx}`)?.value || "";
+        const personalPhotoB64 = document.getElementById(`personalPhotoBase64_${idx}`)?.value || "";
         const passportFileEl = document.getElementById(`passportFile_${idx}`);
+        const visaFileEl = document.getElementById(`visaFile_${idx}`);
 
         if (!fullName || !jobTitle || !nationality) {
-          return showToast(`⚠️ فرد #${idx}: يرجى تعبئة الاسم الكامل، المسمى الوظيفي، والجنسية.`, "warning");
+          return showToast(`⚠️ فرد #${idx}: يرجى تعبئة جميع البيانات الشخصية (الاسم الكامل، المسمى الوظيفي، الجنسية).`, "warning");
         }
-        if (!civilId && !passportNo) return showToast(`⚠️ فرد #${idx}: يجب إدخال الرقم المدني أو رقم الجواز.`, "warning");
+        if (verifiedApplicantTrack === "resident") {
+          if (!visitorPhone || !/^[0-9]{8}$/.test(visitorPhone)) {
+            return showToast(`⚠️ مواطن/مقيم #${idx}: يرجى إدخال رقم هاتف صحيح مكوّن من 8 أرقام.`, "warning");
+          }
+          if (!/^[0-9]{12}$/.test(civilId)) return showToast(`⚠️ مواطن/مقيم #${idx}: يرجى إدخال رقم مدني صحيح من 12 رقماً.`, "warning");
+          if (!idCardB64) return showToast(`⚠️ مواطن/مقيم #${idx}: يرجى إرفاق صورة البطاقة المدنية.`, "warning");
+        } else {
+          if (visitorPhone && !/^[0-9]{8}$/.test(visitorPhone)) {
+            return showToast(`⚠️ زائر أجنبي #${idx}: رقم الهاتف (إن وُجد) يجب أن يكون 8 أرقام فقط.`, "warning");
+          }
+          if (!passportNo) return showToast(`⚠️ زائر أجنبي #${idx}: يرجى إدخال رقم الجواز.`, "warning");
+          if (!passportFileEl?.files?.length) return showToast(`⚠️ زائر أجنبي #${idx}: يرجى إرفاق صورة الجواز.`, "warning");
+          if (!visaFileEl?.files?.length) return showToast(`⚠️ زائر أجنبي #${idx}: يرجى إرفاق صورة الفيزا / سمة الدخول.`, "warning");
+        }
         if (!personalPhotoB64) return showToast(`⚠️ فرد #${idx}: الصورة الشخصية إلزامية! (واضحة ورسمية وليست البطاقة المدنية).`, "warning");
-        if (civilId && !idCardB64) return showToast(`⚠️ فرد #${idx}: يرجى إرفاق صورة البطاقة المدنية.`, "warning");
-        if (passportNo && !passportFileEl?.files?.length) return showToast(`⚠️ فرد #${idx}: يرجى إرفاق صورة الجواز.`, "warning");
 
         visitors.push({
           civilId, passportNo, fullName, nationality, jobTitle,
-          carPlate: document.getElementById(`carPlate_${idx}`).value.trim(),
-          phone: phoneVal, idCardBase64: idCardB64, photoBase64: personalPhotoB64,
+          carPlate: (document.getElementById(`carPlate_${idx}`)?.value || "").trim(),
+          phone: visitorPhone || phoneVal, idCardBase64: idCardB64, photoBase64: personalPhotoB64,
           passportBase64: await fileToBase64(passportFileEl),
-          visaBase64: await fileToBase64(document.getElementById(`visaFile_${idx}`)),
+          visaBase64: await fileToBase64(visaFileEl),
           carRegBase64: await fileToBase64(document.getElementById(`carRegFile_${idx}`)),
           licenseBase64: await fileToBase64(document.getElementById(`licenseFile_${idx}`))
         });
@@ -559,6 +632,7 @@ async function handlePermitSubmit(event) {
       ministryEntity: ministryEntityVal, engineerName: document.getElementById("engineerName").value.trim(),
       phone: phoneVal, dateFrom: dateFromVal, dateTo: dateToVal,
       purpose: document.getElementById("purpose").value.trim(),
+      sponsor: sponsorData,
       materialsDesc: JSON.stringify(materialsList), visitors
     });
 
