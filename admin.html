@@ -49,30 +49,9 @@
     .dept-tab.active { background: var(--teal-gradient); color: #ffffff; border-color: transparent; }
     .dept-tab:hover { color: #000000; }
     .qr-local-box img, .qr-local-box canvas { margin: 0 auto; border-radius: 0.5rem; }
-
-    .demo-watermark {
-      position: fixed;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%) rotate(-30deg);
-      font-size: clamp(2rem, 5vw, 4.2rem);
-      font-weight: 900;
-      color: rgba(9, 78, 82, 0.06);
-      pointer-events: none;
-      user-select: none;
-      z-index: 40;
-      white-space: nowrap;
-    }
   </style>
 </head>
 <body class="flex flex-col">
-
-  <!-- العلامة المائية -->
-  <div class="demo-watermark">نسخة تجريبية • للتجربة حالياً فقط</div>
-
-  <div class="bg-slate-900 text-amber-300 text-center py-1.5 px-3 text-xs font-extrabold">
-    🔒 رابط خاص بالإدارة والمراقبات والأمن والسلامة فقط — يُنصح بقصره على الشبكة الداخلية للوزارة (VPN) عند النشر الفعلي.
-  </div>
 
   <header dir="rtl" class="clean-header">
     <div class="max-w-[1380px] mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
@@ -88,7 +67,7 @@
       <div class="flex flex-wrap items-center gap-2.5">
         <button id="navUserBadge" class="hidden btn-teal px-4 py-2 rounded-full text-xs shadow-sm cursor-default"></button>
         <button onclick="logoutUser()" id="navLogoutBtn" class="hidden btn-teal px-5 py-2 rounded-full text-xs shadow-sm">تسجيل الخروج 🚪</button>
-        <button onclick="toggleLanguage()" class="btn-teal px-4 py-2 rounded-full text-xs shadow-sm">EN / عربي</button>
+        <button onclick="toggleLanguage()" id="navLangBtn" class="btn-teal px-4 py-2 rounded-full text-xs shadow-sm">EN / عربي</button>
       </div>
     </div>
   </header>
@@ -143,8 +122,9 @@
               <th class="p-3">اسم طالب التصريح</th>
               <th class="p-3">نوع الزيارة</th>
               <th class="p-3">الجهة / الشركة التابعة</th>
+              <th class="p-3">رقم التواصل</th>
               <th class="p-3">فترة التصريح</th>
-              <th class="p-3">الحالة</th>
+              <th class="p-3">الحالة / آخر تحديث</th>
               <th class="p-3">اعتماد وتوقيع المراقبة</th>
               <th class="p-3">الإجراءات</th>
             </tr>
@@ -193,8 +173,9 @@
             <tr>
               <th class="p-3">رقم التصريح</th>
               <th class="p-3">اسم الفرد / المرافق</th>
-              <th class="p-3">الحالة</th>
+              <th class="p-3">الحالة / نوع الزيارة</th>
               <th class="p-3">الجهة والمراقبة التابعة</th>
+              <th class="p-3">رقم التواصل</th>
               <th class="p-3">مدة التصريح</th>
               <th class="p-3">اعتماد الأمن والسلامة</th>
               <th class="p-3">الباركود الذكي (QR)</th>
@@ -212,6 +193,7 @@
   <footer class="mt-auto border-t border-slate-200 bg-white/70 py-5 text-center text-xs font-bold text-slate-600 space-y-1">
     <div>وزارة الكهرباء والماء والطاقة المتجددة © 2026</div>
     <div>قطاع محطات القوى الكهربائية وتقطير المياه - محطة الشويخ</div>
+    <div class="text-[11px] font-bold text-slate-400 pt-1">نسخة تجريبية</div>
   </footer>
 
   <!-- نافذة معاينة وتفاصيل الطلب -->
