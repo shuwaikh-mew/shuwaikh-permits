@@ -436,7 +436,7 @@ function toggleLanguage() {
   if (currentUser && cachedRequests.length) {
     filterDashboardTable();
   }
-}
+
 
 function showSection(sectionId) {
   ["homeSection", "requestSection", "querySection", "loginSection", "deptDashboardSection", "safetyDashboardSection"]
