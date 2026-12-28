@@ -1,6 +1,12 @@
-const API_URL = "https://script.google.com/macros/s/AKfycbzfvsOY2NfadkybhseQvSG3TgvpLQttDme8JsqSJsWOfGMLlLmDIKth8zURlwdmNAYw/exec"; // <-- الصقي رابط Web App URL (/exec) هنا
+const API_URL = "https://script.google.com/macros/s/AKfycbzfvsOY2NfadkybhseQvSG3TgvpLQttDme8JsqSJsWOfGMLlLmDIKth8zURlwdmNAYw/exec";
+
+let sessionToken = "";
 
 const GatePassAPI = {
+  setSessionToken(token) {
+    sessionToken = String(token || "");
+  },
+
   async login(username, password) {
     const res = await fetch(API_URL, {
       method: "POST",
@@ -28,7 +34,7 @@ const GatePassAPI = {
     const res = await fetch(API_URL, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ action: "getRequests", role, department })
+      body: JSON.stringify({ action: "getRequests", role, department, token: sessionToken })
     });
     return await res.json();
   },
@@ -37,7 +43,7 @@ const GatePassAPI = {
     const res = await fetch(API_URL, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ action: "updateStatus", sheetName, rowIndex, newStatus })
+      body: JSON.stringify({ action: "updateStatus", sheetName, rowIndex, newStatus, token: sessionToken })
     });
     return await res.json();
   },
@@ -46,7 +52,7 @@ const GatePassAPI = {
     const res = await fetch(API_URL, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ action: "updateAttendance", sheetName, rowIndex, attendance })
+      body: JSON.stringify({ action: "updateAttendance", sheetName, rowIndex, attendance, token: sessionToken })
     });
     return await res.json();
   },
