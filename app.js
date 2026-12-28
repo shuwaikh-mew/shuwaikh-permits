@@ -158,7 +158,7 @@ function confirmHawyatiSimulation() {
       document.getElementById("querySearchInput").value = civilVal;
       showSection("querySection");
       executePermitQuery();
-      showToast("✅ تمت المصادقة عبر هويتي بنجاح (محاكاة تجريبية).", "success");
+      showToast(currentLang === "en" ? "✅ Verified via Kuwait Mobile ID." : "✅ تمت المصادقة عبر هويتي بنجاح.", "success");
       return;
     }
 
@@ -178,7 +178,7 @@ function confirmHawyatiSimulation() {
       document.getElementById("civilId_1").value = civilVal;
       toggleSmartAttachments(1);
     }
-    showToast("✅ تمت المصادقة عبر هويتي بنجاح (محاكاة تجريبية).", "success");
+    showToast(currentLang === "en" ? "✅ Verified via Kuwait Mobile ID." : "✅ تمت المصادقة عبر هويتي بنجاح.", "success");
   }, 900);
 }
 
@@ -787,9 +787,21 @@ function renderDashboardRows(list) {
     const passDisplay = escapeHtmlAttr(r.gatePassNo || "قيد الاعتماد");
     const isDeptApproved = r.status === "معتمد من المراقبة" || r.status === "معتمد من الأمن والسلامة";
     const isSafetyApproved = r.status === "معتمد من الأمن والسلامة";
+    const isRejected = String(r.status || "").includes("مرفوض");
+    const isIncomplete = String(r.status || "").includes("استكمال");
     const entityText = r.entityType === "وزارة" ? `وزارة الكهرباء والماء (${r.companyName || r.entityDetail})` : (r.companyName || r.entityDetail);
     const deptSigBase = SIGNATURE_BASES[r.department] || "sign_electrical";
     const safetySigBase = SIGNATURE_BASES["مراقبة الأمن والسلامة"];
+    const phoneDisplay = escapeHtmlAttr(r.phone || v.phone || "-");
+
+    // ألوان حالة الطلب / آخر تحديث مثل النسخة الأصلية
+    let statusColorClass = "bg-amber-100 text-amber-800 border-amber-200";
+    if (isSafetyApproved) statusColorClass = "bg-emerald-100 text-emerald-800 border-emerald-200";
+    else if (isDeptApproved) statusColorClass = "bg-teal-100 text-teal-800 border-teal-200";
+    else if (isRejected) statusColorClass = "bg-rose-100 text-rose-800 border-rose-200";
+    else if (isIncomplete) statusColorClass = "bg-sky-100 text-sky-800 border-sky-200";
+
+    const statusBadgeHtml = `<span class="inline-block border ${statusColorClass} px-2.5 py-1 rounded-full text-[11px] font-extrabold leading-tight">${escapeHtmlAttr(r.status)}</span>`;
 
     // شارة جديد / تجديد التفاعلية (الضغط على تجديد يفتح سجل الزيارات السابقة)
     const visitCount = v.totalVisits || 2;
@@ -810,8 +822,9 @@ function renderDashboardRows(list) {
           <td class="p-3 font-extrabold">${escapeHtmlAttr(v.fullName || "-")}</td>
           <td class="p-3">${visitBadge}</td>
           <td class="p-3 text-[11px] font-bold">${escapeHtmlAttr(entityText)}</td>
+          <td class="p-3 text-[11px] font-extrabold text-[#094e52] whitespace-nowrap" dir="ltr">${phoneDisplay}</td>
           <td class="p-3 text-[11px] font-bold whitespace-nowrap">من ${formatCleanDate(r.dateFrom)}<br>إلى ${formatCleanDate(r.dateTo)}</td>
-          <td class="p-3 font-bold">${escapeHtmlAttr(r.status)}</td>
+          <td class="p-3">${statusBadgeHtml}</td>
           <td class="p-3">${sigCell}</td>
           <td class="p-3 whitespace-nowrap space-x-1 space-x-reverse">
             <button onclick="openPreviewModal(${idx})" class="btn-teal px-2.5 py-1 rounded-full text-[10px]">معاينة</button>
@@ -831,8 +844,9 @@ function renderDashboardRows(list) {
         <tr class="hover:bg-slate-50">
           <td class="p-3 font-black">${passDisplay}</td>
           <td class="p-3 font-extrabold">${escapeHtmlAttr(v.fullName || "-")}<br><span class="text-[11px] text-slate-500">${escapeHtmlAttr(r.visitorKey)}</span></td>
-          <td class="p-3">${visitBadge}</td>
+          <td class="p-3 space-y-1">${visitBadge}<div>${statusBadgeHtml}</div></td>
           <td class="p-3 text-xs font-bold">${escapeHtmlAttr(entityText)}<br><span class="text-slate-500">${escapeHtmlAttr(r.department)}</span></td>
+          <td class="p-3 text-xs font-extrabold text-[#094e52] whitespace-nowrap" dir="ltr">${phoneDisplay}</td>
           <td class="p-3 text-xs font-bold">${formatCleanDate(r.dateFrom)} → ${formatCleanDate(r.dateTo)}</td>
           <td class="p-3">${safetySigCell}</td>
           <td class="p-3">${qrCell}</td>
@@ -975,7 +989,6 @@ function printOfficialPermitWindow(p) {
       @page { size: A4 portrait; margin: 10mm; }
       body { font-family: 'Cairo', sans-serif; margin: 0; padding: 15px 0; color: #000; background: #f1f5f9; }
       .a4-page { width: 190mm; min-height: 274mm; margin: 0 auto; border: 2px solid #000; padding: 12mm; display: flex; flex-direction: column; justify-content: space-between; background: #fff; box-sizing: border-box; position: relative; }
-      .wm { position: absolute; top: 45%; left: 50%; transform: translate(-50%, -50%) rotate(-30deg); font-size: 42px; font-weight: 900; color: rgba(0,0,0,0.06); pointer-events: none; white-space: nowrap; }
       .header { text-align: center; margin-bottom: 10px; }
       table { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
       td, th { border: 1px solid #000; padding: 5px; font-size: 11px; text-align: center; }
@@ -988,7 +1001,6 @@ function printOfficialPermitWindow(p) {
     </style></head><body>
     <div class="no-print" style="text-align:center;margin-bottom:10px;"><button onclick="window.print()" style="padding:10px 24px;border-radius:999px;background:#094e52;color:#fff;border:none;font-family:'Cairo';cursor:pointer;">🖨️ طباعة / حفظ PDF</button></div>
     <div class="a4-page">
-      <div class="wm">نسخة تجريبية - للتجربة حالياً</div>
       <div>
         <div class="header">
           <h2>محطة الشويخ لتوليد القوى الكهربائية وتقطير المياه</h2>
@@ -1019,7 +1031,25 @@ function printOfficialPermitWindow(p) {
 }
 
 function toggleLanguage() {
-  showToast("الترجمة الكاملة متاحة وجاهزة في النسخة النهائية على السيرفر.", "info");
+  currentLang = currentLang === "ar" ? "en" : "ar";
+  const isEn = currentLang === "en";
+  document.documentElement.lang = isEn ? "en" : "ar";
+  document.documentElement.dir = isEn ? "ltr" : "rtl";
+
+  const subBanner = document.getElementById("subBannerText");
+  if (subBanner) {
+    subBanner.textContent = isEn
+      ? "Gate Pass System for Personnel & Materials - Shuwaikh Power & Water Distillation Station"
+      : "نظام تصاريح دخول الأفراد والمواد - محطة الشويخ لتوليد القوى الكهربائية وتقطير المياه";
+  }
+
+  const navHomeBtn = document.getElementById("navHomeBtn");
+  if (navHomeBtn) navHomeBtn.textContent = isEn ? "Home" : "الرئيسية";
+
+  const navLogoutBtn = document.getElementById("navLogoutBtn");
+  if (navLogoutBtn) navLogoutBtn.textContent = isEn ? "Logout 🚪" : "تسجيل الخروج 🚪";
+
+  showToast(isEn ? "Language switched to English" : "تم التبديل إلى اللغة العربية", "info");
 }
 
 window.addEventListener("DOMContentLoaded", () => {
