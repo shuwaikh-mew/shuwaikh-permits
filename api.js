@@ -1,5 +1,8 @@
+// رابط قاعدة البيانات المؤقتة (Google Apps Script) - لم يتم تعديل السيرفر حالياً بناءً على طلبك
 const API_URL = "https://script.google.com/macros/s/AKfycbzfvsOY2NfadkybhseQvSG3TgvpLQttDme8JsqSJsWOfGMLlLmDIKth8zURlwdmNAYw/exec";
 
+// هذا المتغير يحتفظ برمز الجلسة (Session Token) بعد تسجيل دخول الإدارة
+// جاهز للعمل مباشرة بمجرد ربط السيرفر الجديد (MySQL) أو تحديث Apps Script
 let sessionToken = "";
 
 const GatePassAPI = {
