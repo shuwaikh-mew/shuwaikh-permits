@@ -6,12 +6,13 @@
   <title>نظام تصاريح دخول محطة الشويخ | Shuwaikh Station Gate Pass</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- مكتبة توليد QR Code محلياً داخل المتصفح (بدون إرسال البيانات لموقع خارجي) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
       --teal-light: #18b4ba;
       --teal-dark: #094e52;
       --teal-gradient: linear-gradient(135deg, #18b4ba 0%, #0d8a92 50%, #094e52 100%);
-      
     }
     body {
       font-family: 'Cairo', sans-serif;
@@ -54,6 +55,7 @@
       border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; transition: all 0.15s;
     }
     .attach-btn:hover { background: #f1f5f9; }
+    .qr-local-box img, .qr-local-box canvas { margin: 0 auto; border-radius: 0.5rem; }
   </style>
 </head>
 <body class="flex flex-col">
@@ -154,8 +156,8 @@
 
           <div id="companyFieldsGroup" class="grid md:grid-cols-3 gap-4">
             <div><label class="block text-xs font-bold text-slate-600 mb-1">اسم الشركة *</label><input type="text" id="companyName" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm" /></div>
-            <div><label class="block text-xs font-bold text-slate-600 mb-1">اسم ورقم العقد </label><input type="text" id="contractNo"  class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm" /></div>
-            <div><label class="block text-xs font-bold text-slate-600 mb-1">تاريخ انتهاء العقد </label><input type="date" id="contractEnd" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm" /></div>
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">اسم ورقم العقد</label><input type="text" id="contractNo" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm" /></div>
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">تاريخ انتهاء العقد</label><input type="date" id="contractEnd" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm" /></div>
           </div>
 
           <div id="ministryFieldsGroup" class="hidden">
@@ -164,7 +166,7 @@
           </div>
 
           <div class="grid md:grid-cols-4 gap-4">
-            <div><label class="block text-xs font-bold text-slate-600 mb-1">مهندس الموقع / المسؤول *</label><input type="text" id="engineerName" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm" /></div>
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">مهندس الموقع / المسؤول</label><input type="text" id="engineerName" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm" /></div>
             <div><label class="block text-xs font-bold text-slate-600 mb-1">رقم التواصل (8 أرقام) *</label><input type="tel" id="phone" maxlength="8" minlength="8" pattern="[0-9]{8}" oninput="this.value=this.value.replace(/[^0-9]/g,'')" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm" placeholder="99999999" /></div>
             <div><label class="block text-xs font-bold text-slate-600 mb-1">التصريح من تاريخ *</label><input type="date" id="dateFrom" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm" /></div>
             <div><label class="block text-xs font-bold text-slate-600 mb-1">إلى تاريخ *</label><input type="date" id="dateTo" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm" /></div>
@@ -275,7 +277,6 @@
         <button class="dept-tab" onclick="selectSafetyDeptTab(this, 'مراقبة الأمن والسلامة')">الأمن والسلامة</button>
       </div>
 
-      <!-- تبديل الألوان: تم اعتمادها وإصدار الباركود = أزرق، حضور البوابة اليوم = أخضر -->
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div class="stat-card p-5 flex justify-between items-center"><div class="text-right"><div class="text-xs font-bold text-slate-500">إجمالي الطلبات</div><div id="safetyStatTotal" class="text-2xl font-black text-slate-900">0</div></div><div class="w-11 h-11 rounded-xl bg-teal-50 text-teal-800 flex items-center justify-center text-xl">📋</div></div>
         <div class="stat-card p-5 flex justify-between items-center"><div class="text-right"><div class="text-xs font-bold text-slate-500">تم اعتمادها وإصدار الباركود</div><div id="safetyStatApproved" class="text-2xl font-black text-blue-600">0</div></div><div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-700 border border-blue-200 flex items-center justify-center"><svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5h4v4H4V5zm12 0h4v4h-4V5zM4 15h4v4H4v-4zm10 0h2v2h-2v-2zm4 0h2v4h-4v-2m-2-4h4"/></svg></div></div>
@@ -335,7 +336,7 @@
     </div>
   </div>
 
-  <!-- نافذة تأكيد الإرسال للجوال والكمبيوتر -->
+  <!-- نافذة تأكيد الإرسال -->
   <div id="successModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-8 text-center shadow-2xl space-y-4">
       <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-3xl mx-auto">✓</div>
@@ -345,7 +346,7 @@
     </div>
   </div>
 
-  <!-- نافذة عرض التصاريح السابقة (عند الضغط على تجديد) -->
+  <!-- نافذة عرض التصاريح السابقة -->
   <div id="historyModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 md:p-8 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
