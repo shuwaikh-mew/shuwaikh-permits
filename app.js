@@ -233,7 +233,7 @@ function toggleLanguage() {
   if (userBadge && currentUser) {
     userBadge.textContent = isEn
       ? `👤 User: ${translateDeptName(currentUser.department, true)}`
-      : `👤 مستخدم: ${currentUser.department}`; }
+      : `👤 مستخدم: ${currentUser.department}`; 
   }
 
   const banner = document.getElementById("subBannerText");
