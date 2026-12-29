@@ -8,9 +8,10 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
-      --teal-light: #18b4ba;
-      --teal-dark: #094e52;
-      --teal-gradient: linear-gradient(135deg, #18b4ba 0%, #0d8a92 50%, #094e52 100%);
+      --teal-light: #20a3a8;
+      --teal-mid: #157786;
+      --teal-dark: #1d4e6f;
+      --teal-gradient: linear-gradient(135deg, #20a3a8 0%, #157786 50%, #1d4e6f 100%);
     }
     body {
       font-family: 'Cairo', sans-serif;
@@ -23,8 +24,9 @@
     .soft-card {
       background: #ffffff;
       border-radius: 1.5rem;
-      box-shadow: 0 8px 24px rgba(9, 78, 82, 0.06);
+      box-shadow: 0 8px 24px rgba(29, 78, 111, 0.08);
       border: 1px solid #d5e8e7;
+      border-top: 4px solid #157786;
     }
     .btn-teal {
       background: var(--teal-gradient);
@@ -32,66 +34,186 @@
       font-weight: 800;
       transition: all 0.2s ease;
     }
-    .btn-teal:hover { color: #000000 !important; filter: brightness(1.06); }
+    .btn-teal:hover { filter: brightness(1.08); transform: translateY(-1px); }
     .attach-btn {
       display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px;
       border-radius: 9999px; font-size: 11px; font-weight: 800; cursor: pointer;
       border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; transition: all 0.15s;
     }
     .attach-btn:hover { background: #f1f5f9; }
+    /* قائمة الثلاث خطوط المنسدلة */
+    .menu-dropdown {
+      position: absolute;
+      top: 100%;
+      right: 1rem;
+      margin-top: 0.5rem;
+      width: 15rem;
+      background: #ffffff;
+      border-radius: 1.25rem;
+      box-shadow: 0 12px 32px rgba(29, 78, 111, 0.18);
+      border: 1px solid #d5e8e7;
+      z-index: 60;
+      overflow: hidden;
+    }
+    .menu-item {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      width: 100%;
+      padding: 0.85rem 1rem;
+      font-size: 0.875rem;
+      font-weight: 800;
+      color: #1e293b;
+      transition: background 0.15s;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .menu-item:last-child { border-bottom: none; }
+    .menu-item:hover { background: #f0f9f9; color: #157786; }
   </style>
 </head>
 <body class="flex flex-col">
 
-  <!-- الهيدر الثابت بدون خلفية لونية -->
+  <!-- الهيدر الثابت بدون خلفية وبدون أزرار جانبية — الشعار في المنتصف -->
   <header dir="rtl" class="clean-header">
-    <div class="max-w-[1380px] mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <img src="logo2.jpeg" id="headerLogo" alt="شعار الوزارة" class="h-16 w-auto object-contain mix-blend-multiply" onerror="tryNextLogoExt(this)" />
-        <div class="text-center leading-tight">
-          <div class="text-base md:text-lg font-black text-slate-900">وزارة الكهرباء والماء والطاقة المتجددة</div>
-          <div class="text-xs md:text-sm font-extrabold text-slate-800" dir="ltr">Ministry of Electricity &amp; Water &amp; Renewable Energy</div>
-          <div class="text-[11px] font-bold text-slate-700 mt-0.5">دولة الكويت | State of Kuwait</div>
-        </div>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-2.5">
-        <button onclick="showSection('homeSection')" id="navHomeBtn" class="btn-teal px-5 py-2 rounded-full text-xs shadow-sm">الرئيسية</button>
-        <button onclick="toggleLanguage()" class="btn-teal px-4 py-2 rounded-full text-xs shadow-sm">EN / عربي</button>
+    <div class="max-w-[1380px] mx-auto px-4 py-4 flex flex-col items-center justify-center text-center gap-2">
+      <img src="logo2.jpeg" id="headerLogo" alt="شعار الوزارة" class="h-16 w-auto object-contain mix-blend-multiply" onerror="tryNextLogoExt(this)" />
+      <div class="leading-tight">
+        <div class="text-base md:text-lg font-black text-slate-900">وزارة الكهرباء والماء والطاقة المتجددة</div>
+        <div class="text-xs md:text-sm font-extrabold text-slate-700" dir="ltr">Ministry of Electricity &amp; Water &amp; Renewable Energy</div>
+        <div class="text-[11px] font-bold text-slate-600 mt-0.5">دولة الكويت | State of Kuwait</div>
       </div>
     </div>
   </header>
 
-  <!-- الشريط الفرعي -->
-  <div class="sub-banner py-2.5 px-4 text-center shadow-sm">
-    <p id="subBannerText" class="text-sm md:text-base font-black text-center w-full leading-relaxed">نظام تصاريح دخول الأفراد والمواد - محطة الشويخ لتوليد القوى الكهربائية وتقطير المياه</p>
+  <!-- الشريط العلوي المتدرج (Navy-Teal) مع أيقونة 3 خطوط على اليمين -->
+  <div class="sub-banner py-3 px-4 shadow-md relative">
+    <div class="max-w-[1380px] mx-auto flex items-center justify-center relative">
+      <button onclick="toggleNavMenu(event)" id="navMenuBtn" aria-label="القائمة"
+        class="absolute right-0 w-10 h-10 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-white text-xl font-bold transition">
+        ☰
+      </button>
+      <p id="subBannerText" class="text-xs sm:text-sm md:text-base font-black text-center px-12 leading-relaxed">
+        نظام تصاريح دخول الأفراد والمواد - محطة الشويخ لتوليد القوى الكهربائية وتقطير المياه
+      </p>
+    </div>
+
+    <!-- القائمة المنسدلة (Dropdown Menu) -->
+    <div id="navDropdownMenu" class="hidden menu-dropdown">
+      <button onclick="navTo('homeSection')" class="menu-item">🏠 <span id="menuHomeTxt">الصفحة الرئيسية</span></button>
+      <button onclick="startHawiyatiAuth('request')" class="menu-item">📄 <span id="menuReqTxt">طلب تصريح جديد</span></button>
+      <button onclick="startHawiyatiAuth('query')" class="menu-item">🔍 <span id="menuQueryTxt">الاستعلام عن تصريح</span></button>
+      <button onclick="toggleLanguage(); closeNavMenu();" class="menu-item text-[#157786]">🌐 <span id="menuLangTxt">تغيير اللغة (EN / عربي)</span></button>
+    </div>
   </div>
 
   <main class="flex-grow max-w-[1380px] w-full mx-auto px-4 py-8">
 
     <!-- 1. الصفحة الرئيسية -->
-    <section id="homeSection" class="space-y-8">
-      <div class="grid md:grid-cols-2 gap-8 mt-4 max-w-5xl mx-auto">
-        <div class="soft-card p-8 text-center flex flex-col items-center justify-between hover:shadow-md transition">
-          <div class="w-16 h-16 rounded-2xl bg-teal-50 text-teal-800 flex items-center justify-center text-3xl mb-4 border border-teal-100">📄</div>
-          <h2 class="text-2xl font-black text-slate-800 mb-2">طلب تصريح دخول جديد</h2>
-          <p class="text-slate-500 text-sm mb-6 leading-relaxed">تقديم طلب تصريح دخول أفراد أو مواد للشركات والمقاولين أو إدارات الوزارة مع إرفاق المستندات المطلوبة إلكترونياً</p>
-          <button onclick="showSection('requestSection')" class="btn-teal w-full py-3.5 rounded-full text-base shadow-sm">تقديم طلب تصريح جديد ←</button>
+    <section id="homeSection" class="space-y-6 max-w-xl mx-auto">
+
+      <!-- تنويه رسمي فوق البطاقات -->
+      <div class="bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl px-4 py-3 text-center shadow-sm flex items-center justify-center gap-2">
+        <span class="text-lg">⚠️</span>
+        <p id="officialNoticeTxt" class="text-xs sm:text-sm font-bold leading-relaxed">
+          تنويه رسمي: يرجى التأكد من دقة رقم الهاتف المدخل، حيث سيتم اعتماده للتواصل معكم في حال الحاجة إلى استكمال البيانات أو المراجعة.
+        </p>
+      </div>
+
+      <!-- البطاقتان الكبيرتان تحت بعض وفي المنتصف -->
+      <div class="flex flex-col gap-5">
+        <div class="soft-card p-6 sm:p-7 text-center flex flex-col items-center gap-3 hover:shadow-md transition">
+          <div class="w-14 h-14 rounded-2xl bg-[#eaf6f7] text-[#157786] flex items-center justify-center text-2xl border border-[#c5e2e4]">📄</div>
+          <h2 class="text-xl font-black text-slate-800">طلب تصريح دخول جديد</h2>
+          <p class="text-slate-500 text-xs sm:text-sm leading-relaxed">تقديم طلب تصريح دخول أفراد أو مواد للشركات والمقاولين أو إدارات الوزارة مع إرفاق المستندات المطلوبة إلكترونياً</p>
+          <button onclick="startHawiyatiAuth('request')" class="btn-teal w-full max-w-xs py-2.5 px-5 rounded-full text-sm shadow-sm mt-1">تقديم طلب تصريح جديد ←</button>
         </div>
 
-        <div class="soft-card p-8 text-center flex flex-col items-center justify-between hover:shadow-md transition">
-          <div class="w-16 h-16 rounded-2xl bg-teal-50 text-teal-800 flex items-center justify-center text-3xl mb-4 border border-teal-100">🪪</div>
-          <h2 class="text-2xl font-black text-slate-800 mb-2">الاستعلام عن تصريح</h2>
-          <p class="text-slate-500 text-sm mb-6 leading-relaxed">متابعة حالة طلبك وعرض بطاقة التصريح الذكية فور اعتماده من المراقبة والأمن والسلامة</p>
-          <div class="w-full space-y-2.5">
-            <input type="text" id="homeQuickQueryInput" class="w-full border border-slate-300 rounded-full px-5 py-3 text-sm text-center focus:outline-none focus:border-teal-600" placeholder="أدخل الرقم المدني (12 رقم) أو رقم الجواز..." />
-            <button onclick="quickQueryFromHome()" class="btn-teal w-full py-3 rounded-full text-sm">🔍 بحث واستعلام</button>
+        <div class="soft-card p-6 sm:p-7 text-center flex flex-col items-center gap-3 hover:shadow-md transition">
+          <div class="w-14 h-14 rounded-2xl bg-[#eaf6f7] text-[#157786] flex items-center justify-center text-2xl border border-[#c5e2e4]">🪪</div>
+          <h2 class="text-xl font-black text-slate-800">الاستعلام عن تصريح</h2>
+          <p class="text-slate-500 text-xs sm:text-sm leading-relaxed">متابعة حالة طلبك وعرض بطاقة التصريح الذكية فور اعتماده من المراقبة والأمن والسلامة</p>
+          <div class="w-full max-w-xs space-y-2.5 mt-1">
+            <input type="text" id="homeQuickQueryInput" maxlength="12" oninput="this.value=this.value.replace(/[^0-9]/g,'')" class="w-full border border-slate-300 rounded-full px-4 py-2.5 text-sm text-center focus:outline-none focus:border-[#157786]" placeholder="أدخل الرقم المدني (12 رقم)..." />
+            <button onclick="quickQueryFromHome()" class="btn-teal w-full py-2.5 rounded-full text-sm">🔍 بحث واستعلام</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 2. نموذج طلب تصريح جديد -->
+    <!-- 2. صفحة المصادقة عبر تطبيق هويتي (صفحة واحدة بكل الحالات) -->
+    <section id="hawiyatiSection" class="hidden max-w-md mx-auto mt-4">
+      <div class="soft-card p-6 sm:p-8 space-y-5 text-center">
+
+        <!-- الدائرة العلوية بصورة تطبيق هويتي -->
+        <div class="w-28 h-28 mx-auto rounded-full p-1 bg-gradient-to-br from-[#20a3a8] to-[#1d4e6f] shadow-md overflow-hidden">
+          <img src="hawiyati.jpg" onerror="this.src='hawiyati.png'; this.onerror=function(){this.style.display='none'; document.getElementById('hawiyatiFallbackIcon').classList.remove('hidden');}"
+            alt="تطبيق هويتي" class="w-full h-full object-cover rounded-full bg-white" />
+          <div id="hawiyatiFallbackIcon" class="hidden w-full h-full rounded-full bg-[#eaf6f7] text-[#1d4e6f] flex items-center justify-center text-3xl font-black">🪪</div>
+        </div>
+
+        <div class="space-y-1">
+          <h2 id="hawiyatiTitle" class="text-xl font-black text-slate-900">المصادقة عبر تطبيق هويتي</h2>
+          <p class="text-xs font-bold text-[#157786]" dir="ltr">Kuwait Mobile ID Authentication</p>
+          <p id="hawiyatiSubtitle" class="text-xs font-semibold text-slate-500 pt-1 leading-relaxed">
+            يرجى إدخال الرقم المدني لإتمام المصادقة عبر تطبيق هويتي قبل المتابعة
+          </p>
+        </div>
+
+        <!-- إدخال الرقم المدني -->
+        <div class="text-right space-y-1.5">
+          <label id="hawiyatiIdLabel" class="block text-xs font-extrabold text-slate-700">الرقم المدني (12 رقم) *</label>
+          <input type="text" id="hawiyatiCivilId" maxlength="12"
+            oninput="this.value=this.value.replace(/[^0-9]/g,'')"
+            class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm text-center font-bold tracking-wider focus:outline-none focus:border-[#157786]"
+            placeholder="أدخل الرقم المدني المكون من 12 رقماً..." />
+        </div>
+
+        <!-- زر إرسال طلب المصادقة (الحالة 1) -->
+        <button type="button" id="hawiyatiSendBtn" onclick="sendHawiyatiRequest()" class="btn-teal w-full py-3 rounded-full text-sm shadow-sm">
+          إرسال طلب المصادقة ←
+        </button>
+
+        <!-- حالة الانتظار والعداد التنازلي (الحالة 2) -->
+        <div id="hawiyatiWaitingBox" class="hidden space-y-3">
+          <div class="bg-amber-50 border border-amber-300 text-amber-800 rounded-xl px-4 py-3 flex items-center justify-center gap-2 font-extrabold text-sm">
+            <span class="animate-spin inline-block">⏳</span>
+            <span id="hawiyatiWaitTxt">بانتظار الموافقة في تطبيق هويتي...</span>
+            <span id="hawiyatiTimer" class="font-black text-amber-900 bg-amber-100 px-2.5 py-0.5 rounded-full text-xs" dir="ltr">02:00</span>
+          </div>
+          <p class="text-[11px] font-bold text-slate-500">يرجى فتح تطبيق هويتي على هاتفك والضغط على موافقة</p>
+          <button type="button" onclick="cancelHawiyatiRequest()" class="w-full py-2.5 rounded-full border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-extrabold text-xs transition">
+            ✕ إلغاء وإعادة المحاولة
+          </button>
+        </div>
+
+        <!-- حالة الرفض أو انتهاء الوقت (الحالة 3) -->
+        <div id="hawiyatiErrorBox" class="hidden space-y-3">
+          <div class="bg-rose-50 border border-rose-300 text-rose-700 rounded-xl px-4 py-3 font-extrabold text-xs sm:text-sm">
+            ✕ لم تتم المصادقة أو تم رفض الطلب من هويتي
+          </div>
+          <p class="text-[11px] font-bold text-slate-500">يرجى التأكد من فتح تطبيق هويتي والموافقة، أو التحقق من اتصال الإنترنت.</p>
+          <button type="button" onclick="retryHawiyatiRequest()" class="btn-teal w-full py-2.5 rounded-full text-xs shadow-sm">
+            ↻ إعادة إرسال طلب المصادقة
+          </button>
+        </div>
+
+        <!-- حالة النجاح والمتابعة (الحالة 4) -->
+        <div id="hawiyatiSuccessBox" class="hidden space-y-3">
+          <div class="bg-emerald-50 border border-emerald-300 text-emerald-800 rounded-xl px-4 py-3 font-extrabold text-sm flex items-center justify-center gap-2">
+            <span>✓</span>
+            <span id="hawiyatiSuccessTxt">تم إتمام المصادقة بنجاح عبر هويتي</span>
+          </div>
+          <button type="button" id="hawiyatiContinueBtn" onclick="continueAfterHawiyati()" class="btn-teal w-full py-3 rounded-full text-sm shadow-sm">
+            متابعة ←
+          </button>
+          <p class="text-[11px] font-bold text-slate-500">سيتم توجيهك الآن لإكمال الطلب أو الاستعلام</p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 3. نموذج طلب تصريح جديد -->
     <section id="requestSection" class="hidden space-y-6 max-w-5xl mx-auto">
       <div class="flex items-center justify-between">
         <h2 class="text-2xl font-black text-slate-800">تقديم طلب تصريح دخول / مواد</h2>
@@ -155,7 +277,7 @@
 
         <div id="visitorsSectionWrapper" class="space-y-4">
           <div class="flex items-center justify-between">
-            <h3 class="font-extrabold text-[#094e52] text-base">بيانات الأفراد الزائرين</h3>
+            <h3 class="font-extrabold text-[#1d4e6f] text-base">بيانات الأفراد الزائرين</h3>
             <button type="button" onclick="addVisitorCard()" class="btn-teal px-4 py-1.5 rounded-full text-xs">+ إضافة شخص آخر</button>
           </div>
           <div id="visitorsContainer" class="space-y-4"></div>
@@ -163,7 +285,7 @@
 
         <div id="materialsSectionWrapper" class="hidden space-y-4">
           <div class="flex items-center justify-between">
-            <h3 class="font-extrabold text-[#094e52] text-base">قائمة المواد والمعدات</h3>
+            <h3 class="font-extrabold text-[#1d4e6f] text-base">قائمة المواد والمعدات</h3>
             <button type="button" onclick="addMaterialCard()" class="btn-teal px-4 py-1.5 rounded-full text-xs">+ إضافة مادة / معدة</button>
           </div>
           <div id="materialsContainer" class="space-y-4"></div>
@@ -173,7 +295,7 @@
       </form>
     </section>
 
-    <!-- 3. صفحة الاستعلام -->
+    <!-- 4. صفحة الاستعلام -->
     <section id="querySection" class="hidden space-y-6 max-w-4xl mx-auto">
       <div class="flex items-center justify-between">
         <h2 class="text-2xl font-black text-slate-800">الاستعلام عن حالة التصريح</h2>
@@ -188,13 +310,12 @@
 
   </main>
 
-  <!-- الفوتر الثابت -->
-  <footer class="mt-auto border-t border-slate-200 bg-white/70 py-5 text-center text-xs font-bold text-slate-600 space-y-1">
-    <div>وزارة الكهرباء والماء والطاقة المتجددة © 2026</div>
-    <div>قطاع محطات القوى الكهربائية وتقطير المياه - محطة الشويخ</div>
+  <!-- الفوتر الثابت الجديد -->
+  <footer class="mt-auto border-t border-slate-200 bg-white/80 py-4 px-4 text-center text-xs font-bold text-slate-600">
+    جميع الحقوق محفوظة لدى محطة الشويخ لتوليد القوى الكهربائية و تقطير المياه @٢٠٢٧
   </footer>
 
-  <!-- نافذة تأكيد الإرسال للجوال والكمبيوتر -->
+  <!-- نافذة تأكيد الإرسال -->
   <div id="successModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-8 text-center shadow-2xl space-y-4">
       <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-3xl mx-auto">✓</div>
