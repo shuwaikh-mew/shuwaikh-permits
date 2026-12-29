@@ -1060,10 +1060,12 @@ async function handleAdminLogin(event) {
       document.getElementById("navLoginBtn")?.classList.add("hidden");
       document.getElementById("navLogoutBtn")?.classList.remove("hidden");
       const badge = document.getElementById("navUserBadge");
-      if (badge) { badge.classList.remove("hidden");
-      badge.textContent = currentLang === "en"
-        ? `👤 User: ${translateDeptName(currentUser.department, true)}`
-        : `👤 مستخدم: ${currentUser.department}`;
+      if (badge) {
+        badge.classList.remove("hidden");
+        badge.textContent = currentLang === "en"
+          ? `👤 User: ${translateDeptName(currentUser.department, true)}`
+          : `👤 مستخدم: ${currentUser.department}`;
+      }
       showSection(currentUser.role === "SAFETY" ? "safetyDashboardSection" : "deptDashboardSection");
       loadDashboardRequests();
     } else {
