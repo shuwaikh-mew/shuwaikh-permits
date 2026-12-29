@@ -233,7 +233,7 @@ function toggleLanguage() {
   if (userBadge && currentUser) {
     userBadge.textContent = isEn
       ? `👤 User: ${translateDeptName(currentUser.department, true)}`
-      : `👤 مستخدم: ${currentUser.department}`; 
+      : `👤 مستخدم: ${currentUser.department}`;
   }
 
   const banner = document.getElementById("subBannerText");
@@ -439,7 +439,7 @@ function toggleLanguage() {
 }
 
 function showSection(sectionId) {
-  ["homeSection", "requestSection", "querySection", "loginSection", "deptDashboardSection", "safetyDashboardSection"]
+  ["homeSection", "hawiyatiSection", "requestSection", "querySection", "loginSection", "deptDashboardSection", "safetyDashboardSection"]
     .forEach(id => document.getElementById(id)?.classList.add("hidden"));
   document.getElementById(sectionId)?.classList.remove("hidden");
 
@@ -857,10 +857,8 @@ function sharePermitLink(id) {
 
 function quickQueryFromHome() {
   const val = document.getElementById("homeQuickQueryInput").value.trim();
-  if (!val) return alert("يرجى إدخال الرقم المدني أو رقم الجواز.");
-  document.getElementById("querySearchInput").value = val;
-  showSection("querySection");
-  executePermitQuery();
+  if (!val) return alert("يرجى إدخال الرقم المدني (12 رقم).");
+  startHawiyatiAuth("query", val);
 }
 
 // تعديل (2): تصميم رسمي للبطاقة الذكية مطابق للشكل المرجعي مع أيقونات SVG رسمية وألوان هادئة
@@ -1065,7 +1063,7 @@ async function handleAdminLogin(event) {
       if (badge) { badge.classList.remove("hidden");
       badge.textContent = currentLang === "en"
         ? `👤 User: ${translateDeptName(currentUser.department, true)}`
-        : `👤 مستخدم: ${currentUser.department}`; }
+        : `👤 مستخدم: ${currentUser.department}`;
       showSection(currentUser.role === "SAFETY" ? "safetyDashboardSection" : "deptDashboardSection");
       loadDashboardRequests();
     } else {
@@ -1529,3 +1527,130 @@ window.addEventListener("DOMContentLoaded", () => {
   const q = new URLSearchParams(window.location.search).get("query");
   if (q) { document.getElementById("querySearchInput").value = q; showSection("querySection"); executePermitQuery(); }
 });
+
+
+// ===== قائمة الثلاث خطوط (Hamburger Dropdown Menu) =====
+function toggleNavMenu(event) {
+  if (event) event.stopPropagation();
+  const menu = document.getElementById("navDropdownMenu");
+  if (menu) menu.classList.toggle("hidden");
+}
+function closeNavMenu() {
+  const menu = document.getElementById("navDropdownMenu");
+  if (menu) menu.classList.add("hidden");
+}
+function navTo(sectionId) {
+  closeNavMenu();
+  showSection(sectionId);
+}
+document.addEventListener("click", (e) => {
+  const menu = document.getElementById("navDropdownMenu");
+  const btn = document.getElementById("navMenuBtn");
+  if (menu && !menu.classList.contains("hidden") && !menu.contains(e.target) && e.target !== btn) {
+    menu.classList.add("hidden");
+  }
+});
+
+// ===== نظام المصادقة عبر تطبيق هويتي (صفحة واحدة بجميع الحالات) =====
+let hawiyatiTarget = "request";
+let hawiyatiVerifiedCivilId = "";
+let hawiyatiTimerInterval = null;
+let hawiyatiSimTimeout = null;
+
+function resetHawiyatiUI() {
+  clearInterval(hawiyatiTimerInterval);
+  clearTimeout(hawiyatiSimTimeout);
+  const sendBtn = document.getElementById("hawiyatiSendBtn");
+  const waitBox = document.getElementById("hawiyatiWaitingBox");
+  const errBox = document.getElementById("hawiyatiErrorBox");
+  const okBox = document.getElementById("hawiyatiSuccessBox");
+  const idInput = document.getElementById("hawiyatiCivilId");
+  if (sendBtn) sendBtn.classList.remove("hidden");
+  if (waitBox) waitBox.classList.add("hidden");
+  if (errBox) errBox.classList.add("hidden");
+  if (okBox) okBox.classList.add("hidden");
+  if (idInput) idInput.disabled = false;
+}
+
+function startHawiyatiAuth(target, prefillId = "") {
+  hawiyatiTarget = target || "request";
+  closeNavMenu();
+  resetHawiyatiUI();
+  const idInput = document.getElementById("hawiyatiCivilId");
+  if (idInput) idInput.value = prefillId || "";
+  showSection("hawiyatiSection");
+}
+
+function sendHawiyatiRequest() {
+  const idInput = document.getElementById("hawiyatiCivilId");
+  const civilId = (idInput?.value || "").trim();
+  if (!/^[0-9]{12}$/.test(civilId)) {
+    alert(currentLang === "en" ? "⚠️ Please enter a valid 12-digit Civil ID." : "⚠️ يرجى إدخال رقم مدني صحيح مكون من 12 رقماً.");
+    return;
+  }
+  hawiyatiVerifiedCivilId = civilId;
+  idInput.disabled = true;
+  document.getElementById("hawiyatiSendBtn")?.classList.add("hidden");
+  document.getElementById("hawiyatiErrorBox")?.classList.add("hidden");
+  document.getElementById("hawiyatiSuccessBox")?.classList.add("hidden");
+  document.getElementById("hawiyatiWaitingBox")?.classList.remove("hidden");
+
+  // عداد تنازلي دقيقتين (02:00)
+  let remaining = 120;
+  const timerEl = document.getElementById("hawiyatiTimer");
+  const updateTimer = () => {
+    const mins = String(Math.floor(remaining / 60)).padStart(2, "0");
+    const secs = String(remaining % 60).padStart(2, "0");
+    if (timerEl) timerEl.textContent = `${mins}:${secs}`;
+  };
+  updateTimer();
+
+  clearInterval(hawiyatiTimerInterval);
+  hawiyatiTimerInterval = setInterval(() => {
+    remaining--;
+    updateTimer();
+    if (remaining <= 0) {
+      clearInterval(hawiyatiTimerInterval);
+      showHawiyatiFailure();
+    }
+  }, 1000);
+
+  // محاكاة الموافقة (تُستبدل لاحقاً بربط API الرسمي لهويتي PACI)
+  clearTimeout(hawiyatiSimTimeout);
+  hawiyatiSimTimeout = setTimeout(() => {
+    clearInterval(hawiyatiTimerInterval);
+    showHawiyatiSuccess();
+  }, 3000);
+}
+
+function showHawiyatiSuccess() {
+  document.getElementById("hawiyatiWaitingBox")?.classList.add("hidden");
+  document.getElementById("hawiyatiErrorBox")?.classList.add("hidden");
+  document.getElementById("hawiyatiSuccessBox")?.classList.remove("hidden");
+}
+
+function showHawiyatiFailure() {
+  document.getElementById("hawiyatiWaitingBox")?.classList.add("hidden");
+  document.getElementById("hawiyatiSuccessBox")?.classList.add("hidden");
+  document.getElementById("hawiyatiErrorBox")?.classList.remove("hidden");
+}
+
+function cancelHawiyatiRequest() {
+  resetHawiyatiUI();
+}
+
+function retryHawiyatiRequest() {
+  resetHawiyatiUI();
+  sendHawiyatiRequest();
+}
+
+function continueAfterHawiyati() {
+  if (hawiyatiTarget === "query") {
+    const qInput = document.getElementById("querySearchInput");
+    if (qInput) qInput.value = hawiyatiVerifiedCivilId;
+    showSection("querySection");
+    executePermitQuery();
+  } else {
+    showSection("requestSection");
+  }
+}
