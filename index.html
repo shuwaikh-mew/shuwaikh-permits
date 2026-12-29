@@ -8,10 +8,10 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
-      --teal-light: #20a3a8;
-      --teal-mid: #157786;
-      --teal-dark: #1d4e6f;
-      --teal-gradient: linear-gradient(135deg, #20a3a8 0%, #157786 50%, #1d4e6f 100%);
+      --teal-light: #87be9c;
+      --teal-mid: #4aa3ab;
+      --teal-dark: #424f88;
+      --teal-gradient: linear-gradient(90deg, #87be9c 0%, #69b6a8 25%, #4aa3ab 50%, #4684a3 75%, #424f88 100%);
     }
     body {
       font-family: 'Cairo', sans-serif;
@@ -26,15 +26,19 @@
       border-radius: 1.5rem;
       box-shadow: 0 8px 24px rgba(29, 78, 111, 0.08);
       border: 1px solid #d5e8e7;
-      border-top: 4px solid #157786;
+      border-top: 4px solid #4aa3ab;
     }
     .btn-teal {
       background: var(--teal-gradient);
-      color: #ffffff;
+      color: #ffffff !important;
       font-weight: 800;
       transition: all 0.2s ease;
     }
-    .btn-teal:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn-teal:hover, .btn-teal:focus, .btn-teal:active {
+      color: #ffffff !important;
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
     .attach-btn {
       display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px;
       border-radius: 9999px; font-size: 11px; font-weight: 800; cursor: pointer;
@@ -76,9 +80,9 @@
 
   <!-- الهيدر الثابت بدون خلفية وبدون أزرار جانبية — الشعار في المنتصف -->
   <header dir="rtl" class="clean-header">
-    <div class="max-w-[1380px] mx-auto px-4 py-4 flex flex-col items-center justify-center text-center gap-2">
-      <img src="logo2.jpeg" id="headerLogo" alt="شعار الوزارة" class="h-16 w-auto object-contain mix-blend-multiply" onerror="tryNextLogoExt(this)" />
-      <div class="leading-tight">
+    <div class="max-w-[1380px] mx-auto px-4 py-3 flex flex-row items-center justify-center gap-3">
+      <img src="logo2.jpeg" id="headerLogo" alt="شعار الوزارة" class="h-16 w-auto object-contain mix-blend-multiply shrink-0" onerror="tryNextLogoExt(this)" />
+      <div class="leading-tight text-right">
         <div class="text-base md:text-lg font-black text-slate-900">وزارة الكهرباء والماء والطاقة المتجددة</div>
         <div class="text-xs md:text-sm font-extrabold text-slate-700" dir="ltr">Ministry of Electricity &amp; Water &amp; Renewable Energy</div>
         <div class="text-[11px] font-bold text-slate-600 mt-0.5">دولة الكويت | State of Kuwait</div>
@@ -103,7 +107,7 @@
       <button onclick="navTo('homeSection')" class="menu-item">🏠 <span id="menuHomeTxt">الصفحة الرئيسية</span></button>
       <button onclick="startHawiyatiAuth('request')" class="menu-item">📄 <span id="menuReqTxt">طلب تصريح جديد</span></button>
       <button onclick="startHawiyatiAuth('query')" class="menu-item">🔍 <span id="menuQueryTxt">الاستعلام عن تصريح</span></button>
-      <button onclick="toggleLanguage(); closeNavMenu();" class="menu-item text-[#157786]">🌐 <span id="menuLangTxt">تغيير اللغة (EN / عربي)</span></button>
+      <button onclick="toggleLanguage(); closeNavMenu();" class="menu-item text-[#424f88]">🌐 <span id="menuLangTxt">تغيير اللغة (EN / عربي)</span></button>
     </div>
   </div>
 
@@ -123,18 +127,18 @@
       <!-- البطاقتان الكبيرتان تحت بعض وفي المنتصف -->
       <div class="flex flex-col gap-5">
         <div class="soft-card p-6 sm:p-7 text-center flex flex-col items-center gap-3 hover:shadow-md transition">
-          <div class="w-14 h-14 rounded-2xl bg-[#eaf6f7] text-[#157786] flex items-center justify-center text-2xl border border-[#c5e2e4]">📄</div>
+          <div class="w-14 h-14 rounded-2xl bg-[#eaf6f7] text-[#424f88] flex items-center justify-center text-2xl border border-[#c5e2e4]">📄</div>
           <h2 class="text-xl font-black text-slate-800">طلب تصريح دخول جديد</h2>
           <p class="text-slate-500 text-xs sm:text-sm leading-relaxed">تقديم طلب تصريح دخول أفراد أو مواد للشركات والمقاولين أو إدارات الوزارة مع إرفاق المستندات المطلوبة إلكترونياً</p>
           <button onclick="startHawiyatiAuth('request')" class="btn-teal w-full max-w-xs py-2.5 px-5 rounded-full text-sm shadow-sm mt-1">تقديم طلب تصريح جديد ←</button>
         </div>
 
         <div class="soft-card p-6 sm:p-7 text-center flex flex-col items-center gap-3 hover:shadow-md transition">
-          <div class="w-14 h-14 rounded-2xl bg-[#eaf6f7] text-[#157786] flex items-center justify-center text-2xl border border-[#c5e2e4]">🪪</div>
+          <div class="w-14 h-14 rounded-2xl bg-[#eaf6f7] text-[#424f88] flex items-center justify-center text-2xl border border-[#c5e2e4]">🪪</div>
           <h2 class="text-xl font-black text-slate-800">الاستعلام عن تصريح</h2>
           <p class="text-slate-500 text-xs sm:text-sm leading-relaxed">متابعة حالة طلبك وعرض بطاقة التصريح الذكية فور اعتماده من المراقبة والأمن والسلامة</p>
           <div class="w-full max-w-xs space-y-2.5 mt-1">
-            <input type="text" id="homeQuickQueryInput" maxlength="12" oninput="this.value=this.value.replace(/[^0-9]/g,'')" class="w-full border border-slate-300 rounded-full px-4 py-2.5 text-sm text-center focus:outline-none focus:border-[#157786]" placeholder="أدخل الرقم المدني (12 رقم)..." />
+            <input type="text" id="homeQuickQueryInput" maxlength="12" oninput="this.value=this.value.replace(/[^0-9]/g,'')" class="w-full border border-slate-300 rounded-full px-4 py-2.5 text-sm text-center focus:outline-none focus:border-[#4aa3ab]" placeholder="أدخل الرقم المدني (12 رقم)..." />
             <button onclick="quickQueryFromHome()" class="btn-teal w-full py-2.5 rounded-full text-sm">🔍 بحث واستعلام</button>
           </div>
         </div>
@@ -154,7 +158,7 @@
 
         <div class="space-y-1">
           <h2 id="hawiyatiTitle" class="text-xl font-black text-slate-900">المصادقة عبر تطبيق هويتي</h2>
-          <p class="text-xs font-bold text-[#157786]" dir="ltr">Kuwait Mobile ID Authentication</p>
+          <p class="text-xs font-bold text-[#424f88]" dir="ltr">Kuwait Mobile ID Authentication</p>
           <p id="hawiyatiSubtitle" class="text-xs font-semibold text-slate-500 pt-1 leading-relaxed">
             يرجى إدخال الرقم المدني لإتمام المصادقة عبر تطبيق هويتي قبل المتابعة
           </p>
@@ -165,7 +169,7 @@
           <label id="hawiyatiIdLabel" class="block text-xs font-extrabold text-slate-700">الرقم المدني (12 رقم) *</label>
           <input type="text" id="hawiyatiCivilId" maxlength="12"
             oninput="this.value=this.value.replace(/[^0-9]/g,'')"
-            class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm text-center font-bold tracking-wider focus:outline-none focus:border-[#157786]"
+            class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm text-center font-bold tracking-wider focus:outline-none focus:border-[#4aa3ab]"
             placeholder="أدخل الرقم المدني المكون من 12 رقماً..." />
         </div>
 
