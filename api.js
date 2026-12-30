@@ -1,5 +1,5 @@
 // رابط قاعدة البيانات المؤقتة (Google Apps Script) - لم يتم تعديل السيرفر حالياً بناءً على طلبك
-const API_URL = "https://script.google.com/macros/s/AKfycbyVxhjLue_A5jsSH9zOLr3eFRl_kw2ehPVc7QggLi0rkTjvgSu49kWp4-wu3W9L-3m-/exec";
+const API_URL = "https://script.google.com/macros/library/d/16Pec8FaPQztZL6NdofcLjE565Qsp31cktbkidNh7Q2KNSQPk8qC7QcTz/12";
 
 // هذا المتغير يحتفظ برمز الجلسة (Session Token) بعد تسجيل دخول الإدارة
 // جاهز للعمل مباشرة بمجرد ربط السيرفر الجديد (MySQL) أو تحديث Apps Script
