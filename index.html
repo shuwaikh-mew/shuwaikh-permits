@@ -105,7 +105,7 @@
     <!-- القائمة المنسدلة (Dropdown Menu) -->
     <div id="navDropdownMenu" class="hidden menu-dropdown">
       <button onclick="navTo('homeSection')" class="menu-item">🏠 <span id="menuHomeTxt">الصفحة الرئيسية</span></button>
-      <button onclick="startHawiyatiAuth('request')" class="menu-item">📄 <span id="menuReqTxt">طلب تصريح جديد</span></button>
+      <button onclick="openCategorySelection(); closeNavMenu();" class="menu-item">📄 <span id="menuReqTxt">طلب تصريح جديد</span></button>
       <button onclick="startHawiyatiAuth('query')" class="menu-item">🔍 <span id="menuQueryTxt">الاستعلام عن تصريح</span></button>
       <button onclick="toggleLanguage(); closeNavMenu();" class="menu-item text-[#424f88]">🌐 <span id="menuLangTxt">تغيير اللغة (EN / عربي)</span></button>
     </div>
@@ -130,7 +130,8 @@
           <div class="w-14 h-14 rounded-2xl bg-[#eaf6f7] text-[#424f88] flex items-center justify-center text-2xl border border-[#c5e2e4]">📄</div>
           <h2 class="text-xl font-black text-slate-800">طلب تصريح دخول جديد</h2>
           <p class="text-slate-500 text-xs sm:text-sm leading-relaxed">تقديم طلب تصريح دخول أفراد أو مواد للشركات والمقاولين أو إدارات الوزارة مع إرفاق المستندات المطلوبة إلكترونياً</p>
-          <button onclick="startHawiyatiAuth('request')" class="btn-teal w-full max-w-xs py-2.5 px-5 rounded-full text-sm shadow-sm mt-1">تقديم طلب تصريح جديد ←</button>
+          <button onclick="openCategorySelection()" class="btn-teal w-full max-w-xs py-2.5 px-5 rounded-full text-sm shadow-sm mt-1">تقديم طلب تصريح جديد ←</button>
+          <p class="text-[11px] font-bold text-[#424f88]">* يتطلب المصادقة عبر تطبيق هويتي</p>
         </div>
 
         <div class="soft-card p-6 sm:p-7 text-center flex flex-col items-center gap-3 hover:shadow-md transition">
@@ -145,13 +146,53 @@
       </div>
     </section>
 
+    
+    <!-- 1.5. شاشة اختيار فئة الزائر (خطوة 1 من 3) -->
+    <section id="categorySection" class="hidden max-w-lg mx-auto mt-4">
+      <div class="soft-card p-6 sm:p-8 space-y-6 text-center">
+        <!-- شريط الخطوات (Stepper) -->
+        <div class="flex items-center justify-center gap-2 text-[11px] font-extrabold text-slate-400">
+          <span class="px-3 py-1 rounded-full bg-[#4aa3ab] text-white">1. الفئة</span>
+          <span>←</span>
+          <span class="px-3 py-1 rounded-full bg-slate-100">2. هويتي</span>
+          <span>←</span>
+          <span class="px-3 py-1 rounded-full bg-slate-100">3. البيانات</span>
+        </div>
+
+        <div class="space-y-1">
+          <h2 class="text-xl font-black text-slate-900">تحديد فئة الزائر / مقدم الطلب</h2>
+          <p class="text-xs font-semibold text-slate-500">يرجى اختيار الفئة المناسبة للمتابعة إلى المصادقة عبر تطبيق هويتي</p>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <button type="button" onclick="selectVisitorCategory('resident')"
+            class="border-2 border-[#d5e8e7] hover:border-[#4aa3ab] bg-[#f8fcfc] hover:bg-[#eef8f8] rounded-2xl p-5 text-center space-y-2.5 transition group">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-[#eaf6f7] text-[#424f88] flex items-center justify-center text-3xl border border-[#c5e2e4] group-hover:scale-105 transition">🪪</div>
+            <div class="text-base font-black text-slate-900">مواطنين ومقيمين</div>
+            <div class="text-[11px] font-bold text-slate-500 leading-relaxed">المصادقة بالرقم المدني لمقدم الطلب عبر تطبيق هويتي</div>
+          </button>
+
+          <button type="button" onclick="selectVisitorCategory('foreign')"
+            class="border-2 border-[#d5e8e7] hover:border-[#4aa3ab] bg-[#f8fcfc] hover:bg-[#eef8f8] rounded-2xl p-5 text-center space-y-2.5 transition group">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-[#eaf6f7] text-[#424f88] flex items-center justify-center text-3xl border border-[#c5e2e4] group-hover:scale-105 transition">🌍</div>
+            <div class="text-base font-black text-slate-900">زوار أجانب</div>
+            <div class="text-[11px] font-bold text-slate-500 leading-relaxed">المصادقة بالرقم المدني للكفيل أو صاحب الشركة عبر هويتي</div>
+          </button>
+        </div>
+
+        <button type="button" onclick="showSection('homeSection')" class="text-xs font-extrabold text-slate-500 hover:text-slate-800 pt-1">
+          ← عودة للصفحة الرئيسية
+        </button>
+      </div>
+    </section>
+
     <!-- 2. صفحة المصادقة عبر تطبيق هويتي (صفحة واحدة بكل الحالات) -->
     <section id="hawiyatiSection" class="hidden max-w-md mx-auto mt-4">
       <div class="soft-card p-6 sm:p-8 space-y-5 text-center">
 
         <!-- الدائرة العلوية بصورة تطبيق هويتي -->
-        <div class="w-28 h-28 mx-auto rounded-full p-1 bg-gradient-to-br from-[#20a3a8] to-[#1d4e6f] shadow-md overflow-hidden">
-          <img src="hawiyati.jpg" onerror="this.src='hawiyati.png'; this.onerror=function(){this.style.display='none'; document.getElementById('hawiyatiFallbackIcon').classList.remove('hidden');}"
+        <div class="w-28 h-28 mx-auto rounded-full p-1 bg-gradient-to-br from-[#87be9c] via-[#4aa3ab] to-[#424f88] shadow-md overflow-hidden">
+          <img src="hawiyati.jpg" id="hawiyatiImgEl" onerror="tryNextHawiyatiExt(this)"
             alt="تطبيق هويتي" class="w-full h-full object-cover rounded-full bg-white" />
           <div id="hawiyatiFallbackIcon" class="hidden w-full h-full rounded-full bg-[#eaf6f7] text-[#1d4e6f] flex items-center justify-center text-3xl font-black">🪪</div>
         </div>
@@ -277,6 +318,49 @@
           </div>
 
           <div><label class="block text-xs font-bold text-slate-600 mb-1">سبب الزيارة / الغرض *</label><input type="text" id="purpose" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm" /></div>
+        </div>
+
+        
+        <!-- ملاحظة الصورة الشخصية الرسمية الإلزامية لجميع الفئات -->
+        <div class="bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl px-4 py-3 text-xs font-bold flex items-center gap-2">
+          <span>📷</span>
+          <span>ملاحظة: يجب إرفاق <strong>صورة شخصية رسمية</strong> حديثة لكل فرد (لا يشترط خلفية بيضاء) لإظهارها داخل دائرة بطاقة التصريح الذكي.</span>
+        </div>
+
+        <!-- صندوق بيانات الكفيل / صاحب الشركة (يظهر فقط عند اختيار: زوار أجانب) -->
+        <div id="sponsorSectionWrapper" class="hidden bg-[#eef7f7] p-5 rounded-2xl border-2 border-[#4aa3ab] space-y-4">
+          <div class="flex items-center justify-between border-b border-[#c5dedd] pb-2">
+            <h3 class="font-extrabold text-[#424f88] text-base">👤 بيانات الكفيل / صاحب الشركة (المصادق عبر هويتي)</h3>
+            <span class="text-[11px] font-bold bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full">✓ موثق عبر هويتي</span>
+          </div>
+          <div class="grid md:grid-cols-4 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">الرقم المدني للكفيل (ثابت)</label>
+              <input type="text" id="sponsorCivilId" readonly class="w-full border border-slate-300 bg-slate-100 text-slate-700 font-black rounded-xl px-3 py-2 text-sm cursor-not-allowed" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">الاسم الكامل للكفيل *</label>
+              <input type="text" id="sponsorName" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">المسمى الوظيفي / الصفة *</label>
+              <input type="text" id="sponsorJobTitle" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">رقم هاتف الكفيل (8 أرقام) *</label>
+              <input type="tel" id="sponsorPhone" maxlength="8" oninput="this.value=this.value.replace(/[^0-9]/g,'')" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white" placeholder="99999999" />
+            </div>
+          </div>
+          <div class="bg-white p-3 rounded-xl border border-[#c5dedd]">
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">صورة البطاقة المدنية للكفيل / صاحب الشركة *</label>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="attach-btn cursor-pointer">
+                <span>📎</span><span>اختيار الملف</span>
+                <input type="file" id="sponsorIdCardFile" accept="image/*,.pdf" onchange="markFileSelected('sponsorIdCardFile')" class="hidden" />
+              </label>
+              <span id="sponsorIdCardFile_name" class="text-[11px] font-bold text-emerald-700"></span>
+            </div>
+          </div>
         </div>
 
         <div id="visitorsSectionWrapper" class="space-y-4">
