@@ -439,7 +439,7 @@ function toggleLanguage() {
 }
 
 function showSection(sectionId) {
-  ["homeSection", "hawiyatiSection", "requestSection", "querySection", "loginSection", "deptDashboardSection", "safetyDashboardSection"]
+  ["homeSection", "categorySection", "hawiyatiSection", "requestSection", "querySection", "loginSection", "deptDashboardSection", "safetyDashboardSection"]
     .forEach(id => document.getElementById(id)?.classList.add("hidden"));
   document.getElementById(sectionId)?.classList.remove("hidden");
 
@@ -498,44 +498,62 @@ function togglePermitTypeFields() {
 function addVisitorCard() {
   visitorCounter++;
   const idx = visitorCounter;
+  const isFirst = idx === 1;
+  const isResidentFirst = isFirst && selectedVisitorCategory === "resident";
+  const isForeignFirst = isFirst && selectedVisitorCategory === "foreign";
+  const lockedCivil = isResidentFirst ? hawiyatiVerifiedCivilId : "";
+
   const html = `
     <div id="visitorCard_${idx}" class="border border-[#c5dedd] rounded-2xl p-5 bg-white space-y-4">
       <div class="flex items-center justify-between border-b border-slate-100 pb-2">
         <div class="flex items-center gap-3">
-          <span class="font-extrabold text-[#094e52] text-sm">${currentLang === "en" ? `Visitor #${idx}` : `فرد #${idx}`}</span>
+          <span class="font-extrabold text-[#424f88] text-sm">${isResidentFirst ? `فرد #${idx} (مقدم الطلب - موثق بهويتي)` : (isForeignFirst ? `زائر أجنبي #${idx}` : `فرد #${idx}`)}</span>
           <span id="visitBadge_${idx}" class="hidden text-xs font-bold px-3 py-1 rounded-full"></span>
         </div>
         ${idx > 1 ? `<button type="button" onclick="document.getElementById('visitorCard_${idx}').remove()" class="text-rose-600 text-xs font-bold">${currentLang === "en" ? "✕ Delete" : "✕ حذف"}</button>` : ""}
       </div>
       <div class="grid md:grid-cols-3 gap-4">
         <div><label class="block text-xs font-bold text-slate-700 mb-1">${currentLang === "en" ? "Full Name *" : "الاسم الكامل *"}</label><input type="text" id="fullName_${idx}" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
-        <div><label class="block text-xs font-bold text-slate-700 mb-1">${currentLang === "en" ? "Civil ID (12 digits)" : "الرقم المدني (12 رقم)"}</label><input type="text" id="civilId_${idx}" maxlength="12" oninput="this.value=this.value.replace(/[^0-9]/g,''); toggleSmartAttachments(${idx})" onblur="handleVisitorLookup(${idx},'civil')" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
-        <div><label class="block text-xs font-bold text-slate-700 mb-1">${currentLang === "en" ? "Passport No (Foreigners)" : "رقم الجواز (للزوار الأجانب)"}</label><input type="text" id="passportNo_${idx}" oninput="toggleSmartAttachments(${idx})" onblur="handleVisitorLookup(${idx},'passport')" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
+        <div class="${isForeignFirst ? "hidden" : ""}">
+          <label class="block text-xs font-bold text-slate-700 mb-1">${isResidentFirst ? "الرقم المدني (12 رقم - ثابت ومقفل) *" : "الرقم المدني (12 رقم)"}</label>
+          <input type="text" id="civilId_${idx}" value="${lockedCivil}" ${isResidentFirst ? "readonly" : ""} maxlength="12" oninput="this.value=this.value.replace(/[^0-9]/g,''); toggleSmartAttachments(${idx})" onblur="handleVisitorLookup(${idx},'civil')" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm ${isResidentFirst ? "bg-slate-100 font-black cursor-not-allowed" : ""}" />
+        </div>
+        <div class="${isResidentFirst ? "hidden" : ""}">
+          <label class="block text-xs font-bold text-slate-700 mb-1">${isForeignFirst ? "رقم الجواز (للزائر الأجنبي) *" : "رقم الجواز (للزوار الأجانب)"}</label>
+          <input type="text" id="passportNo_${idx}" oninput="toggleSmartAttachments(${idx})" onblur="handleVisitorLookup(${idx},'passport')" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+        </div>
       </div>
       <div class="grid md:grid-cols-3 gap-4">
         <div><label class="block text-xs font-bold text-slate-700 mb-1">${currentLang === "en" ? "Job Title *" : "المسمى الوظيفي *"}</label><input type="text" id="jobTitle_${idx}" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
         <div><label class="block text-xs font-bold text-slate-700 mb-1">${currentLang === "en" ? "Nationality *" : "الجنسية *"}</label><input type="text" id="nationality_${idx}" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
         <div><label class="block text-xs font-bold text-slate-700 mb-1">${currentLang === "en" ? "Car Plate No" : "رقم السيارة"}</label><input type="text" id="carPlate_${idx}" oninput="toggleSmartAttachments(${idx})" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" /></div>
       </div>
-      <div id="civilAttachBox_${idx}" class="hidden bg-[#f4fafa] p-3 rounded-xl border border-[#18b4ba] flex items-center justify-between gap-4">
+
+      <!-- الصورة الشخصية الرسمية إلزامية لجميع الفئات -->
+      <div class="bg-[#f4fafa] p-3 rounded-xl border border-[#4aa3ab]">
+        ${createDualAttachHTML(`personalPhotoFile_${idx}`, "الصورة الشخصية الرسمية (لإظهارها داخل دائرة التصريح الذكي) *", "image/*", `markFileSelected('personalPhotoFile_${idx}')`)}
+      </div>
+
+      <div id="civilAttachBox_${idx}" class="${isResidentFirst ? "" : "hidden"} bg-[#f4fafa] p-3 rounded-xl border border-[#4aa3ab] flex items-center justify-between gap-4">
         <div class="flex-grow">
           ${createDualAttachHTML(`idCardFile_${idx}`, "صورة البطاقة المدنية (أو لقطة شاشة من هويتي) *", "image/*", `handleIdCardUpload(event, ${idx})`)}
           <div id="aiStatus_${idx}" class="text-[11px] font-bold text-teal-700 mt-1"></div>
         </div>
-        <img id="aiPhotoPreview_${idx}" class="hidden w-14 h-16 object-contain rounded-lg border-2 border-[#0d8a92] bg-white" alt="صورة البطاقة" />
+        <img id="aiPhotoPreview_${idx}" class="hidden w-14 h-16 object-contain rounded-lg border-2 border-[#4aa3ab] bg-white" alt="صورة البطاقة" />
       </div>
-      <div id="passportAttachBox_${idx}" class="hidden grid md:grid-cols-2 gap-4 bg-amber-50/70 p-3 rounded-xl border border-amber-200">
+      <div id="passportAttachBox_${idx}" class="${isForeignFirst ? "" : "hidden"} grid md:grid-cols-2 gap-4 bg-amber-50/70 p-3 rounded-xl border border-amber-200">
         ${createDualAttachHTML(`passportFile_${idx}`, "صورة الجواز *", "image/*,.pdf", `markFileSelected('passportFile_${idx}')`)}
-        ${createDualAttachHTML(`visaFile_${idx}`, "صورة الفيزا / سمة الدخول", "image/*,.pdf", `markFileSelected('visaFile_${idx}')`)}
+        ${createDualAttachHTML(`visaFile_${idx}`, "صورة الفيزا / سمة الدخول *", "image/*,.pdf", `markFileSelected('visaFile_${idx}')`)}
       </div>
       <div id="carAttachBox_${idx}" class="hidden grid md:grid-cols-2 gap-4 bg-indigo-50/60 p-3 rounded-xl border border-indigo-200">
-        ${createDualAttachHTML(`carRegFile_${idx}`, "دفتر السيارة *", "image/*,.pdf", `markFileSelected('carRegFile_${idx}')`)}
-        ${createDualAttachHTML(`licenseFile_${idx}`, "رخصة القيادة *", "image/*,.pdf", `markFileSelected('licenseFile_${idx}')`)}
+        ${createDualAttachHTML(`carRegFile_${idx}`, "دفتر السيارة (منفصل) *", "image/*,.pdf", `markFileSelected('carRegFile_${idx}')`)}
+        ${createDualAttachHTML(`licenseFile_${idx}`, "رخصة القيادة (منفصل) *", "image/*,.pdf", `markFileSelected('licenseFile_${idx}')`)}
       </div>
       <input type="hidden" id="idCardBase64_${idx}" /><input type="hidden" id="aiPhotoBase64_${idx}" /><input type="hidden" id="isRenewal_${idx}" value="false" />
     </div>
   `;
   document.getElementById("visitorsContainer").insertAdjacentHTML("beforeend", html);
+  toggleSmartAttachments(idx);
 }
 
 function addMaterialCard() {
@@ -1554,6 +1572,31 @@ document.addEventListener("click", (e) => {
 });
 
 // ===== نظام المصادقة عبر تطبيق هويتي (صفحة واحدة بجميع الحالات) =====
+
+let selectedVisitorCategory = "resident"; // "resident" | "foreign"
+
+function tryNextHawiyatiExt(imgEl) {
+  const exts = ["jpg", "jpeg", "png", "webp", "JPG", "JPEG", "PNG"];
+  const idx = parseInt(imgEl.dataset.extIdx || "0", 10) + 1;
+  imgEl.dataset.extIdx = idx;
+  if (idx >= exts.length) {
+    imgEl.style.display = "none";
+    document.getElementById("hawiyatiFallbackIcon")?.classList.remove("hidden");
+    return;
+  }
+  imgEl.src = `hawiyati.${exts[idx]}`;
+}
+
+function openCategorySelection() {
+  closeNavMenu();
+  showSection("categorySection");
+}
+
+function selectVisitorCategory(cat) {
+  selectedVisitorCategory = cat; // "resident" or "foreign"
+  startHawiyatiAuth("request");
+}
+
 let hawiyatiTarget = "request";
 let hawiyatiVerifiedCivilId = "";
 let hawiyatiTimerInterval = null;
@@ -1580,6 +1623,20 @@ function startHawiyatiAuth(target, prefillId = "") {
   resetHawiyatiUI();
   const idInput = document.getElementById("hawiyatiCivilId");
   if (idInput) idInput.value = prefillId || "";
+  const sub = document.getElementById("hawiyatiSubtitle");
+  const lbl = document.getElementById("hawiyatiIdLabel");
+  if (sub && lbl) {
+    if (target === "query") {
+      sub.textContent = "يرجى إدخال الرقم المدني وإتمام المصادقة عبر تطبيق هويتي للاستعلام عن التصاريح";
+      lbl.textContent = "الرقم المدني (12 رقم) *";
+    } else if (selectedVisitorCategory === "foreign") {
+      sub.textContent = "فئة زوار أجانب: يرجى المصادقة بالرقم المدني للكفيل أو صاحب الشركة عبر تطبيق هويتي";
+      lbl.textContent = "الرقم المدني للكفيل / صاحب الشركة (12 رقم) *";
+    } else {
+      sub.textContent = "فئة مواطنين ومقيمين: يرجى المصادقة بالرقم المدني لمقدم الطلب عبر تطبيق هويتي";
+      lbl.textContent = "الرقم المدني لمقدم الطلب (12 رقم) *";
+    }
+  }
   showSection("hawiyatiSection");
 }
 
@@ -1653,6 +1710,15 @@ function continueAfterHawiyati() {
     showSection("querySection");
     executePermitQuery();
   } else {
+    // reset visitor cards so card #1 reflects the selected category cleanly
+    const vc = document.getElementById("visitorsContainer");
+    if (vc) vc.innerHTML = "";
+    visitorCounter = 0;
+    const isForeign = selectedVisitorCategory === "foreign";
+    const spWrap = document.getElementById("sponsorSectionWrapper");
+    if (spWrap) spWrap.classList.toggle("hidden", !isForeign);
+    const spId = document.getElementById("sponsorCivilId");
+    if (spId) spId.value = isForeign ? hawiyatiVerifiedCivilId : "";
     showSection("requestSection");
   }
 }
