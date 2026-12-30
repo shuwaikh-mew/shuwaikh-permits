@@ -880,6 +880,8 @@ function quickQueryFromHome() {
 }
 
 // تعديل (2): تصميم رسمي للبطاقة الذكية مطابق للشكل المرجعي مع أيقونات SVG رسمية وألوان هادئة
+let cachedQueryPermits = [];
+
 async function executePermitQuery() {
   const id = document.getElementById("querySearchInput").value.trim();
   if (!id) return alert(currentLang === "en" ? "Please enter Civil ID or Passport No." : "يرجى إدخال الرقم المدني أو رقم الجواز.");
@@ -894,124 +896,182 @@ async function executePermitQuery() {
       return;
     }
 
-    const today = getTodayISO();
-    const activePermits = res.permits.filter(p => formatCleanDate(p.dateTo) >= today);
-    const p = activePermits.length > 0 ? activePermits[0] : res.permits[0];
+    cachedQueryPermits = res.permits;
 
-    container.innerHTML = "";
-    const baseUrl = window.location.href.split("?")[0];
-    const dFrom = formatCleanDate(p.dateFrom), dTo = formatCleanDate(p.dateTo);
-    const isExpired = dTo !== "-" && dTo < today;
-    const statusStr = String(p.status || "");
-    const isRejected = statusStr.includes("مرفوض");
-    const isSafetyApproved = statusStr === "معتمد من الأمن والسلامة";
-    const isActiveValid = isSafetyApproved && !isExpired;
-
-    // الألوان الرسمية الغنية والمتدرجة لحالة التصريح (أخضر رسمي / أصفر ذهبي غني / أحمر غامق غني)
-    let bannerBg = "bg-gradient-to-l from-[#b47800] to-[#eab308]";
-    let bannerTitle = isEn ? `⏳ ${translateStatusText(statusStr, true)}` : `⏳ ${statusStr}`;
-    let bannerSub = isEn ? "Request is under review and pending final approval" : "الطلب قيد المراجعة وبانتظار الاعتماد النهائي";
-
-    if (isActiveValid) {
-      bannerBg = "bg-gradient-to-l from-[#0d9488] to-[#34d399]";
-      bannerTitle = isEn ? "✓ Valid & Safety Approved Permit" : "✓ تصريح ساري ومعتمد من الأمن والسلامة";
-      bannerSub = isEn ? `Valid until: ${dTo}` : `فعال لغاية تاريخ: ${dTo}`;
-    } else if (isRejected || isExpired) {
-      bannerBg = "bg-gradient-to-l from-[#7f1d1d] to-[#b91c1c]";
-      bannerTitle = isRejected
-        ? (isEn ? `✕ ${translateStatusText(statusStr, true)}` : `✕ ${statusStr}`)
-        : (isEn ? "✕ This Permit is Not Valid" : "✕ هذا التصريح غير ساري");
-      bannerSub = isRejected
-        ? (isEn ? "Please contact the concerned department" : "يرجى مراجعة المراقبة المختصة")
-        : (isEn ? `Permit expired on: ${dTo}` : `انتهت صلاحية التصريح بتاريخ: ${dTo}`);
+    // إذا كان المستعلم هو الكفيل/مقدم الطلب وعنده أكثر من تصريح -> عرض القائمة المرتبة
+    if (res.isSponsorView && res.permits.length > 1) {
+      renderSponsorPermitList(res.permits);
+    } else {
+      // إذا زائر فردي أو تصريح واحد فقط -> عرض البطاقة الذكية مباشرة
+      renderSinglePermitCard(0, false);
     }
-
-    // أيقونات SVG رسمية داخل الإطار الدائري حسب نوع التصريح
-    const pType = String(p.permitType || "");
-    let iconSvg = `<svg class="w-12 h-12 text-[#094e52]" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>`;
-    let typeLabel = isEn ? "Personnel Permit" : "تصريح أفراد";
-    if (pType === "مواد") {
-      iconSvg = `<svg class="w-12 h-12 text-[#094e52]" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z"/></svg>`;
-      typeLabel = isEn ? "Materials Permit" : "تصريح مواد";
-    } else if (pType.includes("مواد") && pType.includes("أفراد")) {
-      iconSvg = `<svg class="w-12 h-12 text-[#094e52]" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/></svg>`;
-      typeLabel = isEn ? "Personnel & Materials" : "أفراد ومواد";
-    }
-
-    let mats = [];
-    try { if (p.materialsDesc?.startsWith("[")) mats = JSON.parse(p.materialsDesc); } catch (e) {}
-
-    const qrSrc = getQrImageUrl(`${baseUrl}?query=${encodeURIComponent(id)}`, 110);
-    const entityText = p.entityType === "وزارة"
-      ? `${isEn ? "MEW" : "وزارة الكهرباء والماء"} (${p.companyName || p.entityDetail})`
-      : (p.companyName || p.entityDetail);
-    const deptText = translateDeptName(p.department, isEn);
-
-    container.insertAdjacentHTML("beforeend", `
-      <div class="max-w-md mx-auto space-y-4">
-        <!-- ترويسة رسمية: شعار الوزارة + نفس نص الهيدر فقط -->
-        <div class="flex items-center justify-center gap-3 py-3 px-2">
-          <img src="logo.png" onerror="tryNextLogoExt(this)" class="h-14 w-auto object-contain" alt="شعار الوزارة" />
-          <div class="text-right">
-            <div class="text-base font-black text-[#094e52] leading-tight">وزارة الكهرباء والماء والطاقة المتجددة</div>
-            <div class="text-[11px] font-bold text-[#0f6b70] leading-tight">Ministry of Electricity & Water & Renewable Energy</div>
-            <div class="text-[10px] font-semibold text-slate-600 leading-tight mt-0.5">دولة الكويت | State of Kuwait</div>
-          </div>
-        </div>
-
-        <div class="space-y-4">
-          <!-- شريط الحالة الرسمي المتدرج: رقم التصريح أولاً، ثم الحالة، ثم لغاية -->
-          <div class="${bannerBg} text-white rounded-2xl text-center py-4 px-4 shadow-sm space-y-1">
-            <div class="text-xs font-extrabold tracking-wide opacity-95" dir="ltr">${isEn ? "Gate Pass:" : "رقم التصريح:"} ${p.gatePassNo || (isEn ? "Pending" : "قيد الاعتماد")}</div>
-            <div class="text-base font-black">${bannerTitle}</div>
-            <div class="text-[11px] font-semibold opacity-95">${bannerSub}</div>
-          </div>
-
-          <!-- تفاصيل الجهة والفترة -->
-          <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50/70 space-y-2 text-xs">
-            <div class="flex justify-between gap-2"><span class="text-slate-500 font-bold">${isEn ? "Company / Entity:" : "الشركة / الجهة:"}</span><span class="font-extrabold text-slate-900 text-left">${entityText}</span></div>
-            <div class="flex justify-between gap-2"><span class="text-slate-500 font-bold">${isEn ? "Department:" : "القسم المختص:"}</span><span class="font-extrabold text-slate-900 text-left">${deptText}</span></div>
-            <div class="flex justify-between gap-2"><span class="text-slate-500 font-bold">${isEn ? "Validity Period:" : "فترة الصلاحية:"}</span><span class="font-extrabold text-slate-900 text-left" dir="ltr">${dFrom} → ${dTo}</span></div>
-            <div class="flex justify-between gap-2"><span class="text-slate-500 font-bold">${isEn ? "Purpose:" : "الغرض:"}</span><span class="font-extrabold text-slate-900 text-left">${p.purpose || "-"}</span></div>
-          </div>
-
-          <!-- الأفراد المصرح لهم -->
-          <div class="space-y-2">
-            <div class="text-xs font-black text-slate-800 px-1">${isEn ? "Authorized Personnel (1)" : "الأفراد المصرح لهم (1)"}</div>
-            <div class="border border-slate-200 rounded-2xl p-5 bg-white text-center space-y-2.5 shadow-sm">
-              <div class="w-24 h-24 mx-auto rounded-full bg-[#f0f9f9] border-2 border-[#b8dadb] flex flex-col items-center justify-center">
-                ${iconSvg}
-              </div>
-              <div class="inline-block bg-[#f0f9f9] text-[#094e52] text-[10px] font-extrabold px-3 py-0.5 rounded-full border border-[#c5dedd]">${typeLabel}</div>
-              <div class="text-lg font-black text-slate-900">${p.visitor?.fullName || id}</div>
-              <div class="text-xs font-extrabold text-[#0d8a92]">${isEn ? "Civil ID / Passport:" : "الرقم المدني:"} ${p.visitor?.civilId || p.visitor?.passportNo || id}</div>
-              <div class="text-[11px] font-bold text-slate-500">${isEn ? "Job:" : "الوظيفة:"} ${p.visitor?.jobTitle || "-"} | ${isEn ? "Nationality:" : "الجنسية:"} ${p.visitor?.nationality || "-"}</div>
-              <div class="text-[11px] font-bold text-slate-500">${isEn ? "Car Plate:" : "رقم السيارة:"} ${p.visitor?.carPlate || (isEn ? "No Vehicle" : "بدون سيارة")}</div>
-              ${isSafetyApproved ? `<div class="pt-2"><img src="${qrSrc}" class="w-24 h-24 mx-auto p-1 border border-slate-200 rounded-xl bg-white" alt="QR" /></div>` : ""}
-            </div>
-          </div>
-
-          <!-- الأشياء والمواد المرافقة -->
-          <div class="space-y-1.5">
-            <div class="text-xs font-black text-slate-800 px-1">${isEn ? `Accompanying Materials (${mats.length})` : `الأشياء والمواد المرافقة (${mats.length})`}</div>
-            <div class="border border-slate-200 rounded-2xl p-3 bg-slate-50/70 text-center text-xs font-bold text-slate-500">
-              ${mats.length ? mats.map(m => `<div class="text-slate-800">${m.name || "-"} (${m.qty || 1})</div>`).join("") : (isEn ? "No accompanying materials" : "لا توجد مواد مصاحبة")}
-            </div>
-          </div>
-
-          <!-- أزرار الإجراءات -->
-          <div class="grid ${isSafetyApproved ? "grid-cols-2" : "grid-cols-1"} gap-2 pt-1">
-            ${isSafetyApproved ? `<button onclick="sharePermitLink('${id}')" class="bg-[#0d8a92] hover:bg-[#094e52] text-white font-extrabold py-2.5 rounded-2xl text-xs transition">${isEn ? "🔗 Share Pass" : "🔗 مشاركة التصريح"}</button>` : ""}
-            <button onclick='printOfficialPermitWindow(${JSON.stringify(p).replace(/'/g, "&#39;")})' class="bg-[#d7f0ee] hover:bg-[#bce5e2] text-[#094e52] font-extrabold py-2.5 rounded-2xl text-xs transition">${isEn ? "📄 View Official Form (A4)" : "📄 عرض الاستمارة الرسمية (A4)"}</button>
-          </div>
-        </div>
-      </div>
-    `);
   } catch (err) {
     container.innerHTML = `<div class="soft-card p-6 text-center font-bold text-rose-600">⚠️ تعذر الاتصال بقاعدة البيانات: ${err.message}</div>`;
   }
 }
 
+// عرض قائمة التصاريح عند الكفيل (صورة + اسم + رقم الجواز/المدني)
+function renderSponsorPermitList(permits) {
+  const container = document.getElementById("queryResultsContainer");
+  const isEn = currentLang === "en";
+  const today = getTodayISO();
+
+  const itemsHtml = permits.map((p, idx) => {
+    const v = p.visitor || {};
+    const vKey = p.visitorKey || v.civilId || v.passportNo || "-";
+    const dTo = formatCleanDate(p.dateTo);
+    const isExpired = dTo !== "-" && dTo < today;
+    const statusStr = String(p.status || "");
+    const isSafetyApproved = statusStr === "معتمد من الأمن والسلامة";
+    const isRejected = statusStr.includes("مرفوض");
+
+    let statusBadge = `<span class="bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold">${isEn ? "Pending" : "قيد المراجعة"}</span>`;
+    if (isSafetyApproved && !isExpired) {
+      statusBadge = `<span class="bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold">${isEn ? "Valid" : "✓ ساري ومعتمد"}</span>`;
+    } else if (isRejected || isExpired) {
+      statusBadge = `<span class="bg-rose-100 text-rose-800 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold">${isEn ? "Invalid" : "✕ غير ساري"}</span>`;
+    }
+
+    const photoSrc = getDirectDriveImage(v.personalPhotoUrl);
+    const avatarHtml = photoSrc
+      ? `<img src="${photoSrc}" class="w-14 h-14 rounded-full object-cover border-2 border-[#4aa3ab] shrink-0 bg-white" alt="photo" />`
+      : `<div class="w-14 h-14 rounded-full bg-[#eaf6f7] border-2 border-[#b8dadb] flex items-center justify-center text-xl shrink-0">👤</div>`;
+
+    return `
+      <div onclick="renderSinglePermitCard(${idx}, true)"
+        class="soft-card p-4 flex items-center justify-between gap-4 cursor-pointer hover:border-[#4aa3ab] hover:shadow-md transition">
+        <div class="flex items-center gap-3.5 text-right">
+          ${avatarHtml}
+          <div class="space-y-1">
+            <div class="text-sm sm:text-base font-black text-slate-900">${v.fullName || vKey}</div>
+            <div class="text-xs font-extrabold text-[#424f88]" dir="ltr">${v.civilId ? (isEn ? "Civil ID: " : "المدني: ") + v.civilId : (isEn ? "Passport: " : "الجواز: ") + (v.passportNo || vKey)}</div>
+            <div class="flex items-center gap-2">
+              ${statusBadge}
+              <span class="text-[10px] font-bold text-slate-400">${p.gatePassNo || ""}</span>
+            </div>
+          </div>
+        </div>
+        <div class="btn-teal px-3.5 py-1.5 rounded-full text-[11px] shrink-0">
+          ${isEn ? "View Card ←" : "عرض البطاقة ←"}
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  container.innerHTML = `
+    <div class="max-w-lg mx-auto space-y-3">
+      <div class="bg-[#eef7f7] border border-[#c5dedd] rounded-2xl px-4 py-2.5 text-center text-xs font-extrabold text-[#424f88]">
+        ${isEn ? `Sponsor View: ${permits.length} Permits Found (Tap any person to view & share)` : `قائمة تصاريح الكفيل / مقدم الطلب (${permits.length}) — اضغط على أي شخص لعرض بطاقته ومشاركتها`}
+      </div>
+      ${itemsHtml}
+    </div>
+  `;
+}
+
+// عرض البطاقة الذكية الكاملة لشخص محدد فقط مع زر مشاركة خاص به
+function renderSinglePermitCard(index, showBackBtn) {
+  const p = cachedQueryPermits[index];
+  if (!p) return;
+  const container = document.getElementById("queryResultsContainer");
+  const isEn = currentLang === "en";
+  const today = getTodayISO();
+  const baseUrl = window.location.href.split("?")[0];
+  const v = p.visitor || {};
+  const targetShareId = p.visitorKey || v.civilId || v.passportNo;
+
+  const dFrom = formatCleanDate(p.dateFrom), dTo = formatCleanDate(p.dateTo);
+  const isExpired = dTo !== "-" && dTo < today;
+  const statusStr = String(p.status || "");
+  const isRejected = statusStr.includes("مرفوض");
+  const isSafetyApproved = statusStr === "معتمد من الأمن والسلامة";
+  const isActiveValid = isSafetyApproved && !isExpired;
+
+  let bannerBg = "bg-gradient-to-l from-[#b47800] to-[#eab308]";
+  let bannerTitle = isEn ? `⏳ ${translateStatusText(statusStr, true)}` : `⏳ ${statusStr}`;
+  let bannerSub = isEn ? "Request is under review and pending final approval" : "الطلب قيد المراجعة وبانتظار الاعتماد النهائي";
+
+  if (isActiveValid) {
+    bannerBg = "bg-gradient-to-l from-[#0d9488] to-[#34d399]";
+    bannerTitle = isEn ? "✓ Valid & Safety Approved Permit" : "✓ تصريح ساري ومعتمد من الأمن والسلامة";
+    bannerSub = isEn ? `Valid until: ${dTo}` : `فعال لغاية تاريخ: ${dTo}`;
+  } else if (isRejected || isExpired) {
+    bannerBg = "bg-gradient-to-l from-[#7f1d1d] to-[#b91c1c]";
+    bannerTitle = isRejected
+      ? (isEn ? `✕ ${translateStatusText(statusStr, true)}` : `✕ ${statusStr}`)
+      : (isEn ? "✕ This Permit is Not Valid" : "✕ هذا التصريح غير ساري");
+    bannerSub = isRejected
+      ? (isEn ? "Please contact the concerned department" : "يرجى مراجعة المراقبة المختصة")
+      : (isEn ? `Permit expired on: ${dTo}` : `انتهت صلاحية التصريح بتاريخ: ${dTo}`);
+  }
+
+  const pType = String(p.permitType || "");
+  let typeLabel = isEn ? "Personnel Permit" : "تصريح أفراد";
+  if (pType === "مواد") typeLabel = isEn ? "Materials Permit" : "تصريح مواد";
+  else if (pType.includes("مواد") && pType.includes("أفراد")) typeLabel = isEn ? "Personnel & Materials" : "أفراد ومواد";
+
+  const photoSrc = getDirectDriveImage(v.personalPhotoUrl);
+  const avatarInCard = photoSrc
+    ? `<img src="${photoSrc}" class="w-24 h-24 mx-auto rounded-full object-cover border-2 border-[#4aa3ab] bg-white shadow-sm" alt="photo" />`
+    : `<div class="w-24 h-24 mx-auto rounded-full bg-[#f0f9f9] border-2 border-[#b8dadb] flex flex-col items-center justify-center text-3xl">👤</div>`;
+
+  let mats = [];
+  try { if (p.materialsDesc?.startsWith("[")) mats = JSON.parse(p.materialsDesc); } catch (e) {}
+
+  const qrSrc = getQrImageUrl(`${baseUrl}?query=${encodeURIComponent(targetShareId)}`, 110);
+  const entityText = p.entityType === "وزارة"
+    ? `${isEn ? "MEW" : "وزارة الكهرباء والماء"} (${p.companyName || p.entityDetail})`
+    : (p.companyName || p.entityDetail);
+  const deptText = translateDeptName(p.department, isEn);
+
+  container.innerHTML = `
+    <div class="max-w-md mx-auto space-y-4">
+      ${showBackBtn ? `
+        <button type="button" onclick="renderSponsorPermitList(cachedQueryPermits)"
+          class="bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-extrabold px-4 py-2 rounded-full text-xs">
+          ${isEn ? "← Back to Permits List" : "→ العودة لقائمة تصاريح الكفيل"}
+        </button>` : ""}
+
+      <div class="flex items-center justify-center gap-3 py-3 px-2">
+        <img src="logo2.jpeg" onerror="tryNextLogoExt(this)" class="h-14 w-auto object-contain mix-blend-multiply" alt="شعار الوزارة" />
+        <div class="text-right">
+          <div class="text-base font-black text-[#094e52] leading-tight">وزارة الكهرباء والماء والطاقة المتجددة</div>
+          <div class="text-[11px] font-bold text-[#0f6b70] leading-tight">Ministry of Electricity &amp; Water &amp; Renewable Energy</div>
+          <div class="text-[10px] font-semibold text-slate-600 leading-tight mt-0.5">دولة الكويت | State of Kuwait</div>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <div class="${bannerBg} text-white rounded-2xl text-center py-4 px-4 shadow-sm space-y-1">
+          <div class="text-xs font-extrabold tracking-wide opacity-95" dir="ltr">${isEn ? "Gate Pass:" : "رقم التصريح:"} ${p.gatePassNo || (isEn ? "Pending" : "قيد الاعتماد")}</div>
+          <div class="text-base font-black">${bannerTitle}</div>
+          <div class="text-[11px] font-semibold opacity-95">${bannerSub}</div>
+        </div>
+
+        <div class="border border-slate-200 rounded-2xl p-4 bg-slate-50/70 space-y-2 text-xs">
+          <div class="flex justify-between gap-2"><span class="text-slate-500 font-bold">${isEn ? "Company / Entity:" : "الشركة / الجهة:"}</span><span class="font-extrabold text-slate-900 text-left">${entityText}</span></div>
+          <div class="flex justify-between gap-2"><span class="text-slate-500 font-bold">${isEn ? "Department:" : "القسم المختص:"}</span><span class="font-extrabold text-slate-900 text-left">${deptText}</span></div>
+          <div class="flex justify-between gap-2"><span class="text-slate-500 font-bold">${isEn ? "Validity Period:" : "فترة الصلاحية:"}</span><span class="font-extrabold text-slate-900 text-left" dir="ltr">${dFrom} → ${dTo}</span></div>
+          <div class="flex justify-between gap-2"><span class="text-slate-500 font-bold">${isEn ? "Purpose:" : "الغرض:"}</span><span class="font-extrabold text-slate-900 text-left">${p.purpose || "-"}</span></div>
+        </div>
+
+        <div class="border border-slate-200 rounded-2xl p-5 bg-white text-center space-y-2.5 shadow-sm">
+          ${avatarInCard}
+          <div class="inline-block bg-[#f0f9f9] text-[#094e52] text-[10px] font-extrabold px-3 py-0.5 rounded-full border border-[#c5dedd]">${typeLabel}</div>
+          <div class="text-lg font-black text-slate-900">${v.fullName || targetShareId}</div>
+          <div class="text-xs font-extrabold text-[#0d8a92]">${v.civilId ? (isEn ? "Civil ID: " : "الرقم المدني: ") + v.civilId : (isEn ? "Passport No: " : "رقم الجواز: ") + (v.passportNo || targetShareId)}</div>
+          <div class="text-[11px] font-bold text-slate-500">${isEn ? "Job:" : "الوظيفة:"} ${v.jobTitle || "-"} | ${isEn ? "Nationality:" : "الجنسية:"} ${v.nationality || "-"}</div>
+          <div class="text-[11px] font-bold text-slate-500">${isEn ? "Car Plate:" : "رقم السيارة:"} ${v.carPlate || (isEn ? "No Vehicle" : "بدون سيارة")}</div>
+          ${isSafetyApproved ? `<div class="pt-2"><img src="${qrSrc}" class="w-24 h-24 mx-auto p-1 border border-slate-200 rounded-xl bg-white" alt="QR" /></div>` : ""}
+        </div>
+
+        <div class="grid ${isSafetyApproved ? "grid-cols-2" : "grid-cols-1"} gap-2 pt-1">
+          ${isSafetyApproved ? `<button onclick="sharePermitLink('${targetShareId}')" class="bg-[#0d8a92] hover:bg-[#094e52] text-white font-extrabold py-2.5 rounded-2xl text-xs transition">${isEn ? "🔗 Share This Card" : "🔗 مشاركة هذه البطاقة فقط"}</button>` : ""}
+          <button onclick='printOfficialPermitWindow(${JSON.stringify(p).replace(/'/g, "&#39;")})' class="bg-[#d7f0ee] hover:bg-[#bce5e2] text-[#094e52] font-extrabold py-2.5 rounded-2xl text-xs transition">${isEn ? "📄 View Official Form (A4)" : "📄 عرض الاستمارة الرسمية (A4)"}</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
 // تعديل (9): نافذة عرض جميع التصاريح السابقة تُبين إذا حضر الزائر أم لا
 async function openVisitorHistoryModal(visitorId, visitorName) {
   const titleEl = document.getElementById("historyModalTitle");
