@@ -834,7 +834,22 @@ async function handlePermitSubmit(event) {
     }
 
     const matsForSheet = materialsList.map(({ imageBase64, carRegBase64, licenseBase64, ...rest }) => rest);
-    const res = await GatePassAPI.submitRequest({
+    const isForeign = selectedVisitorCategory === "foreign";
+    const sponsorCivilIdVal = isForeign
+  ? (document.getElementById("sponsorCivilId")?.value?.trim() || hawiyatiVerifiedCivilId)
+  : (hawiyatiVerifiedCivilId || visitors[0]?.civilId || "");
+
+const sponsorObj = isForeign ? {
+  civilId: sponsorCivilIdVal,
+  fullName: document.getElementById("sponsorName")?.value?.trim() || "",
+  jobTitle: document.getElementById("sponsorJobTitle")?.value?.trim() || "",
+  phone: document.getElementById("sponsorPhone")?.value?.trim() || "",
+  idCardBase64: await fileToBase64(document.getElementById("sponsorIdCardFile"))
+} : { civilId: sponsorCivilIdVal };
+    
+    const res = await GatePassAPI.submitRequest({visitorCategory: selectedVisitorCategory,
+  sponsorCivilId: sponsorCivilIdVal,
+  sponsor: sponsorObj,
       entityType, permitType, department: document.getElementById("departmentSelect").value,
       companyName: entityType === "company" ? companyNameVal : ministryEntityVal,
       contractNo: document.getElementById("contractNo").value.trim(),
